@@ -1,1 +1,1 @@
-Fast, offline, open-source Android utility — zero ads, zero tracking.
+Track subscriptions & free trials offline — no bank login, zero ads, FOSS.
