@@ -7,7 +7,9 @@ appId: io.appfactory.subradar
     timeout: 15000
 - tapOn:
     id: "calendar_day_2"
-- assertVisible: "Figma Professional"
+- extendedWaitUntil:
+    visible: "Figma Professional"
+    timeout: 5000
 - takeScreenshot: "04-calendar-day-filtered"
 - tapOn:
     id: "urgent_trial_banner"

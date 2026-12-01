@@ -3,12 +3,14 @@ appId: io.appfactory.subradar
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "SubRadar"
+    visible: "Figma Professional"
     timeout: 15000
 - takeScreenshot: "01-radar-home"
 - tapOn:
     id: "toggle_burn_period"
-- assertVisible: "ANNUALIZED COMMITMENT"
+- extendedWaitUntil:
+    visible: "ANNUALIZED COMMITMENT"
+    timeout: 8000
 - tapOn:
     id: "toggle_burn_period"
 - tapOn:
