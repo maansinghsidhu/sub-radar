@@ -12,12 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -36,19 +38,17 @@ import io.appfactory.subradar.ui.theme.tabular
 fun ProLabScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, modifier: Modifier = Modifier) {
     val isPro = state.appTier == AppTier.PRO
 
-    LazyColumn(
+    Column(
         modifier = modifier.fillMaxSize().testTag("pro_lab_screen"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item(key = "pro_header") {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             ProTierStatusBanner(
                 isPro = isPro,
                 onAction = onAction,
             )
-        }
-
-        item(key = "pro_tabs") {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(ProLabTab.entries, key = { it.name }) { tab ->
                     FilterChip(
@@ -61,17 +61,32 @@ fun ProLabScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, mod
             }
         }
 
-        if (!isPro) {
-            item(key = "locked_preview") {
-                LockedProTeaserCard(state = state, onUnlock = { onAction(SubRadarAction.SetPreviewTier(AppTier.PRO)) })
-            }
-        } else {
-            item(key = "active_pro_tool") {
-                when (state.activeProTab) {
-                    ProLabTab.SAVINGS -> SavingsSimulatorSection(state = state, onAction = onAction)
-                    ProLabTab.INFLATION -> PriceHikeLeaderboardSection(state = state, onAction = onAction)
-                    ProLabTab.SEATS -> SeatSplitterSection(state = state, onAction = onAction)
-                    ProLabTab.VAULT -> ReportsAndVaultSection(state = state, onAction = onAction)
+        val listState = rememberLazyListState()
+        LaunchedEffect(state.activeProTab) {
+            listState.scrollToItem(0)
+        }
+
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            if (!isPro) {
+                item(key = "locked_preview") {
+                    LockedProTeaserCard(
+                        state = state,
+                        onUnlock = { onAction(SubRadarAction.SetPreviewTier(AppTier.PRO)) },
+                    )
+                }
+            } else {
+                item(key = "active_pro_tool") {
+                    when (state.activeProTab) {
+                        ProLabTab.SAVINGS -> SavingsSimulatorSection(state = state, onAction = onAction)
+                        ProLabTab.INFLATION -> PriceHikeLeaderboardSection(state = state, onAction = onAction)
+                        ProLabTab.SEATS -> SeatSplitterSection(state = state, onAction = onAction)
+                        ProLabTab.VAULT -> ReportsAndVaultSection(state = state, onAction = onAction)
+                    }
                 }
             }
         }

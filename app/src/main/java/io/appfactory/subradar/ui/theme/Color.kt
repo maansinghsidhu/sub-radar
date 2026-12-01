@@ -126,6 +126,7 @@ data class SubRadarAccents(
     val onVermilionContainer: Color,
     val amber: Color,
     val amberContainer: Color,
+    val onAmberContainer: Color,
     val hairline: Color,
     val elevatedCard: Color,
 )
@@ -140,6 +141,7 @@ val LightAccents =
         onVermilionContainer = OnVermilionContainerLight,
         amber = AmberWarningLight,
         amberContainer = AmberContainerLight,
+        onAmberContainer = Color(0xFF92400E),
         hairline = HairlineLight,
         elevatedCard = PureSheet,
     )
@@ -154,6 +156,7 @@ val DarkAccents =
         onVermilionContainer = OnVermilionContainerDark,
         amber = AmberWarningDark,
         amberContainer = AmberContainerDark,
+        onAmberContainer = Color(0xFFFEF3C7),
         hairline = SlateHairline,
         elevatedCard = CarbonSheet,
     )

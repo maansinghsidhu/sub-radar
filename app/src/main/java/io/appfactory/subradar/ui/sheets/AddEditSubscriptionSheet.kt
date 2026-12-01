@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -18,6 +20,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -28,11 +31,14 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.appfactory.subradar.data.seed.StarterCatalogData
@@ -42,7 +48,7 @@ import io.appfactory.subradar.domain.model.SubscriptionCategory
 import io.appfactory.subradar.ui.state.SubRadarAction
 import io.appfactory.subradar.ui.state.SubscriptionEditorDraft
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun AddEditSubscriptionSheet(
     draft: SubscriptionEditorDraft,
@@ -51,42 +57,57 @@ fun AddEditSubscriptionSheet(
     onAction: (SubRadarAction) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val displayError = draft.validationError ?: errorMessage
     ModalBottomSheet(
         onDismissRequest = { onAction(SubRadarAction.CloseEditor) },
         sheetState = sheetState,
-        modifier = Modifier.testTag("add_subscription_sheet"),
+        modifier =
+        Modifier
+            .semantics { testTagsAsResourceId = true }
+            .testTag("add_subscription_sheet"),
     ) {
         Column(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().imePadding().navigationBarsPadding(),
         ) {
-            Text(
-                text = if (draft.editingId == null) "Add Subscription or Trial" else "Edit Subscription",
-                style = MaterialTheme.typography.headlineMedium,
-            )
+            Column(
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = if (draft.editingId == null) "Add Subscription or Trial" else "Edit Subscription",
+                    style = MaterialTheme.typography.headlineMedium,
+                )
 
-            if (draft.editingId == null) {
-                QuickPickTemplateStrip(onSelect = { onAction(SubRadarAction.ApplyTemplateToDraft(it)) })
+                if (draft.editingId == null) {
+                    QuickPickTemplateStrip(onSelect = { onAction(SubRadarAction.ApplyTemplateToDraft(it)) })
+                }
+
+                CoreFieldsSection(
+                    draft = draft,
+                    fxRates = fxRates,
+                    onUpdate = { onAction(SubRadarAction.UpdateDraft(it)) },
+                )
+                ScheduleAndTrialSection(draft = draft, onUpdate = { onAction(SubRadarAction.UpdateDraft(it)) })
+                ExtraOptionsSection(draft = draft, onUpdate = { onAction(SubRadarAction.UpdateDraft(it)) })
             }
 
-            CoreFieldsSection(draft = draft, fxRates = fxRates, onUpdate = { onAction(SubRadarAction.UpdateDraft(it)) })
-            ScheduleAndTrialSection(draft = draft, onUpdate = { onAction(SubRadarAction.UpdateDraft(it)) })
-            ExtraOptionsSection(draft = draft, onUpdate = { onAction(SubRadarAction.UpdateDraft(it)) })
-
-            if (!errorMessage.isNullOrBlank()) {
+            if (!displayError.isNullOrBlank()) {
                 Text(
-                    text = errorMessage,
+                    text = displayError,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp).testTag("editor_validation_error"),
                 )
             }
 
+            HorizontalDivider()
             Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 OutlinedButton(
@@ -272,7 +293,7 @@ private fun ScheduleAndTrialSection(draft: SubscriptionEditorDraft, onUpdate: (S
 
 @Composable
 private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (SubscriptionEditorDraft) -> Unit) {
-    var checklistItemInput by remember { mutableStateOf("") }
+    var checklistItemInput by rememberSaveable { mutableStateOf("") }
 
     Row(
         modifier = Modifier.fillMaxWidth(),

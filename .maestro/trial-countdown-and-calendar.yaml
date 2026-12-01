@@ -1,0 +1,24 @@
+appId: io.appfactory.subradar
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Figma Professional"
+    timeout: 15000
+- tapOn:
+    id: "calendar_day_2"
+- extendedWaitUntil:
+    visible: "Figma Professional"
+    timeout: 5000
+- takeScreenshot: "04-calendar-day-filtered"
+- tapOn:
+    id: "urgent_trial_banner"
+- extendedWaitUntil:
+    visible: "CANCELLATION CHECKLIST"
+    timeout: 8000
+- takeScreenshot: "05-trial-detail-checklist"
+- tapOn:
+    id: "detail_snooze"
+- extendedWaitUntil:
+    visible: "Snoozed Figma Professional by 24h"
+    timeout: 8000

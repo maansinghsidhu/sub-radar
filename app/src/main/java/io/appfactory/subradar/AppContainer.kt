@@ -15,15 +15,22 @@ import io.appfactory.subradar.platform.PlatformAccountAuthRepository
 /**
  * Lightweight manual dependency graph for SubRadar.
  */
-class AppContainer(context: Context) {
+class AppContainer(
+    context: Context,
+    databaseOverride: SubRadarDatabase? = null,
+    preferencesOverride: UserPreferencesRepository? = null,
+    entitlementOverride: EntitlementRepository? = null,
+) {
     private val appContext = context.applicationContext
 
-    val database: SubRadarDatabase by lazy { SubRadarDatabase.getInstance(appContext) }
+    val database: SubRadarDatabase by lazy {
+        databaseOverride ?: SubRadarDatabase.getInstance(appContext)
+    }
     val userPreferencesRepository: UserPreferencesRepository by lazy {
-        UserPreferencesRepository(appContext)
+        preferencesOverride ?: UserPreferencesRepository(appContext)
     }
     val entitlementRepository: EntitlementRepository by lazy {
-        LocalPreviewEntitlementRepository(appContext)
+        entitlementOverride ?: LocalPreviewEntitlementRepository(appContext)
     }
     val accountAuthRepository: AccountAuthRepository by lazy {
         PlatformAccountAuthRepository(appContext)

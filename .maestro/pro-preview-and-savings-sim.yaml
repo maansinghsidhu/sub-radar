@@ -1,0 +1,51 @@
+appId: io.appfactory.subradar
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "SubRadar"
+    timeout: 15000
+- tapOn:
+    id: "nav_pro_lab"
+- extendedWaitUntil:
+    visible:
+      id: "btn_unlock_pro_preview"
+    timeout: 8000
+- takeScreenshot: "06-pro-lab-free-teaser"
+- tapOn:
+    id: "nav_settings"
+- extendedWaitUntil:
+    visible:
+      id: "pro_preview_switch"
+    timeout: 8000
+- tapOn:
+    id: "pro_preview_switch"
+- extendedWaitUntil:
+    visible: "PRO PREVIEW UNLOCKED"
+    timeout: 8000
+- takeScreenshot: "07-settings-pro-preview"
+- tapOn:
+    id: "nav_pro_lab"
+- extendedWaitUntil:
+    visible:
+      id: "pro_savings_simulator"
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "sim_cancel_sub-netflix"
+    direction: DOWN
+- tapOn:
+    id: "sim_cancel_sub-netflix"
+- takeScreenshot: "08-pro-savings-simulator"
+- tapOn:
+    id: "pro_tab_inflation"
+- extendedWaitUntil:
+    visible: "CUMULATIVE PRICE-HIKE TRACKER"
+    timeout: 8000
+- takeScreenshot: "09-pro-price-hikes"
+- tapOn:
+    id: "pro_tab_seats"
+- extendedWaitUntil:
+    visible: "PLAN COST SPLIT"
+    timeout: 8000
+- takeScreenshot: "10-pro-seat-splitter"
