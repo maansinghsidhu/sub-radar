@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@android:drawable/ic_input_add"
+        android:shortcutId="add_free_trial"
+        android:shortcutLongLabel="@string/shortcut_add_trial_long"
+        android:shortcutShortLabel="@string/shortcut_add_trial_short">
+        <intent
+            android:action="io.appfactory.subradar.ACTION_ADD_TRIAL"
+            android:targetClass="io.appfactory.subradar.MainActivity"
+            android:targetPackage="io.appfactory.subradar" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_add"
+        android:shortcutId="add_subscription"
+        android:shortcutLongLabel="@string/shortcut_add_sub_long"
+        android:shortcutShortLabel="@string/shortcut_add_sub_short">
+        <intent
+            android:action="io.appfactory.subradar.ACTION_ADD_SUBSCRIPTION"
+            android:targetClass="io.appfactory.subradar.MainActivity"
+            android:targetPackage="io.appfactory.subradar" />
+    </shortcut>
+</shortcuts>

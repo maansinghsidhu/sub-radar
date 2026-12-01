@@ -1,39 +1,253 @@
 package io.appfactory.subradar.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoGraph
+import androidx.compose.material.icons.rounded.Radar
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import io.appfactory.subradar.platform.DistributionInfo
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.appfactory.subradar.AppContainer
+import io.appfactory.subradar.SubRadarApplication
+import io.appfactory.subradar.domain.model.DarkModePreference
+import io.appfactory.subradar.platform.AppTier
+import io.appfactory.subradar.platform.RenewalNotificationHelper
+import io.appfactory.subradar.platform.SubRadarWidgetUpdater
+import io.appfactory.subradar.ui.components.MetricPill
+import io.appfactory.subradar.ui.screens.bills.BillsScreen
+import io.appfactory.subradar.ui.screens.prolab.ProLabScreen
+import io.appfactory.subradar.ui.screens.radar.RadarScreen
+import io.appfactory.subradar.ui.screens.settings.SettingsScreen
+import io.appfactory.subradar.ui.sheets.AddEditSubscriptionSheet
+import io.appfactory.subradar.ui.sheets.SubscriptionDetailSheet
+import io.appfactory.subradar.ui.state.SubRadarAction
+import io.appfactory.subradar.ui.state.SubRadarDestination
+import io.appfactory.subradar.ui.state.SubRadarUiState
+import io.appfactory.subradar.ui.state.SubRadarViewModel
+import io.appfactory.subradar.ui.theme.LocalSubRadarAccents
+import io.appfactory.subradar.ui.theme.SubRadarTheme
 
 @Composable
-fun AppRoot(modifier: Modifier = Modifier) {
-    Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
-        Column(
-            modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = "SubRadar",
-                style = MaterialTheme.typography.headlineMedium,
+fun AppRoot(
+    modifier: Modifier = Modifier,
+    initialShortcutAction: String? = null,
+    initialSubscriptionId: String? = null,
+    containerOverride: AppContainer? = null,
+) {
+    val context = LocalContext.current
+    val container =
+        remember(context, containerOverride) {
+            containerOverride
+                ?: (context.applicationContext as? SubRadarApplication)?.container
+                ?: AppContainer(context.applicationContext)
+        }
+    val viewModel: SubRadarViewModel =
+        viewModel(
+            factory =
+            SubRadarViewModel.factory(
+                container = container,
+                onWidgetRefresh = { SubRadarWidgetUpdater.refreshAsync(context) },
+                onAlertsEvaluated = { alerts -> RenewalNotificationHelper.showDueAlerts(context, alerts) },
+            ),
+        )
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    AppIntentEffects(
+        initialShortcutAction = initialShortcutAction,
+        initialSubscriptionId = initialSubscriptionId,
+        statusMessage = state.statusMessage,
+        errorMessage = state.errorMessage,
+        snackbarHostState = snackbarHostState,
+        onAction = viewModel::dispatch,
+    )
+
+    val useDarkTheme =
+        when (state.preferences.darkModePreference) {
+            DarkModePreference.SYSTEM -> isSystemInDarkTheme()
+            DarkModePreference.LIGHT -> false
+            DarkModePreference.DARK -> true
+        }
+
+    SubRadarTheme(
+        darkTheme = useDarkTheme,
+        dynamicColor = state.preferences.dynamicColorEnabled,
+    ) {
+        AppRootScaffold(
+            state = state,
+            snackbarHostState = snackbarHostState,
+            onAction = viewModel::dispatch,
+            modifier = modifier,
+        )
+        AppRootSheets(state = state, onAction = viewModel::dispatch)
+    }
+}
+
+@Composable
+private fun AppIntentEffects(
+    initialShortcutAction: String?,
+    initialSubscriptionId: String?,
+    statusMessage: String?,
+    errorMessage: String?,
+    snackbarHostState: SnackbarHostState,
+    onAction: (SubRadarAction) -> Unit,
+) {
+    LaunchedEffect(initialShortcutAction, initialSubscriptionId) {
+        when (initialShortcutAction) {
+            "io.appfactory.subradar.ACTION_ADD_TRIAL" ->
+                onAction(SubRadarAction.OpenEditor(startAsTrial = true))
+            "io.appfactory.subradar.ACTION_ADD_SUBSCRIPTION" ->
+                onAction(SubRadarAction.OpenEditor(startAsTrial = false))
+        }
+        if (!initialSubscriptionId.isNullOrBlank()) {
+            onAction(SubRadarAction.OpenDetail(initialSubscriptionId))
+        }
+    }
+
+    LaunchedEffect(statusMessage, errorMessage) {
+        val message = errorMessage ?: statusMessage
+        if (!message.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(message)
+            onAction(SubRadarAction.DismissMessages)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppRootScaffold(
+    state: SubRadarUiState,
+    snackbarHostState: SnackbarHostState,
+    onAction: (SubRadarAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val accents = LocalSubRadarAccents.current
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("SubRadar", style = MaterialTheme.typography.titleLarge)
+                        Spacer(modifier = Modifier.width(10.dp))
+                        MetricPill(
+                            text = if (state.appTier == AppTier.PRO) "PRO" else "OFFLINE",
+                            container =
+                            if (state.appTier == AppTier.PRO) {
+                                accents.mintContainer
+                            } else {
+                                MaterialTheme.colorScheme.primaryContainer
+                            },
+                            content =
+                            if (state.appTier == AppTier.PRO) {
+                                accents.onMintContainer
+                            } else {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            },
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
-            Text(
-                text = "Distribution: ${DistributionInfo.CHANNEL}",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 8.dp),
+        },
+        bottomBar = {
+            NavigationBar {
+                SubRadarDestination.entries.forEach { dest ->
+                    NavigationBarItem(
+                        selected = state.activeTab == dest,
+                        onClick = { onAction(SubRadarAction.SelectTab(dest)) },
+                        icon = { Icon(iconForDestination(dest), contentDescription = dest.label) },
+                        label = { Text(dest.label) },
+                        modifier = Modifier.testTag(dest.testTag),
+                    )
+                }
+            }
+        },
+        floatingActionButton = {
+            if (state.activeTab == SubRadarDestination.RADAR || state.activeTab == SubRadarDestination.BILLS) {
+                FloatingActionButton(
+                    onClick = { onAction(SubRadarAction.OpenEditor()) },
+                    modifier = Modifier.testTag("fab_add_subscription"),
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ) {
+                    Icon(Icons.Rounded.Add, contentDescription = "Add Subscription or Free Trial")
+                }
+            }
+        },
+    ) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            when (state.activeTab) {
+                SubRadarDestination.RADAR -> RadarScreen(state = state, onAction = onAction)
+                SubRadarDestination.BILLS -> BillsScreen(state = state, onAction = onAction)
+                SubRadarDestination.PRO_LAB -> ProLabScreen(state = state, onAction = onAction)
+                SubRadarDestination.SETTINGS -> SettingsScreen(state = state, onAction = onAction)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppRootSheets(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit) {
+    state.editorDraft?.let { draft ->
+        AddEditSubscriptionSheet(
+            draft = draft,
+            fxRates = state.fxRates,
+            errorMessage = state.errorMessage,
+            onAction = onAction,
+        )
+    }
+
+    state.detailSubscriptionId?.let { detailId ->
+        val target = state.subscriptions.firstOrNull { it.id == detailId }
+        if (target != null) {
+            SubscriptionDetailSheet(
+                subscription = target,
+                baseCurrencyCode = state.preferences.baseCurrencyCode,
+                rates = state.fxRates,
+                appTier = state.appTier,
+                priceHikeSummary = state.priceHikeSummaries[target.id],
+                paymentLogs = state.paymentLogs,
+                onAction = onAction,
             )
         }
     }
+}
+
+private fun iconForDestination(dest: SubRadarDestination): ImageVector = when (dest) {
+    SubRadarDestination.RADAR -> Icons.Rounded.Radar
+    SubRadarDestination.BILLS -> Icons.AutoMirrored.Rounded.ReceiptLong
+    SubRadarDestination.PRO_LAB -> Icons.Rounded.AutoGraph
+    SubRadarDestination.SETTINGS -> Icons.Rounded.Settings
 }

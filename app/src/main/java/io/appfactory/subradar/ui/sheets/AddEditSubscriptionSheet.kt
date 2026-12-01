@@ -1,0 +1,341 @@
+package io.appfactory.subradar.ui.sheets
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import io.appfactory.subradar.data.seed.StarterCatalogData
+import io.appfactory.subradar.domain.model.BillingCycle
+import io.appfactory.subradar.domain.model.FxRateEntry
+import io.appfactory.subradar.domain.model.SubscriptionCategory
+import io.appfactory.subradar.ui.state.SubRadarAction
+import io.appfactory.subradar.ui.state.SubscriptionEditorDraft
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddEditSubscriptionSheet(
+    draft: SubscriptionEditorDraft,
+    fxRates: Map<String, FxRateEntry>,
+    errorMessage: String?,
+    onAction: (SubRadarAction) -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = { onAction(SubRadarAction.CloseEditor) },
+        sheetState = sheetState,
+        modifier = Modifier.testTag("add_subscription_sheet"),
+    ) {
+        Column(
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = if (draft.editingId == null) "Add Subscription or Trial" else "Edit Subscription",
+                style = MaterialTheme.typography.headlineMedium,
+            )
+
+            if (draft.editingId == null) {
+                QuickPickTemplateStrip(onSelect = { onAction(SubRadarAction.ApplyTemplateToDraft(it)) })
+            }
+
+            CoreFieldsSection(draft = draft, fxRates = fxRates, onUpdate = { onAction(SubRadarAction.UpdateDraft(it)) })
+            ScheduleAndTrialSection(draft = draft, onUpdate = { onAction(SubRadarAction.UpdateDraft(it)) })
+            ExtraOptionsSection(draft = draft, onUpdate = { onAction(SubRadarAction.UpdateDraft(it)) })
+
+            if (!errorMessage.isNullOrBlank()) {
+                Text(
+                    text = errorMessage,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedButton(
+                    onClick = { onAction(SubRadarAction.CloseEditor) },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Cancel")
+                }
+                Button(
+                    onClick = { onAction(SubRadarAction.SaveDraft()) },
+                    modifier = Modifier.weight(1f).testTag("btn_save_subscription"),
+                ) {
+                    Text("Save")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickPickTemplateStrip(onSelect: (io.appfactory.subradar.domain.model.ServiceTemplate) -> Unit) {
+    Column {
+        Text(
+            text = "QUICK-PICK PRESETS",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(StarterCatalogData.quickPickTemplates.take(12), key = { it.id }) { tpl ->
+                AssistChip(
+                    onClick = { onSelect(tpl) },
+                    label = { Text(tpl.name) },
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CoreFieldsSection(
+    draft: SubscriptionEditorDraft,
+    fxRates: Map<String, FxRateEntry>,
+    onUpdate: (SubscriptionEditorDraft) -> Unit,
+) {
+    OutlinedTextField(
+        value = draft.name,
+        onValueChange = { onUpdate(draft.copy(name = it)) },
+        label = { Text("Service Name") },
+        modifier = Modifier.fillMaxWidth().testTag("input_sub_name"),
+        singleLine = true,
+    )
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        OutlinedTextField(
+            value = draft.amountText,
+            onValueChange = { onUpdate(draft.copy(amountText = it)) },
+            label = { Text("Amount (${draft.currencyCode})") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.weight(1f).testTag("input_sub_amount"),
+            singleLine = true,
+        )
+        OutlinedTextField(
+            value = draft.annualDiscountAmountText,
+            onValueChange = { onUpdate(draft.copy(annualDiscountAmountText = it)) },
+            label = { Text("Annual Price (Opt)") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.weight(1f),
+            singleLine = true,
+        )
+    }
+
+    Text(
+        text = "CURRENCY",
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        items(fxRates.keys.sorted(), key = { it }) { code ->
+            FilterChip(
+                selected = draft.currencyCode == code,
+                onClick = { onUpdate(draft.copy(currencyCode = code)) },
+                label = { Text(code) },
+            )
+        }
+    }
+
+    Text(
+        text = "CATEGORY",
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        SubscriptionCategory.entries.forEach { cat ->
+            FilterChip(
+                selected = draft.category == cat,
+                onClick = { onUpdate(draft.copy(category = cat)) },
+                label = { Text(cat.label.substringBefore(" &")) },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ScheduleAndTrialSection(draft: SubscriptionEditorDraft, onUpdate: (SubscriptionEditorDraft) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text("Free Trial Tracker", style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = "Highlights conversion countdown before billing starts",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(
+            checked = draft.isFreeTrial,
+            onCheckedChange = { onUpdate(draft.copy(isFreeTrial = it)) },
+            modifier = Modifier.testTag("switch_free_trial"),
+        )
+    }
+
+    if (draft.isFreeTrial) {
+        OutlinedTextField(
+            value = draft.trialDaysFromTodayText,
+            onValueChange = { onUpdate(draft.copy(trialDaysFromTodayText = it)) },
+            label = { Text("Trial ends in N days") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth().testTag("input_trial_days"),
+            singleLine = true,
+        )
+    } else {
+        OutlinedTextField(
+            value = draft.nextDueDaysFromTodayText,
+            onValueChange = { onUpdate(draft.copy(nextDueDaysFromTodayText = it)) },
+            label = { Text("Next renewal in N days") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+        )
+    }
+
+    Text(
+        text = "BILLING CYCLE",
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        BillingCycle.entries.forEach { cycle ->
+            FilterChip(
+                selected = draft.billingCycle == cycle,
+                onClick = { onUpdate(draft.copy(billingCycle = cycle)) },
+                label = { Text(cycle.label) },
+            )
+        }
+    }
+
+    if (draft.billingCycle == BillingCycle.CUSTOM_DAYS) {
+        OutlinedTextField(
+            value = draft.customIntervalDaysText,
+            onValueChange = { onUpdate(draft.copy(customIntervalDaysText = it)) },
+            label = { Text("Repeat every N days") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+        )
+    }
+}
+
+@Composable
+private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (SubscriptionEditorDraft) -> Unit) {
+    var checklistItemInput by remember { mutableStateOf("") }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("Alert lead time: ${draft.reminderDaysBefore}d before", style = MaterialTheme.typography.bodyMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf(1, 3, 7).forEach { days ->
+                FilterChip(
+                    selected = draft.reminderDaysBefore == days,
+                    onClick = { onUpdate(draft.copy(reminderDaysBefore = days)) },
+                    label = { Text("${days}d") },
+                )
+            }
+        }
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("Household seats: ${draft.sharedSeats}", style = MaterialTheme.typography.bodyMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedButton(onClick = { onUpdate(draft.copy(sharedSeats = (draft.sharedSeats - 1).coerceAtLeast(1))) }) {
+                Text("-")
+            }
+            OutlinedButton(onClick = { onUpdate(draft.copy(sharedSeats = (draft.sharedSeats + 1).coerceAtMost(20))) }) {
+                Text("+")
+            }
+        }
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedTextField(
+            value = checklistItemInput,
+            onValueChange = { checklistItemInput = it },
+            label = { Text("Cancel checklist step (optional)") },
+            modifier = Modifier.weight(1f),
+            singleLine = true,
+        )
+        OutlinedButton(
+            onClick = {
+                val trimmed = checklistItemInput.trim()
+                if (trimmed.isNotEmpty()) {
+                    onUpdate(draft.copy(cancellationChecklist = draft.cancellationChecklist + trimmed))
+                    checklistItemInput = ""
+                }
+            },
+        ) {
+            Text("Add")
+        }
+    }
+
+    OutlinedTextField(
+        value = draft.notes,
+        onValueChange = { onUpdate(draft.copy(notes = it)) },
+        label = { Text("Notes") },
+        modifier = Modifier.fillMaxWidth(),
+    )
+}

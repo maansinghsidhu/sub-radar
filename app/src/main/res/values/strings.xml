@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SubRadar</string>
+    <string name="widget_description">Upcoming 7-day renewals, free trial alerts, and monthly burn rate.</string>
+    <string name="shortcut_add_trial_short">Add Trial</string>
+    <string name="shortcut_add_trial_long">Add Free Trial</string>
+    <string name="shortcut_add_sub_short">Add Sub</string>
+    <string name="shortcut_add_sub_long">Add Subscription</string>
+    <string name="notification_channel_name">Renewal &amp; Trial Alerts</string>
+    <string name="notification_channel_description">Offline reminders before recurring subscriptions or free trials renew.</string>
 </resources>
