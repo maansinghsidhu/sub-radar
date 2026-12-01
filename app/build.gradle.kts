@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.detekt)
     alias(libs.plugins.spotless)
 }
@@ -148,7 +150,12 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
 
     // Strictly Play-flavor Google OAuth (Credential Manager) + Firebase Auth
     "playImplementation"(libs.androidx.credentials)
@@ -165,8 +172,13 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.room.testing)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 val requestedTasks = gradle.startParameter.taskNames
@@ -188,10 +200,13 @@ tasks.matching { it.name.startsWith("kspPlay") }.configureEach {
 }
 
 // Ensure FOSS tasks never accidentally trigger Google Services tasks
-tasks.matching {
-    it.name.contains("Foss", ignoreCase = true) &&
-        (it.name.contains("GoogleServices", ignoreCase = true) ||
-            it.name.contains("Crashlytics", ignoreCase = true))
-}.configureEach {
-    enabled = false
-}
+tasks
+    .matching {
+        it.name.contains("Foss", ignoreCase = true) &&
+            (
+                it.name.contains("GoogleServices", ignoreCase = true) ||
+                    it.name.contains("Crashlytics", ignoreCase = true)
+            )
+    }.configureEach {
+        enabled = false
+    }
