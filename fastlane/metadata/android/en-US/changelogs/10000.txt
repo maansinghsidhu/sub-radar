@@ -1,1 +1,6 @@
-Initial release of SubRadar.
+Initial v1.0.0 release of SubRadar:
+• Offline subscription, recurring bill & free-trial radar with zero bank logins
+• Monthly & annual burn-rate KPIs, category allocation bar & 30-day renewal calendar strip
+• Multi-currency normalizer with editable offline exchange rates
+• Glance 7-day home widget, notification quick actions & launcher shortcuts
+• Local Pro Preview lab: What-If Savings Simulator, Price-Hike Tracker, Seat Splitter & AES-256-GCM encrypted vault backups

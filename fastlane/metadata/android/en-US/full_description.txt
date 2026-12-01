@@ -1,8 +1,28 @@
-SubRadar is an open-source, offline-first Android app built for speed, clarity, and privacy.
+SubRadar is the privacy-first subscription tracker offline with no bank login required. Keep tabs on recurring bills, catch free trials before they auto-charge, and understand your true monthly subscription budget tracker at a glance — with zero ads, zero trackers, and zero cloud accounts.
 
-Features:
-- Works 100% offline with zero account required
-- Zero ads, zero analytics, zero tracking
-- Modern Material 3 design with dark mode
+Built as a fast, modern open-source Bobby alternative for Android, SubRadar combines a Swiss editorial ledger design with pure-Kotlin financial precision.
 
-Open source under an OSI-approved license.
+WHY SUBRADAR?
+• No Bank Logins, No Scraping: Never hand over banking credentials or inbox access.
+• Free Trial Reminder App (No Ads): See urgent conversion countdown badges and pre-renewal alerts 1, 3, or 7 days ahead so trials never surprise you.
+• Tactile Recurring Bill Manager Offline: Swipe any due card to log a payment, snooze by 24h, or walk through your custom cancellation checklist.
+• Kinetic 30-Day Renewal Calendar Strip: Scan upcoming charges across the next month and filter any date in one tap.
+• Multi-Currency FX Normalizer: Track subscriptions billed in USD, EUR, GBP, CAD, AUD, JPY, INR, CHF, and more with editable offline exchange rates.
+• Category Breakdown & Burn Rate: Switch seamlessly between normalized monthly burn and annualized commitment.
+
+NATIVE ANDROID SUPERPOWERS
+• Home Screen Glance Widget: View your monthly burn and next 7 days of renewals and trial alerts right from your home screen.
+• Rich Notification Actions: Mark Paid, Snooze 24h, or jump directly to your Cancellation Checklist from renewal alerts.
+• Launcher App Shortcuts: Long-press the app icon to add a Free Trial or Subscription in seconds.
+• Material You & Dark Mode: Crisp alabaster light and obsidian dark themes with optional dynamic color.
+
+PRO LAB TOOLS (100% TESTABLE VIA LOCAL PREVIEW TOGGLE)
+• What-If Annual Savings Simulator: Test cancelling combinations or switching monthly plans to annual billing to calculate exact yearly savings.
+• Price-Hike History Tracker: Automatically logs price changes and displays cumulative inflation percentages per service.
+• Household & Shared-Plan Seat Splitter: Track seat allocations and who owes what on family or duo plans.
+• Encrypted Vault & Annual Reports: Password-encrypt backups with AES-256-GCM (PBKDF2) and export annual spend PDF & CSV reports.
+
+PRIVACY & OPEN SOURCE PROMISE
+• Zero ads, zero analytics, zero telemetry.
+• FOSS builds contain zero Google Play Services or proprietary SDKs and require no internet permission.
+• Your financial ledger stays exclusively on your device.
