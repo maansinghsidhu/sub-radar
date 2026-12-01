@@ -1,4 +1,7 @@
 import com.diffplug.spotless.LineEnding
+import org.gradle.api.tasks.Sync
+import org.gradle.api.tasks.testing.Test
+import org.gradle.process.CommandLineArgumentProvider
 import java.util.Properties
 
 plugins {
@@ -136,6 +139,12 @@ spotless {
     }
 }
 
+val robolectricSdk by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    isTransitive = false
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -177,6 +186,26 @@ dependencies {
     testImplementation(libs.androidx.room.testing)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    robolectricSdk("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
+}
+
+val robolectricDepsDir = layout.buildDirectory.dir("robolectric-deps")
+val syncRobolectricSdk by tasks.registering(Sync::class) {
+    from(robolectricSdk)
+    into(robolectricDepsDir)
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn(syncRobolectricSdk)
+    val depsDir = robolectricDepsDir
+    jvmArgumentProviders.add(
+        CommandLineArgumentProvider {
+            listOf(
+                "-Drobolectric.offline=true",
+                "-Drobolectric.dependency.dir=${depsDir.get().asFile.absolutePath}",
+            )
+        },
+    )
 }
 
 ksp {
