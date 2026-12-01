@@ -24,8 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import io.appfactory.subradar.domain.engine.BurnRateAnalyzer
 import io.appfactory.subradar.domain.engine.CurrencyNormalizer
@@ -45,7 +48,7 @@ import io.appfactory.subradar.ui.theme.LocalSubRadarAccents
 import io.appfactory.subradar.ui.theme.tabular
 import java.time.LocalDate
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun SubscriptionDetailSheet(
     subscription: SubscriptionRecord,
@@ -57,7 +60,6 @@ fun SubscriptionDetailSheet(
     onAction: (SubRadarAction) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val accents = LocalSubRadarAccents.current
     val nativeAmount = CurrencyNormalizer.formatMoney(subscription.amount, subscription.currencyCode, rates)
     val monthlyBase =
         CurrencyNormalizer.formatMoney(
@@ -70,7 +72,10 @@ fun SubscriptionDetailSheet(
     ModalBottomSheet(
         onDismissRequest = { onAction(SubRadarAction.OpenDetail(null)) },
         sheetState = sheetState,
-        modifier = Modifier.testTag("subscription_detail_sheet"),
+        modifier =
+        Modifier
+            .semantics { testTagsAsResourceId = true }
+            .testTag("subscription_detail_sheet"),
     ) {
         Column(
             modifier =
@@ -249,7 +254,7 @@ private fun PriceHistoryDetailCard(appTier: AppTier, summary: PriceHikeSummary?,
                     MetricPill(
                         text = "+${summary.cumulativeInflationPercent}% TOTAL",
                         container = accents.amberContainer,
-                        content = accents.amber,
+                        content = accents.onAmberContainer,
                     )
                 } else {
                     TextButton(onClick = onOpenPro) {

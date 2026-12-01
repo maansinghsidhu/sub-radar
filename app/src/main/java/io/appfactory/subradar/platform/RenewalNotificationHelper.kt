@@ -103,8 +103,17 @@ object RenewalNotificationHelper {
                     .addAction(0, "Snooze 24h", snoozeIntent)
                     .addAction(0, "Cancel Checklist", contentIntent)
 
-            runCatching {
-                NotificationManagerCompat.from(context).notify(notificationId, builder.build())
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ) == PackageManager.PERMISSION_GRANTED
+            ) {
+                try {
+                    NotificationManagerCompat.from(context).notify(notificationId, builder.build())
+                } catch (_: SecurityException) {
+                    // Notification permission revoked at runtime; degrade silently offline.
+                }
             }
         }
     }

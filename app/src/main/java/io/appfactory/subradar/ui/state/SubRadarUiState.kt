@@ -68,6 +68,7 @@ data class SubscriptionEditorDraft(
     val sharedSeats: Int = 1,
     val cancellationChecklist: List<String> = emptyList(),
     val notes: String = "",
+    val validationError: String? = null,
 )
 
 data class SubRadarUiState(

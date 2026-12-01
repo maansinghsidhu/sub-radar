@@ -573,7 +573,7 @@ private fun LedgerCardFooterRow(
                 MetricPill(
                     text = "+${inflationPercentBadge.toInt()}% HIKE",
                     container = accents.amberContainer,
-                    content = accents.amber,
+                    content = accents.onAmberContainer,
                 )
             }
         }

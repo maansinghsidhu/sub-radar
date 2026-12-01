@@ -33,15 +33,19 @@ class WorkManagerRenewalAlertScheduler(
                 repeatInterval = 12,
                 repeatIntervalTimeUnit = TimeUnit.HOURS,
             ).build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            WORK_NAME,
-            ExistingPeriodicWorkPolicy.KEEP,
-            request,
-        )
+        runCatching {
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                WORK_NAME,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request,
+            )
+        }
     }
 
     override fun cancelScheduledChecks() {
-        WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+        runCatching {
+            WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+        }
     }
 
     override suspend fun evaluateDueAlertsNow(today: LocalDate): List<AlertTrigger> {

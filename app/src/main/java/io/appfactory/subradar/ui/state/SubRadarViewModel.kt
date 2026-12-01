@@ -121,6 +121,10 @@ class SubRadarViewModel(
     init {
         viewModelScope.launch {
             container.subscriptionRepository.seedStarterDataIfNeeded()
+            val prefs = container.userPreferencesRepository.current()
+            if (prefs.notificationsEnabled) {
+                container.renewalAlertScheduler.scheduleDailyChecks()
+            }
         }
     }
 
@@ -305,12 +309,16 @@ private object LocalUiReducer {
         }
         is SubRadarAction.ApplyTemplateToDraft -> {
             localUi.update { state ->
-                state.copy(editorDraft = DraftHelpers.applyTemplate(state.editorDraft, action.template))
+                state.copy(
+                    editorDraft =
+                    DraftHelpers.applyTemplate(state.editorDraft, action.template)
+                        .copy(validationError = null),
+                )
             }
             true
         }
         is SubRadarAction.UpdateDraft -> {
-            localUi.update { it.copy(editorDraft = action.draft) }
+            localUi.update { it.copy(editorDraft = action.draft.copy(validationError = null)) }
             true
         }
         SubRadarAction.CloseEditor -> {
@@ -402,7 +410,12 @@ private object AsyncActionHandler {
             val updated = container.subscriptionRepository.markPaidAndAdvance(action.subscriptionId)
             onWidgetRefresh()
             if (updated != null) {
-                localUi.update { it.copy(statusMessage = "Logged payment for ${updated.name}") }
+                localUi.update {
+                    it.copy(
+                        detailSubscriptionId = null,
+                        statusMessage = "Logged payment for ${updated.name}",
+                    )
+                }
             }
             true
         }
@@ -410,7 +423,12 @@ private object AsyncActionHandler {
             val updated = container.subscriptionRepository.snoozeSubscription(action.subscriptionId, action.days)
             onWidgetRefresh()
             if (updated != null) {
-                localUi.update { it.copy(statusMessage = "Snoozed ${updated.name} by 24h") }
+                localUi.update {
+                    it.copy(
+                        detailSubscriptionId = null,
+                        statusMessage = "Snoozed ${updated.name} by 24h",
+                    )
+                }
             }
             true
         }
@@ -555,7 +573,11 @@ private object AsyncActionHandler {
         val draft = localUi.value.editorDraft ?: return
         val record = DraftHelpers.toSubscriptionRecord(draft, currentSubscriptions)
         if (record == null) {
-            localUi.update { it.copy(errorMessage = "Enter a valid service name and positive amount.") }
+            localUi.update {
+                it.copy(
+                    editorDraft = draft.copy(validationError = "Enter a valid service name and positive amount."),
+                )
+            }
             return
         }
         container.subscriptionRepository.saveSubscription(record, priceChangeNote)
@@ -628,7 +650,10 @@ private object DraftHelpers {
         currentSubscriptions: List<SubscriptionRecord>,
     ): SubscriptionRecord? {
         val name = draft.name.trim()
-        val amount = draft.amountText.trim().toDoubleOrNull()?.takeIf { it > 0.0 }
+        val amount =
+            draft.amountText.trim().toDoubleOrNull()?.takeIf {
+                it.isFinite() && it > 0.0 && it <= 1_000_000_000.0
+            }
         if (name.isEmpty() || amount == null) return null
 
         val dueDate = computeDueDate(draft)

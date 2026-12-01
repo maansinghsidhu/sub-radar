@@ -22,7 +22,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -197,6 +197,16 @@ fun PriceHikeLeaderboardSection(state: SubRadarUiState, onAction: (SubRadarActio
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (ranked.isEmpty()) {
+            SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "No subscriptions tracked yet. Price changes are logged automatically when you edit a plan.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(14.dp),
+                )
+            }
+        }
         ranked.forEach { (sub, summary) ->
             val hasHike = summary.cumulativeInflationPercent > 0.0
             SwissLedgerCard(
@@ -213,7 +223,7 @@ fun PriceHikeLeaderboardSection(state: SubRadarUiState, onAction: (SubRadarActio
                         MetricPill(
                             text = if (hasHike) "+${summary.cumulativeInflationPercent}%" else "0% CHANGE",
                             container = if (hasHike) accents.amberContainer else accents.mintContainer,
-                            content = if (hasHike) accents.amber else accents.onMintContainer,
+                            content = if (hasHike) accents.onAmberContainer else accents.onMintContainer,
                         )
                     }
                     val baseStr = CurrencyNormalizer.formatMoney(summary.baselineAmount, summary.currencyCode)
@@ -263,6 +273,15 @@ fun SeatSplitterSection(state: SubRadarUiState, onAction: (SubRadarAction) -> Un
                 )
             }
             AddSeatMemberCard(selectedSubId = breakdown.subscriptionId, onAction = onAction)
+        } else {
+            SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Add a subscription first to split household or family plan seats.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(14.dp),
+                )
+            }
         }
     }
 }
@@ -328,8 +347,8 @@ private fun SeatMemberRowCard(
 
 @Composable
 private fun AddSeatMemberCard(selectedSubId: String, onAction: (SubRadarAction) -> Unit) {
-    var newMemberName by remember { mutableStateOf("") }
-    var seatCountText by remember { mutableStateOf("1") }
+    var newMemberName by rememberSaveable { mutableStateOf("") }
+    var seatCountText by rememberSaveable { mutableStateOf("1") }
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -425,8 +444,8 @@ private fun AnnualReportExportCard(report: AnnualExpenseReport, rates: Map<Strin
 @Composable
 private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRadarAction) -> Unit) {
     val context = LocalContext.current
-    var password by remember { mutableStateOf("") }
-    var restoreJson by remember { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var restoreJson by rememberSaveable { mutableStateOf("") }
 
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

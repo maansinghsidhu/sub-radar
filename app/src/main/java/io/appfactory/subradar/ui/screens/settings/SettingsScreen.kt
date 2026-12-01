@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +58,7 @@ import io.appfactory.subradar.ui.theme.tabular
 
 @Composable
 fun SettingsScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, modifier: Modifier = Modifier) {
-    var showTierComparison by remember { mutableStateOf(false) }
+    var showTierComparison by rememberSaveable { mutableStateOf(false) }
     var editingFxRate by remember { mutableStateOf<FxRateEntry?>(null) }
 
     LazyColumn(
@@ -422,7 +423,7 @@ private fun EditFxRateDialog(entry: FxRateEntry, onDismiss: () -> Unit, onSave: 
             Button(
                 onClick = {
                     val parsed = rateText.toDoubleOrNull()
-                    if (parsed != null && parsed > 0.0) onSave(parsed)
+                    if (parsed != null && parsed.isFinite() && parsed > 0.0) onSave(parsed)
                 },
             ) {
                 Text("Save Rate")
