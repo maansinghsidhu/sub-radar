@@ -30,6 +30,7 @@ import io.appfactory.subradar.ui.components.MetricPill
 import io.appfactory.subradar.ui.components.SwissLedgerCard
 import io.appfactory.subradar.ui.state.ProLabTab
 import io.appfactory.subradar.ui.state.SubRadarAction
+import io.appfactory.subradar.ui.state.SubRadarModalScreen
 import io.appfactory.subradar.ui.state.SubRadarUiState
 import io.appfactory.subradar.ui.theme.LocalSubRadarAccents
 import io.appfactory.subradar.ui.theme.tabular
@@ -76,7 +77,9 @@ fun ProLabScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, mod
                 item(key = "locked_preview") {
                     LockedProTeaserCard(
                         state = state,
-                        onUnlock = { onAction(SubRadarAction.SetPreviewTier(AppTier.PRO)) },
+                        onOpenPlans = {
+                            onAction(SubRadarAction.OpenModalScreen(SubRadarModalScreen.SUBSCRIPTION_PLANS))
+                        },
                     )
                 }
             } else {
@@ -107,7 +110,7 @@ private fun ProTierStatusBanner(isPro: Boolean, onAction: (SubRadarAction) -> Un
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 MetricPill(
-                    text = if (isPro) "PRO PREVIEW ACTIVE" else "FREE TIER · PREVIEW AVAILABLE",
+                    text = if (isPro) "PRO PLAN ACTIVE" else "FREE PLAN · PRO AVAILABLE",
                     container = if (isPro) accents.mintContainer else MaterialTheme.colorScheme.primaryContainer,
                     content = if (isPro) accents.onMintContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -117,7 +120,7 @@ private fun ProTierStatusBanner(isPro: Boolean, onAction: (SubRadarAction) -> Un
                     if (isPro) {
                         "What-If Simulator, Inflation Tracker, Seat Splitter & AES-256 Vault unlocked."
                     } else {
-                        "Switch to Pro Preview anytime — zero billing required."
+                        "Unlock What-If Simulator, Inflation Tracker, Seat Splitter & Encrypted Vault."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -125,17 +128,17 @@ private fun ProTierStatusBanner(isPro: Boolean, onAction: (SubRadarAction) -> Un
             }
             if (!isPro) {
                 Button(
-                    onClick = { onAction(SubRadarAction.SetPreviewTier(AppTier.PRO)) },
+                    onClick = { onAction(SubRadarAction.OpenModalScreen(SubRadarModalScreen.SUBSCRIPTION_PLANS)) },
                     modifier = Modifier.testTag("btn_unlock_pro_preview"),
                 ) {
-                    Text("Preview Pro")
+                    Text("View Pro")
                 }
             } else {
                 TextButton(
-                    onClick = { onAction(SubRadarAction.SetPreviewTier(AppTier.FREE)) },
+                    onClick = { onAction(SubRadarAction.OpenModalScreen(SubRadarModalScreen.SUBSCRIPTION_PLANS)) },
                     modifier = Modifier.testTag("btn_revert_free"),
                 ) {
-                    Text("Use Free")
+                    Text("Manage Plan")
                 }
             }
         }
@@ -143,7 +146,7 @@ private fun ProTierStatusBanner(isPro: Boolean, onAction: (SubRadarAction) -> Un
 }
 
 @Composable
-private fun LockedProTeaserCard(state: SubRadarUiState, onUnlock: () -> Unit) {
+private fun LockedProTeaserCard(state: SubRadarUiState, onOpenPlans: () -> Unit) {
     val totalSwitchSavings =
         state.simulationResult.switchCandidates.sumOf { it.annualSavingsBase }
     val formattedSavings =
@@ -170,7 +173,7 @@ private fun LockedProTeaserCard(state: SubRadarUiState, onUnlock: () -> Unit) {
             )
             Text(
                 text =
-                "Included in Pro Preview:\n" +
+                "Included in SubRadar Pro:\n" +
                     "• What-If Annual Billing & Cancellation Simulator\n" +
                     "• Cumulative Price-Hike Inflation Tracker\n" +
                     "• Household & Shared-Plan Seat Splitter\n" +
@@ -178,10 +181,10 @@ private fun LockedProTeaserCard(state: SubRadarUiState, onUnlock: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
             )
             Button(
-                onClick = onUnlock,
+                onClick = onOpenPlans,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Unlock Pro Preview Locally")
+                Text("Explore Pro Plans")
             }
         }
     }

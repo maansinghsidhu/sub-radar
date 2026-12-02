@@ -1,0 +1,53 @@
+appId: io.appfactory.subradar
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "SubRadar"
+    timeout: 15000
+- tapOn:
+    id: "nav_settings"
+- extendedWaitUntil:
+    visible:
+      id: "foss_offline_card"
+    timeout: 8000
+- assertVisible:
+    id: "foss_offline_card"
+- scrollUntilVisible:
+    element:
+      id: "btn_manage_subscription"
+    direction: DOWN
+- assertVisible:
+    id: "btn_manage_subscription"
+- tapOn:
+    id: "btn_manage_subscription"
+- extendedWaitUntil:
+    visible:
+      id: "subscription_screen"
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "plan_option_MONTHLY"
+    direction: DOWN
+- tapOn:
+    id: "plan_option_MONTHLY"
+- scrollUntilVisible:
+    element:
+      id: "btn_restore_purchases"
+    direction: DOWN
+- tapOn:
+    id: "btn_restore_purchases"
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible:
+      id: "settings_screen"
+    timeout: 8000
+- scrollUntilVisible:
+    element: "Privacy Policy"
+    direction: DOWN
+- tapOn: "Privacy Policy"
+- extendedWaitUntil:
+    visible: "Privacy Policy"
+    timeout: 8000
+- assertVisible: ".*Zero Bank Logins.*"
+- tapOn: "Close"

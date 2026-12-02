@@ -8,9 +8,11 @@ import io.appfactory.subradar.data.repository.SubscriptionRepository
 import io.appfactory.subradar.data.scheduler.RenewalAlertScheduler
 import io.appfactory.subradar.data.scheduler.WorkManagerRenewalAlertScheduler
 import io.appfactory.subradar.platform.AccountAuthRepository
+import io.appfactory.subradar.platform.CloudSyncRepository
 import io.appfactory.subradar.platform.EntitlementRepository
 import io.appfactory.subradar.platform.LocalPreviewEntitlementRepository
 import io.appfactory.subradar.platform.PlatformAccountAuthRepository
+import io.appfactory.subradar.platform.PlatformCloudSyncRepository
 
 /**
  * Lightweight manual dependency graph for SubRadar.
@@ -20,6 +22,8 @@ class AppContainer(
     databaseOverride: SubRadarDatabase? = null,
     preferencesOverride: UserPreferencesRepository? = null,
     entitlementOverride: EntitlementRepository? = null,
+    authOverride: AccountAuthRepository? = null,
+    cloudSyncOverride: CloudSyncRepository? = null,
 ) {
     private val appContext = context.applicationContext
 
@@ -33,7 +37,7 @@ class AppContainer(
         entitlementOverride ?: LocalPreviewEntitlementRepository(appContext)
     }
     val accountAuthRepository: AccountAuthRepository by lazy {
-        PlatformAccountAuthRepository(appContext)
+        authOverride ?: PlatformAccountAuthRepository(appContext)
     }
     val subscriptionRepository: SubscriptionRepository by lazy {
         SubscriptionRepository(
@@ -46,6 +50,14 @@ class AppContainer(
             database = database,
             preferencesRepository = userPreferencesRepository,
         )
+    }
+    val cloudSyncRepository: CloudSyncRepository by lazy {
+        cloudSyncOverride
+            ?: PlatformCloudSyncRepository(
+                context = appContext,
+                householdAndRatesRepository = householdAndRatesRepository,
+                preferencesRepository = userPreferencesRepository,
+            )
     }
     val renewalAlertScheduler: RenewalAlertScheduler by lazy {
         WorkManagerRenewalAlertScheduler(

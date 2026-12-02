@@ -1,11 +1,17 @@
 package io.appfactory.subradar.ui.screens.settings
 
 import android.Manifest
-import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -16,16 +22,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.CloudSync
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,43 +53,133 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.subradar.BuildConfig
 import io.appfactory.subradar.domain.engine.BackupReportFormatter
 import io.appfactory.subradar.domain.model.DarkModePreference
 import io.appfactory.subradar.domain.model.FxRateEntry
 import io.appfactory.subradar.platform.AccountState
 import io.appfactory.subradar.platform.AppTier
+import io.appfactory.subradar.platform.CloudSyncState
+import io.appfactory.subradar.platform.CloudSyncStatus
 import io.appfactory.subradar.platform.DistributionInfo
 import io.appfactory.subradar.platform.ExportManager
 import io.appfactory.subradar.platform.RenewalNotificationHelper
 import io.appfactory.subradar.ui.components.MetricPill
 import io.appfactory.subradar.ui.components.SwissLedgerCard
+import io.appfactory.subradar.ui.state.ProLabTab
 import io.appfactory.subradar.ui.state.SubRadarAction
+import io.appfactory.subradar.ui.state.SubRadarDestination
+import io.appfactory.subradar.ui.state.SubRadarModalScreen
 import io.appfactory.subradar.ui.state.SubRadarUiState
 import io.appfactory.subradar.ui.theme.LocalSubRadarAccents
 import io.appfactory.subradar.ui.theme.tabular
+import java.text.DateFormat
+import java.util.Date
 
 @Composable
 fun SettingsScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, modifier: Modifier = Modifier) {
-    var showTierComparison by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
     var editingFxRate by remember { mutableStateOf<FxRateEntry?>(null) }
+    var showLogoutConfirm by rememberSaveable { mutableStateOf(false) }
+    var deleteStep by rememberSaveable { mutableStateOf(0) }
+    var pendingDestructive by rememberSaveable { mutableStateOf<PendingDestructiveAction?>(null) }
+    var activeLegalDoc by rememberSaveable { mutableStateOf<LegalDocType?>(null) }
+    var developerExpanded by rememberSaveable { mutableStateOf(false) }
 
+    SettingsListContent(
+        context = context,
+        state = state,
+        developerExpanded = developerExpanded,
+        onToggleDeveloper = { developerExpanded = !developerExpanded },
+        onEditFx = { editingFxRate = it },
+        onRequestLogout = { showLogoutConfirm = true },
+        onRequestDelete = { deleteStep = 1 },
+        onRequestDestructive = { pendingDestructive = it },
+        onOpenLegal = { activeLegalDoc = it },
+        onAction = onAction,
+        modifier = modifier,
+    )
+
+    SettingsDialogsHost(
+        context = context,
+        state = state,
+        editingFxRate = editingFxRate,
+        showLogoutConfirm = showLogoutConfirm,
+        deleteStep = deleteStep,
+        pendingDestructive = pendingDestructive,
+        activeLegalDoc = activeLegalDoc,
+        onDismissFx = { editingFxRate = null },
+        onSaveFx = { code, rate ->
+            onAction(SubRadarAction.UpdateFxRate(code, rate))
+            editingFxRate = null
+        },
+        onDismissLogout = { showLogoutConfirm = false },
+        onConfirmLogout = {
+            showLogoutConfirm = false
+            onAction(SubRadarAction.SignOutAccount)
+        },
+        onUpdateDeleteStep = { deleteStep = it },
+        onConfirmDeleteAccount = {
+            deleteStep = 0
+            onAction(SubRadarAction.ConfirmDeleteAccount)
+        },
+        onDismissDestructive = { pendingDestructive = null },
+        onConfirmDestructive = { action ->
+            pendingDestructive = null
+            when (action) {
+                PendingDestructiveAction.CLEAR_SUBSCRIPTIONS -> onAction(SubRadarAction.ClearAllSubscriptions)
+                PendingDestructiveAction.RESET_DEMO -> onAction(SubRadarAction.ResetDemoCatalog)
+                PendingDestructiveAction.CLEAR_CACHE -> onAction(SubRadarAction.ClearExportsCache(context))
+            }
+        },
+        onDismissLegal = { activeLegalDoc = null },
+        onAction = onAction,
+    )
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun SettingsListContent(
+    context: Context,
+    state: SubRadarUiState,
+    developerExpanded: Boolean,
+    onToggleDeveloper: () -> Unit,
+    onEditFx: (FxRateEntry) -> Unit,
+    onRequestLogout: () -> Unit,
+    onRequestDelete: () -> Unit,
+    onRequestDestructive: (PendingDestructiveAction) -> Unit,
+    onOpenLegal: (LegalDocType) -> Unit,
+    onAction: (SubRadarAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     LazyColumn(
         modifier = modifier.fillMaxSize().testTag("settings_screen"),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(key = "tier_switcher") {
-            TierPreviewCard(
+        item(key = "account_cloud_sync") {
+            AccountAndSyncSection(
                 state = state,
-                onToggleTier = { checked ->
-                    val next = if (checked) AppTier.PRO else AppTier.FREE
-                    onAction(SubRadarAction.SetPreviewTier(next))
+                onOpenAuth = { onAction(SubRadarAction.OpenModalScreen(SubRadarModalScreen.AUTH)) },
+                onSyncNow = { onAction(SubRadarAction.SyncCloudNow) },
+                onRequestLogout = onRequestLogout,
+                onRequestDeleteAccount = onRequestDelete,
+                onOpenVault = {
+                    onAction(SubRadarAction.SelectTab(SubRadarDestination.PRO_LAB))
+                    onAction(SubRadarAction.SelectProTab(ProLabTab.VAULT))
                 },
-                onOpenComparison = { showTierComparison = true },
+            )
+        }
+        item(key = "subscription_plan") {
+            SubscriptionPlanCard(
+                appTier = state.appTier,
+                onManagePlan = { onAction(SubRadarAction.OpenModalScreen(SubRadarModalScreen.SUBSCRIPTION_PLANS)) },
             )
         }
         item(key = "currency_fx") {
@@ -81,40 +187,264 @@ fun SettingsScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, m
                 baseCurrency = state.preferences.baseCurrencyCode,
                 fxRates = state.fxRates,
                 onSelectBase = { onAction(SubRadarAction.SetBaseCurrency(it)) },
-                onEditFx = { editingFxRate = it },
+                onEditFx = onEditFx,
                 onResetFx = { onAction(SubRadarAction.ResetFxRates) },
             )
         }
-        item(key = "alerts_superpowers") {
-            AlertsAndSuperpowersCard(state = state, onAction = onAction)
+        item(key = "alerts_superpowers") { AlertsAndSuperpowersCard(state = state, onAction = onAction) }
+        item(key = "appearance") { AppearanceSettingsCard(state = state, onAction = onAction) }
+        item(key = "data_privacy") {
+            DataAndPrivacyCard(
+                state = state,
+                onExportCsv = { shareSubscriptionsCsv(context, state) },
+                onRequestClearCache = { onRequestDestructive(PendingDestructiveAction.CLEAR_CACHE) },
+                onRequestResetDemo = { onRequestDestructive(PendingDestructiveAction.RESET_DEMO) },
+                onRequestClearAll = { onRequestDestructive(PendingDestructiveAction.CLEAR_SUBSCRIPTIONS) },
+                onOpenLegal = onOpenLegal,
+            )
         }
-        item(key = "appearance") {
-            AppearanceSettingsCard(state = state, onAction = onAction)
+        item(key = "about_growth") {
+            AboutAndGrowthCard(
+                onRate = { openPlayListing(context) },
+                onShare = { shareSubRadarApp(context) },
+                onFeedback = { sendFeedbackEmail(context) },
+                onOpenLicenses = { onOpenLegal(LegalDocType.LICENSES) },
+            )
         }
-        item(key = "account_and_data") {
-            AccountAndDataCard(state = state, onAction = onAction)
+        item(key = "developer_preview") {
+            DeveloperPreviewSection(
+                appTier = state.appTier,
+                expanded = developerExpanded,
+                onToggleExpanded = onToggleDeveloper,
+                onToggleTier = { onAction(SubRadarAction.SetPreviewTier(if (it) AppTier.PRO else AppTier.FREE)) },
+            )
         }
+    }
+}
+
+@Composable
+private fun AccountAndSyncSection(
+    state: SubRadarUiState,
+    onOpenAuth: () -> Unit,
+    onSyncNow: () -> Unit,
+    onRequestLogout: () -> Unit,
+    onRequestDeleteAccount: () -> Unit,
+    onOpenVault: () -> Unit,
+) {
+    val accents = LocalSubRadarAccents.current
+    if (!state.authCapabilities.isSignInSupported) {
+        SwissLedgerCard(modifier = Modifier.fillMaxWidth().testTag("foss_offline_card"), borderColor = accents.mint) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(Icons.Rounded.Shield, contentDescription = null, tint = accents.mint)
+                    Text("100% OFFLINE LEDGER · FOSS", style = MaterialTheme.typography.labelMedium)
+                }
+                Text(
+                    text = "Zero cloud accounts, zero trackers, and zero network permissions. " +
+                        "Back up locally with CSV Export or the AES-256-GCM Encrypted Vault.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(onClick = onOpenVault, modifier = Modifier.fillMaxWidth()) {
+                    Text("Open Local Backup & Vault")
+                }
+            }
+        }
+        return
     }
 
-    if (showTierComparison) {
-        TierComparisonDialog(onDismiss = { showTierComparison = false })
+    when (val acct = state.accountState) {
+        AccountState.SignedOut -> {
+            SwissLedgerCard(modifier = Modifier.fillMaxWidth().testTag("account_signed_out_card")) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CloudSync,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Text("ACCOUNT & CLOUD BACKUP", style = MaterialTheme.typography.labelMedium)
+                    }
+                    Text(
+                        text = "Sign in optionally to back up your subscriptions and preferences across devices.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Button(
+                        onClick = onOpenAuth,
+                        modifier = Modifier.fillMaxWidth().testTag("btn_open_auth"),
+                    ) {
+                        Text("Sign In / Create Account")
+                    }
+                }
+            }
+        }
+        is AccountState.SignedIn -> {
+            SignedInAccountCard(
+                account = acct,
+                syncState = state.cloudSyncState,
+                isBusy = state.isAuthBusy,
+                onSyncNow = onSyncNow,
+                onRequestLogout = onRequestLogout,
+                onRequestDeleteAccount = onRequestDeleteAccount,
+            )
+        }
     }
-    editingFxRate?.let { entry ->
-        EditFxRateDialog(
-            entry = entry,
-            onDismiss = { editingFxRate = null },
-            onSave = { newRate ->
-                onAction(SubRadarAction.UpdateFxRate(entry.currencyCode, newRate))
-                editingFxRate = null
+}
+
+@Composable
+private fun SignedInAccountCard(
+    account: AccountState.SignedIn,
+    syncState: CloudSyncState,
+    isBusy: Boolean,
+    onSyncNow: () -> Unit,
+    onRequestLogout: () -> Unit,
+    onRequestDeleteAccount: () -> Unit,
+) {
+    val accents = LocalSubRadarAccents.current
+    val isSyncing = syncState.status == CloudSyncStatus.SYNCING
+
+    SwissLedgerCard(modifier = Modifier.fillMaxWidth().testTag("account_signed_in_card")) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SignedInAccountHeader(account = account)
+            HorizontalDivider()
+            SignedInSyncStatusRow(syncState = syncState)
+            Button(
+                onClick = onSyncNow,
+                enabled = !isSyncing && !isBusy,
+                modifier = Modifier.fillMaxWidth().testTag("btn_sync_now"),
+            ) {
+                if (isSyncing) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Syncing...")
+                } else {
+                    Icon(Icons.Rounded.CloudDone, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Sync Now")
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                OutlinedButton(
+                    onClick = onRequestLogout,
+                    enabled = !isBusy,
+                    modifier = Modifier.testTag("btn_logout"),
+                ) {
+                    Text("Log Out", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                TextButton(
+                    onClick = onRequestDeleteAccount,
+                    enabled = !isBusy,
+                    modifier = Modifier.testTag("btn_delete_account"),
+                ) {
+                    Text("Delete Account", color = accents.vermilion, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SignedInAccountHeader(account: AccountState.SignedIn) {
+    val initials = computeInitials(account.displayName, account.email)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(
+            modifier =
+            Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = initials,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = account.displayName,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (account.email.isNotBlank()) {
+                Text(
+                    text = account.email,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        MetricPill(
+            text = account.provider.label.uppercase(),
+            container = MaterialTheme.colorScheme.primaryContainer,
+            content = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+    }
+}
+
+@Composable
+private fun SignedInSyncStatusRow(syncState: CloudSyncState) {
+    val accents = LocalSubRadarAccents.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            val lastSyncText =
+                syncState.lastSyncedAtMs?.let { ts ->
+                    val formatted = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(ts))
+                    "Last synced $formatted"
+                } ?: "Not synced yet"
+            Text(lastSyncText, style = MaterialTheme.typography.bodySmall)
+            syncState.message?.let { msg ->
+                Text(
+                    text = msg,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        MetricPill(
+            text = syncState.status.label.uppercase(),
+            container =
+            when (syncState.status) {
+                CloudSyncStatus.SYNCED -> accents.mintContainer
+                CloudSyncStatus.ERROR -> accents.vermilionContainer
+                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+            content =
+            when (syncState.status) {
+                CloudSyncStatus.SYNCED -> accents.onMintContainer
+                CloudSyncStatus.ERROR -> accents.onVermilionContainer
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
             },
         )
     }
 }
 
 @Composable
-private fun TierPreviewCard(state: SubRadarUiState, onToggleTier: (Boolean) -> Unit, onOpenComparison: () -> Unit) {
+private fun SubscriptionPlanCard(appTier: AppTier, onManagePlan: () -> Unit) {
     val accents = LocalSubRadarAccents.current
-    val isPro = state.appTier == AppTier.PRO
+    val isPro = appTier == AppTier.PRO
     SwissLedgerCard(
         modifier = Modifier.fillMaxWidth(),
         borderColor = if (isPro) accents.mint else accents.hairline,
@@ -125,33 +455,44 @@ private fun TierPreviewCard(state: SubRadarUiState, onToggleTier: (Boolean) -> U
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("SUBRADAR TIER PREVIEW", style = MaterialTheme.typography.labelMedium)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    MetricPill(
-                        text = if (isPro) "PRO PREVIEW UNLOCKED" else "FREE TIER ACTIVE",
-                        container = if (isPro) accents.mintContainer else MaterialTheme.colorScheme.primaryContainer,
-                        content = if (isPro) accents.onMintContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.WorkspacePremium,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = "SUBSCRIPTION & PLAN",
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Switch(
-                    checked = isPro,
-                    onCheckedChange = onToggleTier,
-                    modifier = Modifier.testTag("pro_preview_switch"),
+                MetricPill(
+                    text = if (isPro) "PRO PLAN" else "FREE PLAN",
+                    container = if (isPro) accents.mintContainer else MaterialTheme.colorScheme.primaryContainer,
+                    content = if (isPro) accents.onMintContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
             Text(
                 text =
-                "Toggle between Free and Pro Preview locally (zero billing enabled) to test " +
-                    "Savings Simulator, Price-Hike Tracker, Seat Splitter & AES-256 Vault.",
+                if (isPro) {
+                    "Pro Intelligence Lab tools, Seat Splitter, and AES-256 Encrypted Vault are unlocked."
+                } else {
+                    "Core tracking, trial alerts, and FX normalizer are active. Explore Pro Intelligence Lab plans."
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            TextButton(
-                onClick = onOpenComparison,
-                modifier = Modifier.testTag("btn_compare_tiers"),
+            OutlinedButton(
+                onClick = onManagePlan,
+                modifier = Modifier.fillMaxWidth().testTag("btn_manage_subscription"),
             ) {
-                Text("Compare Free vs Pro Features")
+                Text("Manage Plan & Compare Features", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -220,7 +561,11 @@ private fun AlertsAndSuperpowersCard(state: SubRadarUiState, onAction: (SubRadar
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Pre-renewal notifications", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Pre-renewal notifications",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
                 Switch(
                     checked = state.preferences.notificationsEnabled,
                     onCheckedChange = { onAction(SubRadarAction.SetNotificationsEnabled(it)) },
@@ -231,7 +576,7 @@ private fun AlertsAndSuperpowersCard(state: SubRadarUiState, onAction: (SubRadar
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Default alert lead time", style = MaterialTheme.typography.bodySmall)
+                Text("Alert lead time", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(1, 3, 7).forEach { days ->
                         FilterChip(
@@ -256,13 +601,6 @@ private fun AlertsAndSuperpowersCard(state: SubRadarUiState, onAction: (SubRadar
             ) {
                 Text("Run Renewal Alert Check Now")
             }
-            Text(
-                text =
-                "Native Extras: Pin the SubRadar 7-Day Glance Widget to your home screen, " +
-                    "or long-press the app icon for Add Trial / Add Subscription shortcuts.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
@@ -287,7 +625,11 @@ private fun AppearanceSettingsCard(state: SubRadarUiState, onAction: (SubRadarAc
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Material You dynamic color", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Material You dynamic color",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
                 Switch(
                     checked = state.preferences.dynamicColorEnabled,
                     onCheckedChange = { onAction(SubRadarAction.SetDynamicColor(it)) },
@@ -298,7 +640,11 @@ private fun AppearanceSettingsCard(state: SubRadarUiState, onAction: (SubRadarAc
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Tactile haptics on swipe", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Tactile haptics on swipe",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
                 Switch(
                     checked = state.preferences.hapticsEnabled,
                     onCheckedChange = { onAction(SubRadarAction.SetHapticsEnabled(it)) },
@@ -309,128 +655,213 @@ private fun AppearanceSettingsCard(state: SubRadarUiState, onAction: (SubRadarAc
 }
 
 @Composable
-private fun AccountAndDataCard(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit) {
-    val context = LocalContext.current
-    val activity = context as? Activity
+private fun DataAndPrivacyCard(
+    state: SubRadarUiState,
+    onExportCsv: () -> Unit,
+    onRequestClearCache: () -> Unit,
+    onRequestResetDemo: () -> Unit,
+    onRequestClearAll: () -> Unit,
+    onOpenLegal: (LegalDocType) -> Unit,
+) {
     val accents = LocalSubRadarAccents.current
-
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("OFFLINE DATA & OPTIONAL SYNC", style = MaterialTheme.typography.labelMedium)
+            Text("DATA & PRIVACY", style = MaterialTheme.typography.labelMedium)
             Text(
-                text = "Distribution: ${DistributionInfo.CHANNEL} · Zero bank logins",
+                text = "${state.subscriptions.size} tracked entries · ${DistributionInfo.CHANNEL}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            when (val acct = state.accountState) {
-                AccountState.SignedOut -> {
-                    OutlinedButton(
-                        onClick = { onAction(SubRadarAction.SignInOptionalAccount(activity)) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text("Optional Profile Preview Sign-In")
-                    }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onExportCsv, modifier = Modifier.weight(1f)) {
+                    Text("Export CSV", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                is AccountState.SignedIn -> {
-                    Text(
-                        text = "Signed in: ${acct.displayName} (${acct.provider})",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    TextButton(onClick = { onAction(SubRadarAction.SignOutOptionalAccount) }) {
-                        Text("Sign Out")
-                    }
+                OutlinedButton(onClick = onRequestClearCache, modifier = Modifier.weight(1f)) {
+                    Text("Clear Cache", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = {
-                        val csv =
-                            BackupReportFormatter.subscriptionsToCsv(
-                                state.subscriptions,
-                                state.preferences.baseCurrencyCode,
-                                state.fxRates,
-                            )
-                        val file = ExportManager.writeTextExport(context, "subradar-subscriptions.csv", csv)
-                        ExportManager.shareFile(context, file, "text/csv", "Export Subscriptions CSV")
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text("Export CSV")
+                OutlinedButton(onClick = onRequestResetDemo, modifier = Modifier.weight(1f)) {
+                    Text("Reset Demo", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                OutlinedButton(
-                    onClick = { onAction(SubRadarAction.ResetDemoCatalog) },
-                    modifier = Modifier.weight(1f),
+                TextButton(
+                    onClick = onRequestClearAll,
+                    modifier = Modifier.weight(1f).testTag("btn_clear_all_subscriptions"),
                 ) {
-                    Text("Reset Demo")
+                    Text(
+                        text = "Clear All Subscriptions",
+                        color = accents.vermilion,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
-            TextButton(onClick = { onAction(SubRadarAction.ClearAllSubscriptions) }) {
-                Text("Clear All Subscriptions", color = accents.vermilion)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }) {
+                    Text("Privacy Policy", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }) {
+                    Text("Terms of Service", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun TierComparisonDialog(onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Free vs Pro Preview") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("FREE (100% Offline, Unlimited):", style = MaterialTheme.typography.titleSmall)
-                Text(
-                    "• Unlimited subscriptions, recurring bills & free trials\n" +
-                        "• Burn-rate KPIs & 30-day renewal calendar strip\n" +
-                        "• Multi-currency FX normalizer + CSV export\n" +
-                        "• Glance Widget, App Shortcuts & alert actions",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                Text("PRO (Included in Preview Toggle):", style = MaterialTheme.typography.titleSmall)
-                Text(
-                    "• What-If Annual Billing & Cancellation Simulator\n" +
-                        "• Price-Hike History & Cumulative Inflation % Tracker\n" +
-                        "• Household & Shared-Plan Seat Splitter\n" +
-                        "• AES-256-GCM Encrypted Vault & Annual Expense PDF",
-                    style = MaterialTheme.typography.bodySmall,
-                )
+private fun AboutAndGrowthCard(
+    onRate: () -> Unit,
+    onShare: () -> Unit,
+    onFeedback: () -> Unit,
+    onOpenLicenses: () -> Unit,
+) {
+    SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("ABOUT & SUPPORT", style = MaterialTheme.typography.labelMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onRate, modifier = Modifier.weight(1f)) {
+                    Text("Rate App", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                OutlinedButton(onClick = onShare, modifier = Modifier.weight(1f)) {
+                    Text("Share App", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
-        },
-        confirmButton = {
-            Button(onClick = onDismiss) { Text("Close") }
-        },
-    )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onFeedback) {
+                    Text("Send Feedback", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                TextButton(onClick = onOpenLicenses) {
+                    Text("Open-Source Licenses", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            val versionLine =
+                "SubRadar v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · ${DistributionInfo.CHANNEL}"
+            Text(
+                text = versionLine,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 @Composable
-private fun EditFxRateDialog(entry: FxRateEntry, onDismiss: () -> Unit, onSave: (Double) -> Unit) {
-    var rateText by remember(entry.currencyCode) { mutableStateOf(entry.unitsPerUsd.toString()) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Edit ${entry.currencyCode} Offline Rate") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Units of ${entry.displayName} per 1.00 USD:", style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(
-                    value = rateText,
-                    onValueChange = { rateText = it },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
+private fun DeveloperPreviewSection(
+    appTier: AppTier,
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
+    onToggleTier: (Boolean) -> Unit,
+) {
+    val accents = LocalSubRadarAccents.current
+    val isPro = appTier == AppTier.PRO
+    SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onToggleExpanded)
+                    .testTag("developer_preview_toggle"),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("DEVELOPER & PREVIEW OPTIONS", style = MaterialTheme.typography.labelMedium)
+                Icon(
+                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = if (expanded) "Collapse preview options" else "Expand preview options",
                 )
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val parsed = rateText.toDoubleOrNull()
-                    if (parsed != null && parsed.isFinite() && parsed > 0.0) onSave(parsed)
-                },
-            ) {
-                Text("Save Rate")
+            AnimatedVisibility(visible = expanded) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Pro Feature Preview", style = MaterialTheme.typography.bodyMedium)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            MetricPill(
+                                text = if (isPro) "PRO PREVIEW UNLOCKED" else "FREE TIER ACTIVE",
+                                container =
+                                if (isPro) accents.mintContainer else MaterialTheme.colorScheme.primaryContainer,
+                                content =
+                                if (isPro) accents.onMintContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
+                        Switch(
+                            checked = isPro,
+                            onCheckedChange = onToggleTier,
+                            modifier = Modifier.testTag("pro_preview_switch"),
+                        )
+                    }
+                    Text(
+                        text =
+                        "Test Savings Simulator, Price-Hike Tracker, Seat Splitter & AES-256 Vault locally.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
-        },
-    )
+        }
+    }
+}
+
+private fun computeInitials(displayName: String, email: String): String {
+    val parts = displayName.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+    return when {
+        parts.size >= 2 -> "${parts[0].first()}${parts[1].first()}".uppercase()
+        parts.size == 1 -> parts[0].take(2).uppercase()
+        email.isNotBlank() -> email.take(2).uppercase()
+        else -> "SR"
+    }
+}
+
+private fun shareSubscriptionsCsv(context: Context, state: SubRadarUiState) {
+    val csv =
+        BackupReportFormatter.subscriptionsToCsv(
+            state.subscriptions,
+            state.preferences.baseCurrencyCode,
+            state.fxRates,
+        )
+    val file = ExportManager.writeTextExport(context, "subradar-subscriptions.csv", csv)
+    ExportManager.shareFile(context, file, "text/csv", "Export Subscriptions CSV")
+}
+
+private fun openPlayListing(context: Context) {
+    val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${BuildConfig.APPLICATION_ID}"))
+    val webIntent =
+        Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"),
+        )
+    runCatching { context.startActivity(marketIntent) }.onFailure { runCatching { context.startActivity(webIntent) } }
+}
+
+private fun shareSubRadarApp(context: Context) {
+    val shareIntent =
+        Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(
+                Intent.EXTRA_TEXT,
+                "Track recurring subscriptions & free trials offline with SubRadar: " +
+                    "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}",
+            )
+        }
+    runCatching { context.startActivity(Intent.createChooser(shareIntent, "Share SubRadar")) }
+}
+
+private fun sendFeedbackEmail(context: Context) {
+    val mailIntent =
+        Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:support@appfactory.io")).apply {
+            putExtra(
+                Intent.EXTRA_SUBJECT,
+                "SubRadar v${BuildConfig.VERSION_NAME} (${DistributionInfo.CHANNEL}) Feedback",
+            )
+        }
+    runCatching { context.startActivity(mailIntent) }.onFailure { shareSubRadarApp(context) }
 }

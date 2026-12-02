@@ -111,6 +111,52 @@ class HouseholdAndRatesRepository(
         preferencesRepository.applyRestoredPreferences(payload.preferences)
     }
 
+    suspend fun mergeRemoteBackupPayload(remote: SubRadarBackupPayload): Int {
+        var importedOrUpdated = 0
+        database.withTransaction {
+            val localSubs = subscriptionDao.getAll().associateBy { it.id }
+            val mergedSubs =
+                remote.subscriptions.filter { candidate ->
+                    val existing = localSubs[candidate.id]
+                    existing == null || candidate.updatedAtEpochMillis > existing.updatedAtEpochMillis
+                }
+            if (mergedSubs.isNotEmpty()) {
+                subscriptionDao.upsertAll(mergedSubs.map { it.toEntity() })
+                importedOrUpdated = mergedSubs.size
+            }
+
+            val existingHistoryIds = priceHistoryDao.getAll().mapTo(HashSet()) { it.id }
+            val missingHistory = remote.priceHistory.filter { it.id !in existingHistoryIds }
+            if (missingHistory.isNotEmpty()) {
+                priceHistoryDao.insertAll(missingHistory.map { it.toEntity() })
+            }
+
+            val existingLogIds = paymentLogDao.getAll().mapTo(HashSet()) { it.id }
+            val missingLogs = remote.paymentLogs.filter { it.id !in existingLogIds }
+            if (missingLogs.isNotEmpty()) {
+                paymentLogDao.insertAll(missingLogs.map { it.toEntity() })
+            }
+
+            val existingSeatIds = seatAllocationDao.getAll().mapTo(HashSet()) { it.id }
+            val missingSeats = remote.seatAllocations.filter { it.id !in existingSeatIds }
+            if (missingSeats.isNotEmpty()) {
+                seatAllocationDao.upsertAll(missingSeats.map { it.toEntity() })
+            }
+
+            val localRates = fxRateDao.getAll().associateBy { it.currencyCode }
+            val newerCustomRates =
+                remote.fxRates.filter { rate ->
+                    rate.isCustomOverride &&
+                        rate.unitsPerUsd > 0.0 &&
+                        rate.updatedAtEpochMillis > (localRates[rate.currencyCode]?.updatedAtEpochMillis ?: 0L)
+                }
+            if (newerCustomRates.isNotEmpty()) {
+                fxRateDao.upsertAll(newerCustomRates.map { it.toEntity() })
+            }
+        }
+        return importedOrUpdated
+    }
+
     private suspend fun currentRateMap(): Map<String, FxRateEntry> {
         val merged = CurrencyNormalizer.defaultRateMap().toMutableMap()
         fxRateDao.getAll().forEach { merged[it.currencyCode] = it.toDomain() }

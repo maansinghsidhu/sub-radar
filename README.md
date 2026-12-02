@@ -16,9 +16,9 @@ SubRadar is an open-source, privacy-first Android subscription tracker and recur
 
 ## Free vs Pro Features
 
-SubRadar includes a built-in **`Free ↔ Pro Preview`** toggle in **Settings** (`BuildConfig.BILLING_ENABLED = false`) so every Free and Pro capability can be explored and tested locally.
+SubRadar includes a built-in **`Free ↔ Pro Preview Mode`** right in **Settings**, allowing you to explore and test all Pro intelligence capabilities instantly.
 
-| Capability | Free Tier | Pro (via Preview Toggle) |
+| Capability | Free Tier | Pro (via Preview Mode) |
 | :--- | :---: | :---: |
 | Unlimited offline subscriptions, bills & free trials | Yes | Yes |
 | Monthly & Annual normalized burn-rate KPIs + category allocation bar | Yes | Yes |
@@ -36,10 +36,10 @@ SubRadar includes a built-in **`Free ↔ Pro Preview`** toggle in **Settings** (
 
 ## Distribution Flavors (`foss` vs `play`)
 
-| Flavor | Target Channels | Firebase / GMS | Reproducible Build |
+| Flavor | Target Channels | Firebase / GMS / Cloud Sync | Reproducible Build |
 | :--- | :--- | :--- | :--- |
-| `foss` | F-Droid, IzzyOnDroid, GitHub Releases | None (100% open source) | `dependenciesInfo` stripped |
-| `play` | Google Play | Strictly isolated under `src/play/` (with local preview fallback when unconfigured) | Release R8 minified |
+| `foss` | F-Droid, IzzyOnDroid, GitHub Releases | None (100% open source & offline) | `dependenciesInfo` stripped |
+| `play` | Google Play | Optional Google/Email Sign-In, Cloud Backup & Sync (connected to `maani-apps` Firebase project, `sub-radar-c4yr3` Identity Platform tenant, and `sub-radar` Firestore database), with local preview fallback when unconfigured | Release R8 minified |
 
 ---
 

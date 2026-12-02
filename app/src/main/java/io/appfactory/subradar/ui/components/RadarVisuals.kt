@@ -177,6 +177,9 @@ private fun HeroHeaderRow(showAnnual: Boolean, onTogglePeriod: () -> Unit) {
             text = if (showAnnual) "ANNUALIZED COMMITMENT" else "MONTHLY BURN LEDGER",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
         )
         Surface(
             modifier =
@@ -190,6 +193,8 @@ private fun HeroHeaderRow(showAnnual: Boolean, onTogglePeriod: () -> Unit) {
                 text = if (showAnnual) "ANNUAL · SWITCH" else "MONTHLY · SWITCH",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
             )
         }
@@ -533,6 +538,7 @@ private fun LedgerCardBody(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LedgerCardFooterRow(
     subscription: SubscriptionRecord,
@@ -543,12 +549,15 @@ private fun LedgerCardFooterRow(
     onSnooze: () -> Unit,
 ) {
     val accents = LocalSubRadarAccents.current
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             if (isTrial) {
                 MetricPill(
                     text = if (daysUntil <= 0) "TRIAL TODAY" else "TRIAL · ${daysUntil}D LEFT",
@@ -590,7 +599,7 @@ private fun LedgerCardFooterRow(
                         modifier = Modifier.size(16.dp),
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Snooze", style = MaterialTheme.typography.labelLarge)
+                    Text("Snooze", style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 }
                 TextButton(
                     onClick = onMarkPaid,
@@ -603,7 +612,7 @@ private fun LedgerCardFooterRow(
                         modifier = Modifier.size(16.dp),
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Paid", color = accents.mint, style = MaterialTheme.typography.labelLarge)
+                    Text("Paid", color = accents.mint, style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 }
             }
         }

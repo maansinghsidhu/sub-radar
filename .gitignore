@@ -7,3 +7,5 @@ app/build/
 *.keystore
 *.jks
 keystore.properties
+**/google-services.json
+graphify-out/

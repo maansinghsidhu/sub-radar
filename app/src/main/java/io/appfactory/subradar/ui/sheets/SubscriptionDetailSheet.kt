@@ -126,7 +126,6 @@ private fun DetailSummaryAndActions(
     dueDate: LocalDate,
     onAction: (SubRadarAction) -> Unit,
 ) {
-    val accents = LocalSubRadarAccents.current
     Text(subscription.name, style = MaterialTheme.typography.headlineMedium)
     Text(
         text = "${subscription.category.label} · ${subscription.status.label} · Due $dueDate",
@@ -156,6 +155,13 @@ private fun DetailSummaryAndActions(
         }
     }
 
+    DetailActionsFlowRow(subscription = subscription, onAction = onAction)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DetailActionsFlowRow(subscription: SubscriptionRecord, onAction: (SubRadarAction) -> Unit) {
+    val accents = LocalSubRadarAccents.current
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -273,7 +279,7 @@ private fun PriceHistoryDetailCard(appTier: AppTier, summary: PriceHikeSummary?,
                 Text(
                     text =
                     "${summary.hikeCount} historical price changes recorded. " +
-                        "Enable Pro Preview to inspect the full timeline.",
+                        "Upgrade to Pro to inspect the full timeline.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
