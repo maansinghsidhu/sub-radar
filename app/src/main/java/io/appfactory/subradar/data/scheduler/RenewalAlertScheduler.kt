@@ -29,10 +29,9 @@ class WorkManagerRenewalAlertScheduler(
 ) : RenewalAlertScheduler {
     override fun scheduleDailyChecks() {
         val request =
-            PeriodicWorkRequestBuilder<RenewalAlertWorker>(
-                repeatInterval = 12,
-                repeatIntervalTimeUnit = TimeUnit.HOURS,
-            ).build()
+            PeriodicWorkRequestBuilder<RenewalAlertWorker>(12, TimeUnit.HOURS)
+                .setInitialDelay(6, TimeUnit.HOURS)
+                .build()
         runCatching {
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_NAME,
