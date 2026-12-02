@@ -16,7 +16,7 @@ NATIVE ANDROID SUPERPOWERS
 • Launcher App Shortcuts: Long-press the app icon to add a Free Trial or Subscription in seconds.
 • Material You & Dark Mode: Crisp alabaster light and obsidian dark themes with optional dynamic color.
 
-PRO LAB TOOLS (100% TESTABLE VIA LOCAL PREVIEW TOGGLE)
+SUBRADAR PRO INTELLIGENCE LAB
 • What-If Annual Savings Simulator: Test cancelling combinations or switching monthly plans to annual billing to calculate exact yearly savings.
 • Price-Hike History Tracker: Automatically logs price changes and displays cumulative inflation percentages per service.
 • Household & Shared-Plan Seat Splitter: Track seat allocations and who owes what on family or duo plans.
@@ -26,3 +26,4 @@ PRIVACY & OPEN SOURCE PROMISE
 • Zero ads, zero analytics, zero telemetry.
 • FOSS builds contain zero Google Play Services or proprietary SDKs and require no internet permission.
 • Your financial ledger stays exclusively on your device.
+• Optional Cloud Backup & Sync in the Google Play edition (backed by Firebase Identity Platform & Firestore).

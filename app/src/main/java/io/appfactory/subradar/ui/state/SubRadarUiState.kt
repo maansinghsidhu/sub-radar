@@ -1,5 +1,6 @@
 package io.appfactory.subradar.ui.state
 
+import android.content.Context
 import io.appfactory.subradar.domain.engine.CurrencyNormalizer
 import io.appfactory.subradar.domain.engine.SimulationScenario
 import io.appfactory.subradar.domain.model.AnnualExpenseReport
@@ -20,6 +21,9 @@ import io.appfactory.subradar.domain.model.SubscriptionStatus
 import io.appfactory.subradar.domain.model.UserPreferences
 import io.appfactory.subradar.platform.AccountState
 import io.appfactory.subradar.platform.AppTier
+import io.appfactory.subradar.platform.AuthCapabilities
+import io.appfactory.subradar.platform.AuthProvider
+import io.appfactory.subradar.platform.CloudSyncState
 import io.appfactory.subradar.platform.EntitlementSource
 import java.time.LocalDate
 
@@ -28,6 +32,11 @@ enum class SubRadarDestination(val route: String, val label: String, val testTag
     BILLS("bills", "Bills", "nav_bills"),
     PRO_LAB("pro_lab", "Pro Lab", "nav_pro_lab"),
     SETTINGS("settings", "Settings", "nav_settings"),
+}
+
+enum class SubRadarModalScreen {
+    AUTH,
+    SUBSCRIPTION_PLANS,
 }
 
 enum class ProLabTab(val label: String, val testTag: String) {
@@ -50,6 +59,12 @@ enum class RadarWindowFilter(val label: String) {
     TRIALS_ONLY("Free Trials"),
     SEVEN_DAYS("Next 7 Days"),
 }
+
+data class PendingReauthChallenge(
+    val provider: AuthProvider,
+    val email: String,
+    val message: String,
+)
 
 data class SubscriptionEditorDraft(
     val editingId: String? = null,
@@ -76,8 +91,13 @@ data class SubRadarUiState(
     val preferences: UserPreferences = UserPreferences(),
     val appTier: AppTier = AppTier.FREE,
     val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
+    val isBillingLive: Boolean = false,
     val accountState: AccountState = AccountState.SignedOut,
-    val isFirebaseConfigured: Boolean = false,
+    val authCapabilities: AuthCapabilities = AuthCapabilities(isSignInSupported = false),
+    val cloudSyncState: CloudSyncState = CloudSyncState(),
+    val isAuthBusy: Boolean = false,
+    val authErrorMessage: String? = null,
+    val pendingReauthChallenge: PendingReauthChallenge? = null,
     val subscriptions: List<SubscriptionRecord> = emptyList(),
     val priceHistory: List<PriceHistoryEntry> = emptyList(),
     val paymentLogs: List<PaymentLogEntry> = emptyList(),
@@ -96,6 +116,7 @@ data class SubRadarUiState(
     val billsStatusFilter: BillsStatusFilter = BillsStatusFilter.ALL,
     val billsCategoryFilter: SubscriptionCategory? = null,
     val activeTab: SubRadarDestination = SubRadarDestination.RADAR,
+    val activeModalScreen: SubRadarModalScreen? = null,
     val activeProTab: ProLabTab = ProLabTab.SAVINGS,
     val selectedSeatSubscriptionId: String? = null,
     val detailSubscriptionId: String? = null,
@@ -107,6 +128,8 @@ data class SubRadarUiState(
 
 sealed interface SubRadarAction {
     data class SelectTab(val destination: SubRadarDestination) : SubRadarAction
+
+    data class OpenModalScreen(val screen: SubRadarModalScreen?) : SubRadarAction
 
     data class SelectProTab(val tab: ProLabTab) : SubRadarAction
 
@@ -160,6 +183,8 @@ sealed interface SubRadarAction {
 
     data class SetPreviewTier(val tier: AppTier) : SubRadarAction
 
+    data object RefreshEntitlements : SubRadarAction
+
     data class SetBaseCurrency(val currencyCode: String) : SubRadarAction
 
     data class UpdateFxRate(val currencyCode: String, val newUnitsPerUsd: Double) : SubRadarAction
@@ -186,9 +211,33 @@ sealed interface SubRadarAction {
 
     data object ClearAllSubscriptions : SubRadarAction
 
-    data class SignInOptionalAccount(val activity: android.app.Activity?) : SubRadarAction
+    data class ClearExportsCache(val context: Context) : SubRadarAction
 
-    data object SignOutOptionalAccount : SubRadarAction
+    data class SignInWithGoogle(val activityContext: Context) : SubRadarAction
+
+    data class SignInWithEmail(val email: String, val password: String) : SubRadarAction
+
+    data class CreateAccountWithEmail(
+        val displayName: String,
+        val email: String,
+        val password: String,
+    ) : SubRadarAction
+
+    data class SendPasswordReset(val email: String) : SubRadarAction
+
+    data object SyncCloudNow : SubRadarAction
+
+    data object SignOutAccount : SubRadarAction
+
+    data object ConfirmDeleteAccount : SubRadarAction
+
+    data class ReauthenticateWithGoogleAndDelete(val activityContext: Context) : SubRadarAction
+
+    data class ReauthenticateWithEmailAndDelete(val password: String) : SubRadarAction
+
+    data object DismissReauthChallenge : SubRadarAction
+
+    data object ClearAuthError : SubRadarAction
 
     data object DismissMessages : SubRadarAction
 }

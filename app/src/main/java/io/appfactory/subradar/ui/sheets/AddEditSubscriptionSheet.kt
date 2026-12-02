@@ -16,11 +16,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -293,8 +297,6 @@ private fun ScheduleAndTrialSection(draft: SubscriptionEditorDraft, onUpdate: (S
 
 @Composable
 private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (SubscriptionEditorDraft) -> Unit) {
-    var checklistItemInput by rememberSaveable { mutableStateOf("") }
-
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -311,7 +313,6 @@ private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (Subsc
             }
         }
     }
-
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -327,7 +328,18 @@ private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (Subsc
             }
         }
     }
+    ChecklistStepsEditor(draft = draft, onUpdate = onUpdate)
+    OutlinedTextField(
+        value = draft.notes,
+        onValueChange = { onUpdate(draft.copy(notes = it)) },
+        label = { Text("Notes") },
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
 
+@Composable
+private fun ChecklistStepsEditor(draft: SubscriptionEditorDraft, onUpdate: (SubscriptionEditorDraft) -> Unit) {
+    var checklistItemInput by rememberSaveable { mutableStateOf("") }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -352,11 +364,29 @@ private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (Subsc
             Text("Add")
         }
     }
-
-    OutlinedTextField(
-        value = draft.notes,
-        onValueChange = { onUpdate(draft.copy(notes = it)) },
-        label = { Text("Notes") },
-        modifier = Modifier.fillMaxWidth(),
-    )
+    if (draft.cancellationChecklist.isNotEmpty()) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            draft.cancellationChecklist.forEachIndexed { index, step ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "${index + 1}. $step",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(
+                        onClick = {
+                            val updated = draft.cancellationChecklist.filterIndexed { i, _ -> i != index }
+                            onUpdate(draft.copy(cancellationChecklist = updated))
+                        },
+                    ) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Remove checklist step")
+                    }
+                }
+            }
+        }
+    }
 }

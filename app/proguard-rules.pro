@@ -45,5 +45,11 @@
 -keep class * extends androidx.glance.appwidget.GlanceAppWidget { *; }
 -keep class io.appfactory.subradar.platform.RenewalActionReceiver { *; }
 
-# Coroutines
+# Coroutines & Firebase / Guava R8 guards
 -dontwarn kotlinx.coroutines.debug.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**
+-dontwarn org.codehaus.mojo.animal_sniffer.**
+-dontwarn javax.lang.model.**
+-dontwarn com.google.auto.value.**
+-dontwarn autovalue.shaded.**

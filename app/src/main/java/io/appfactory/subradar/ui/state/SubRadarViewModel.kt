@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package io.appfactory.subradar.ui.state
 
 import androidx.lifecycle.ViewModel
@@ -27,7 +29,9 @@ import io.appfactory.subradar.domain.model.SubscriptionStatus
 import io.appfactory.subradar.domain.model.UserPreferences
 import io.appfactory.subradar.platform.AccountState
 import io.appfactory.subradar.platform.AppTier
+import io.appfactory.subradar.platform.CloudSyncState
 import io.appfactory.subradar.platform.EntitlementSource
+import io.appfactory.subradar.platform.ExportManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +48,7 @@ private data class PersistedBundle(
     val tier: AppTier,
     val source: EntitlementSource,
     val account: AccountState,
+    val cloudSync: CloudSyncState,
     val subscriptions: List<SubscriptionRecord>,
     val priceHistory: List<PriceHistoryEntry>,
     val paymentLogs: List<PaymentLogEntry>,
@@ -53,6 +58,7 @@ private data class PersistedBundle(
 
 private data class LocalUiSlice(
     val activeTab: SubRadarDestination = SubRadarDestination.RADAR,
+    val activeModalScreen: SubRadarModalScreen? = null,
     val activeProTab: ProLabTab = ProLabTab.SAVINGS,
     val showAnnualBurnInHero: Boolean = false,
     val selectedCalendarEpochDay: Long? = null,
@@ -75,16 +81,25 @@ class SubRadarViewModel(
     private val onAlertsEvaluated: (List<AlertTrigger>) -> Unit = {},
 ) : ViewModel() {
     private val localUi = MutableStateFlow(LocalUiSlice())
+    private val accountFlags = MutableStateFlow(AccountUiFlags())
+
+    private val accountBundleFlow =
+        combine(
+            container.entitlementRepository.tier,
+            container.entitlementRepository.source,
+            container.accountAuthRepository.accountState,
+            container.cloudSyncRepository.syncState,
+        ) { tier, source, account, cloudSync ->
+            listOf(tier, source, account, cloudSync)
+        }
 
     private val coreBundleFlow =
         combine(
             container.userPreferencesRepository.preferences,
-            container.entitlementRepository.tier,
-            container.entitlementRepository.source,
-            container.accountAuthRepository.accountState,
+            accountBundleFlow,
             container.subscriptionRepository.subscriptions,
-        ) { prefs, tier, source, account, subs ->
-            listOf(prefs, tier, source, account, subs)
+        ) { prefs, acctBundle, subs ->
+            listOf(prefs, acctBundle[0], acctBundle[1], acctBundle[2], acctBundle[3], subs)
         }
 
     private val dataBundleFlow =
@@ -101,7 +116,8 @@ class SubRadarViewModel(
                 tier = core[1] as AppTier,
                 source = core[2] as EntitlementSource,
                 account = core[3] as AccountState,
-                subscriptions = core[4] as List<SubscriptionRecord>,
+                cloudSync = core[4] as CloudSyncState,
+                subscriptions = core[5] as List<SubscriptionRecord>,
                 priceHistory = history,
                 paymentLogs = logs,
                 seatAllocations = seats,
@@ -110,8 +126,8 @@ class SubRadarViewModel(
         }
 
     val uiState: StateFlow<SubRadarUiState> =
-        combine(dataBundleFlow, localUi) { bundle, ui ->
-            buildUiState(bundle, ui)
+        combine(dataBundleFlow, localUi, accountFlags) { bundle, ui, acctFlags ->
+            buildUiState(bundle, ui, acctFlags)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
@@ -132,6 +148,7 @@ class SubRadarViewModel(
         val handledLocally =
             LocalUiReducer.tryReduce(
                 localUi = localUi,
+                accountFlags = accountFlags,
                 action = action,
                 currentPrefs = uiState.value.preferences,
             )
@@ -141,6 +158,7 @@ class SubRadarViewModel(
                     action = action,
                     container = container,
                     localUi = localUi,
+                    accountFlags = accountFlags,
                     currentSubscriptions = uiState.value.subscriptions,
                     onWidgetRefresh = onWidgetRefresh,
                     onAlertsEvaluated = onAlertsEvaluated,
@@ -149,7 +167,11 @@ class SubRadarViewModel(
         }
     }
 
-    private fun buildUiState(bundle: PersistedBundle, ui: LocalUiSlice): SubRadarUiState {
+    private fun buildUiState(
+        bundle: PersistedBundle,
+        ui: LocalUiSlice,
+        acctFlags: AccountUiFlags,
+    ): SubRadarUiState {
         val today = LocalDate.now()
         val baseCurrency = bundle.prefs.baseCurrencyCode
         val burn = BurnRateAnalyzer.analyze(bundle.subscriptions, baseCurrency, bundle.fxRates, today)
@@ -191,8 +213,13 @@ class SubRadarViewModel(
             preferences = bundle.prefs,
             appTier = bundle.tier,
             entitlementSource = bundle.source,
+            isBillingLive = container.entitlementRepository.isBillingLive,
             accountState = bundle.account,
-            isFirebaseConfigured = container.accountAuthRepository.isFirebaseConfigured,
+            authCapabilities = container.accountAuthRepository.capabilities,
+            cloudSyncState = bundle.cloudSync,
+            isAuthBusy = acctFlags.isAuthBusy,
+            authErrorMessage = acctFlags.authErrorMessage,
+            pendingReauthChallenge = acctFlags.pendingReauthChallenge,
             subscriptions = bundle.subscriptions,
             priceHistory = bundle.priceHistory,
             paymentLogs = bundle.paymentLogs,
@@ -211,6 +238,7 @@ class SubRadarViewModel(
             billsStatusFilter = ui.billsStatusFilter,
             billsCategoryFilter = ui.billsCategoryFilter,
             activeTab = ui.activeTab,
+            activeModalScreen = ui.activeModalScreen,
             activeProTab = ui.activeProTab,
             selectedSeatSubscriptionId = activeSeatSubId,
             detailSubscriptionId = ui.detailSubscriptionId,
@@ -240,19 +268,38 @@ class SubRadarViewModel(
 private object LocalUiReducer {
     fun tryReduce(
         localUi: MutableStateFlow<LocalUiSlice>,
+        accountFlags: MutableStateFlow<AccountUiFlags>,
         action: SubRadarAction,
         currentPrefs: UserPreferences,
-    ): Boolean = reduceNavigationAndFilters(localUi, action) ||
+    ): Boolean = reduceNavigationAndFilters(localUi, accountFlags, action) ||
         reduceEditorAndDetail(localUi, action, currentPrefs) ||
         reduceSimulatorAndSeats(localUi, action)
 
-    private fun reduceNavigationAndFilters(localUi: MutableStateFlow<LocalUiSlice>, action: SubRadarAction): Boolean =
-        when (action) {
-            is SubRadarAction.SelectTab -> {
-                localUi.update { it.copy(activeTab = action.destination) }
-                true
+    private fun reduceNavigationAndFilters(
+        localUi: MutableStateFlow<LocalUiSlice>,
+        accountFlags: MutableStateFlow<AccountUiFlags>,
+        action: SubRadarAction,
+    ): Boolean = when (action) {
+        is SubRadarAction.SelectTab -> {
+            localUi.update { it.copy(activeTab = action.destination) }
+            true
+        }
+        is SubRadarAction.OpenModalScreen -> {
+            localUi.update { it.copy(activeModalScreen = action.screen) }
+            if (action.screen == null) {
+                accountFlags.update { it.copy(authErrorMessage = null) }
             }
-            is SubRadarAction.SelectProTab -> {
+            true
+        }
+        SubRadarAction.DismissReauthChallenge -> {
+            accountFlags.update { it.copy(pendingReauthChallenge = null) }
+            true
+        }
+        SubRadarAction.ClearAuthError -> {
+            accountFlags.update { it.copy(authErrorMessage = null) }
+            true
+        }
+        is SubRadarAction.SelectProTab -> {
                 localUi.update { it.copy(activeProTab = action.tab) }
                 true
             }
@@ -381,6 +428,7 @@ private object AsyncActionHandler {
         action: SubRadarAction,
         container: AppContainer,
         localUi: MutableStateFlow<LocalUiSlice>,
+        accountFlags: MutableStateFlow<AccountUiFlags>,
         currentSubscriptions: List<SubscriptionRecord>,
         onWidgetRefresh: () -> Unit,
         onAlertsEvaluated: (List<AlertTrigger>) -> Unit,
@@ -390,7 +438,19 @@ private object AsyncActionHandler {
         if (!handledSub) {
             val handledPrefs = handlePreferencesAndRates(action, container, localUi, onWidgetRefresh)
             if (!handledPrefs) {
-                handleBackupAlertsAndAccount(action, container, localUi, onWidgetRefresh, onAlertsEvaluated)
+                val handledAccount =
+                    AccountSyncActionHandler.handle(
+                        action = action,
+                        container = container,
+                        flags = accountFlags,
+                        onCloseAuthModal = { localUi.update { it.copy(activeModalScreen = null) } },
+                        onShowStatus = { msg -> localUi.update { it.copy(statusMessage = msg, errorMessage = null) } },
+                        onShowError = { msg -> localUi.update { it.copy(errorMessage = msg) } },
+                        onWidgetRefresh = onWidgetRefresh,
+                    )
+                if (!handledAccount) {
+                    handleBackupAlertsAndCache(action, container, localUi, onWidgetRefresh, onAlertsEvaluated)
+                }
             }
         }
     }
@@ -476,6 +536,13 @@ private object AsyncActionHandler {
             }
             true
         }
+        SubRadarAction.RefreshEntitlements -> {
+            container.entitlementRepository.refreshEntitlements()
+            val tierLabel =
+                if (container.entitlementRepository.tier.value == AppTier.PRO) "Pro" else "Free"
+            localUi.update { it.copy(statusMessage = "Purchases checked — current plan: $tierLabel") }
+            true
+        }
         is SubRadarAction.SetBaseCurrency -> {
             container.userPreferencesRepository.setBaseCurrencyCode(action.currencyCode)
             onWidgetRefresh()
@@ -507,7 +574,7 @@ private object AsyncActionHandler {
         else -> false
     }
 
-    private suspend fun handleBackupAlertsAndAccount(
+    private suspend fun handleBackupAlertsAndCache(
         action: SubRadarAction,
         container: AppContainer,
         localUi: MutableStateFlow<LocalUiSlice>,
@@ -552,13 +619,11 @@ private object AsyncActionHandler {
                 onWidgetRefresh()
                 localUi.update { it.copy(statusMessage = "All subscriptions cleared") }
             }
-            is SubRadarAction.SignInOptionalAccount -> {
-                val result = container.accountAuthRepository.signIn(action.activity)
-                result.onFailure { err ->
-                    localUi.update { it.copy(errorMessage = err.message ?: "Sign-in cancelled") }
-                }
+            is SubRadarAction.ClearExportsCache -> {
+                val removed = ExportManager.clearExportsCache(action.context)
+                val msg = if (removed > 0) "Cleared $removed cached export file(s)" else "Export cache is already clean"
+                localUi.update { it.copy(statusMessage = msg) }
             }
-            SubRadarAction.SignOutOptionalAccount -> container.accountAuthRepository.signOut()
             else -> Unit
         }
     }
