@@ -123,25 +123,30 @@ class FakeAccountAuthRepository(
 
     override suspend fun deleteAccount(beforeAuthDelete: suspend (uid: String) -> Result<Unit>): DeleteAccountResult {
         deleteAccountCalls += 1
-        val current =
-            _accountState.value as? AccountState.SignedIn
-                ?: return DeleteAccountResult.Failure("No signed-in account.")
-        if (requireRecentLoginOnDelete) {
-            return DeleteAccountResult.RequiresRecentLogin(
-                provider = current.provider,
-                email = current.email,
-                message = "Please verify your sign-in before deleting your account.",
-            )
-        }
-        deleteFailureMessage?.let { return DeleteAccountResult.Failure(it) }
-        val cleanupResult = beforeAuthDelete(current.uid)
-        if (cleanupResult.isFailure) {
-            return DeleteAccountResult.Failure(
-                cleanupResult.exceptionOrNull()?.message ?: "Could not delete cloud backup.",
-            )
-        }
-        _accountState.value = AccountState.SignedOut
-        return DeleteAccountResult.Success
+        val current = _accountState.value as? AccountState.SignedIn
+        val result =
+            when {
+                current == null -> DeleteAccountResult.Failure("No signed-in account.")
+                requireRecentLoginOnDelete ->
+                    DeleteAccountResult.RequiresRecentLogin(
+                        provider = current.provider,
+                        email = current.email,
+                        message = "Please verify your sign-in before deleting your account.",
+                    )
+                deleteFailureMessage != null -> DeleteAccountResult.Failure(deleteFailureMessage.orEmpty())
+                else -> {
+                    val cleanupResult = beforeAuthDelete(current.uid)
+                    if (cleanupResult.isFailure) {
+                        DeleteAccountResult.Failure(
+                            cleanupResult.exceptionOrNull()?.message ?: "Could not delete cloud backup.",
+                        )
+                    } else {
+                        _accountState.value = AccountState.SignedOut
+                        DeleteAccountResult.Success
+                    }
+                }
+            }
+        return result
     }
 }
 
