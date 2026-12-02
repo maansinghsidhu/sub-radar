@@ -102,16 +102,9 @@ class AuthSyncAndSubscriptionTest {
         prefsRepository = UserPreferencesRepository(prefsDataStore)
         fakeAuth = FakeAccountAuthRepository()
         fakeCloudSync = FakeCloudSyncRepository()
-        subscriptionRepository =
-            SubscriptionRepository(
-                database = database,
-                preferencesRepository = prefsRepository,
-            )
+        subscriptionRepository = SubscriptionRepository(database = database, preferencesRepository = prefsRepository)
         householdAndRatesRepository =
-            HouseholdAndRatesRepository(
-                database = database,
-                preferencesRepository = prefsRepository,
-            )
+            HouseholdAndRatesRepository(database = database, preferencesRepository = prefsRepository)
         container =
             AppContainer(
                 context = appContext,
@@ -235,14 +228,13 @@ class AuthSyncAndSubscriptionTest {
         val playState =
             SubRadarUiState(
                 isLoading = false,
-                authCapabilities =
-                    AuthCapabilities(
-                        isSignInSupported = true,
-                        isEmailAuthSupported = true,
-                        isCloudSyncSupported = true,
-                        isLiveFirebaseConfigured = true,
-                        providerLabel = "Firebase Auth",
-                    ),
+                authCapabilities = AuthCapabilities(
+                    isSignInSupported = true,
+                    isEmailAuthSupported = true,
+                    isCloudSyncSupported = true,
+                    isLiveFirebaseConfigured = true,
+                    providerLabel = "Firebase Auth",
+                ),
             )
         composeRule.setContent {
             AppFactoryTheme {

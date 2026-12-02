@@ -60,11 +60,7 @@ enum class RadarWindowFilter(val label: String) {
     SEVEN_DAYS("Next 7 Days"),
 }
 
-data class PendingReauthChallenge(
-    val provider: AuthProvider,
-    val email: String,
-    val message: String,
-)
+data class PendingReauthChallenge(val provider: AuthProvider, val email: String, val message: String)
 
 data class SubscriptionEditorDraft(
     val editingId: String? = null,
@@ -217,11 +213,7 @@ sealed interface SubRadarAction {
 
     data class SignInWithEmail(val email: String, val password: String) : SubRadarAction
 
-    data class CreateAccountWithEmail(
-        val displayName: String,
-        val email: String,
-        val password: String,
-    ) : SubRadarAction
+    data class CreateAccountWithEmail(val displayName: String, val email: String, val password: String) : SubRadarAction
 
     data class SendPasswordReset(val email: String) : SubRadarAction
 

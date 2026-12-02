@@ -167,11 +167,7 @@ class SubRadarViewModel(
         }
     }
 
-    private fun buildUiState(
-        bundle: PersistedBundle,
-        ui: LocalUiSlice,
-        acctFlags: AccountUiFlags,
-    ): SubRadarUiState {
+    private fun buildUiState(bundle: PersistedBundle, ui: LocalUiSlice, acctFlags: AccountUiFlags): SubRadarUiState {
         val today = LocalDate.now()
         val baseCurrency = bundle.prefs.baseCurrencyCode
         val burn = BurnRateAnalyzer.analyze(bundle.subscriptions, baseCurrency, bundle.fxRates, today)
@@ -447,8 +443,7 @@ private object AsyncActionHandler {
                 val handledAccount =
                     AccountSyncActionHandler.handle(
                         action = action,
-                        ctx =
-                        AccountActionContext(
+                        ctx = AccountActionContext(
                             container = container,
                             flags = accountFlags,
                             onCloseAuthModal = { localUi.update { it.copy(activeModalScreen = null) } },

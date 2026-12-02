@@ -126,10 +126,7 @@ internal object AccountSyncActionHandler {
             else -> false
         }
 
-    private suspend fun runAuthAction(
-        ctx: AccountActionContext,
-        block: suspend () -> Result<String>,
-    ) {
+    private suspend fun runAuthAction(ctx: AccountActionContext, block: suspend () -> Result<String>) {
         ctx.flags.update { it.copy(isAuthBusy = true, authErrorMessage = null) }
         val result = block()
         ctx.flags.update { it.copy(isAuthBusy = false) }

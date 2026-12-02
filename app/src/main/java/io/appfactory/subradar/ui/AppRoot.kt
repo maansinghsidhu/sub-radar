@@ -1,6 +1,5 @@
 package io.appfactory.subradar.ui
 
-import android.graphics.Color as AndroidColor
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -68,6 +67,7 @@ import io.appfactory.subradar.ui.state.SubRadarUiState
 import io.appfactory.subradar.ui.state.SubRadarViewModel
 import io.appfactory.subradar.ui.theme.LocalSubRadarAccents
 import io.appfactory.subradar.ui.theme.SubRadarTheme
+import android.graphics.Color as AndroidColor
 
 @Composable
 fun AppRoot(

@@ -39,9 +39,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-private val Context.playPreviewAccountStore: DataStore<Preferences> by preferencesDataStore(
-    name = "play_oauth_preview",
-)
+private val Context.playPreviewAccountStore: DataStore<Preferences> by preferencesDataStore(name = "play_oauth_preview")
 
 /**
  * Play-flavor AccountAuthRepository with strict Identity Platform tenant isolation
@@ -117,10 +115,7 @@ class PlatformAccountAuthRepository(
     override suspend fun signInWithGoogle(activityContext: Context): Result<AccountState.SignedIn> {
         val activity = PlayFirebaseEnv.unwrapActivity(activityContext)
         if (!isLiveGoogleReady() || activity == null) {
-            return activatePreviewSession(
-                displayName = "Google Demo Account",
-                email = "demo@subradar.app",
-            )
+            return activatePreviewSession(displayName = "Google Demo Account", email = "demo@subradar.app")
         }
         return executeAuth {
             val googleCred = requestGoogleTokenCredential(activity)
@@ -251,9 +246,7 @@ class PlatformAccountAuthRepository(
         _accountState.value = AccountState.SignedOut
     }
 
-    override suspend fun deleteAccount(
-        beforeAuthDelete: suspend (uid: String) -> Result<Unit>,
-    ): DeleteAccountResult {
+    override suspend fun deleteAccount(beforeAuthDelete: suspend (uid: String) -> Result<Unit>): DeleteAccountResult {
         if (!isLiveFirebaseReady()) {
             return deletePreviewAccount(beforeAuthDelete)
         }
@@ -343,10 +336,7 @@ class PlatformAccountAuthRepository(
         Result.failure(IllegalStateException("Device authentication services are unavailable right now.", e))
     }
 
-    private suspend fun activatePreviewSession(
-        displayName: String,
-        email: String,
-    ): Result<AccountState.SignedIn> {
+    private suspend fun activatePreviewSession(displayName: String, email: String): Result<AccountState.SignedIn> {
         val signedIn =
             AccountState.SignedIn(
                 uid = "preview-${email.hashCode().toUInt()}",

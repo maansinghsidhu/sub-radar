@@ -55,12 +55,7 @@ import io.appfactory.subradar.ui.state.SubRadarUiState
 import io.appfactory.subradar.ui.theme.LocalSubRadarAccents
 import io.appfactory.subradar.ui.theme.tabular
 
-private enum class BillingPlanOption(
-    val title: String,
-    val price: String,
-    val subtitle: String,
-    val badge: String?,
-) {
+private enum class BillingPlanOption(val title: String, val price: String, val subtitle: String, val badge: String?) {
     MONTHLY("Monthly Pro", "$2.99 / month", "Flexible monthly access, cancel anytime", null),
     YEARLY("Annual Pro", "$19.99 / year", "Equivalent to $1.67 / month", "SAVE 44%"),
     LIFETIME("Lifetime Vault", "$39.99 once", "Pay once, keep Pro tools forever", "ONE-TIME"),
