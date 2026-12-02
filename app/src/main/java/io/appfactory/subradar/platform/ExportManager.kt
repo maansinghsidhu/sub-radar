@@ -152,4 +152,15 @@ object ExportManager {
             }
         runCatching { context.startActivity(chooser) }
     }
+
+    fun clearExportsCache(context: Context): Int {
+        val exportDir = File(context.cacheDir, "exports")
+        if (!exportDir.exists()) return 0
+        val files = exportDir.listFiles().orEmpty()
+        var deleted = 0
+        files.forEach { file ->
+            if (file.deleteRecursively()) deleted++
+        }
+        return deleted
+    }
 }

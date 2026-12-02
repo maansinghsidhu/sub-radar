@@ -16,6 +16,20 @@ appId: io.appfactory.subradar
     id: "nav_settings"
 - extendedWaitUntil:
     visible:
+      id: "settings_screen"
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "developer_preview_toggle"
+    direction: DOWN
+- tapOn:
+    id: "developer_preview_toggle"
+- scrollUntilVisible:
+    element:
+      id: "pro_preview_switch"
+    direction: DOWN
+- extendedWaitUntil:
+    visible:
       id: "pro_preview_switch"
     timeout: 8000
 - tapOn:

@@ -1,10 +1,14 @@
 package io.appfactory.subradar.ui
 
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -27,6 +31,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -47,18 +52,22 @@ import io.appfactory.subradar.platform.AppTier
 import io.appfactory.subradar.platform.RenewalNotificationHelper
 import io.appfactory.subradar.platform.SubRadarWidgetUpdater
 import io.appfactory.subradar.ui.components.MetricPill
+import io.appfactory.subradar.ui.screens.auth.AuthScreen
 import io.appfactory.subradar.ui.screens.bills.BillsScreen
 import io.appfactory.subradar.ui.screens.prolab.ProLabScreen
 import io.appfactory.subradar.ui.screens.radar.RadarScreen
 import io.appfactory.subradar.ui.screens.settings.SettingsScreen
+import io.appfactory.subradar.ui.screens.subscription.SubscriptionScreen
 import io.appfactory.subradar.ui.sheets.AddEditSubscriptionSheet
 import io.appfactory.subradar.ui.sheets.SubscriptionDetailSheet
 import io.appfactory.subradar.ui.state.SubRadarAction
 import io.appfactory.subradar.ui.state.SubRadarDestination
+import io.appfactory.subradar.ui.state.SubRadarModalScreen
 import io.appfactory.subradar.ui.state.SubRadarUiState
 import io.appfactory.subradar.ui.state.SubRadarViewModel
 import io.appfactory.subradar.ui.theme.LocalSubRadarAccents
 import io.appfactory.subradar.ui.theme.SubRadarTheme
+import android.graphics.Color as AndroidColor
 
 @Composable
 fun AppRoot(
@@ -102,16 +111,43 @@ fun AppRoot(
             DarkModePreference.DARK -> true
         }
 
+    SideEffect {
+        val activity = context as? ComponentActivity
+        if (activity != null) {
+            val barStyle =
+                if (useDarkTheme) {
+                    SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                }
+            activity.enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+        }
+    }
+
     SubRadarTheme(
         darkTheme = useDarkTheme,
         dynamicColor = state.preferences.dynamicColorEnabled,
     ) {
-        AppRootScaffold(
-            state = state,
-            snackbarHostState = snackbarHostState,
-            onAction = viewModel::dispatch,
-            modifier = modifier,
-        )
+        Box(modifier = Modifier.fillMaxSize()) {
+            when (state.activeModalScreen) {
+                SubRadarModalScreen.AUTH -> AuthScreen(state = state, onAction = viewModel::dispatch)
+                SubRadarModalScreen.SUBSCRIPTION_PLANS ->
+                    SubscriptionScreen(state = state, onAction = viewModel::dispatch)
+                null ->
+                    AppRootScaffold(
+                        state = state,
+                        snackbarHostState = snackbarHostState,
+                        onAction = viewModel::dispatch,
+                        modifier = modifier,
+                    )
+            }
+            if (state.activeModalScreen != null) {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp),
+                )
+            }
+        }
         AppRootSheets(state = state, onAction = viewModel::dispatch)
     }
 }
