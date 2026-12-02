@@ -3,6 +3,7 @@ package io.appfactory.subradar.ui
 import android.content.Context
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -143,11 +144,12 @@ class AppRootFlowUiTest {
 
         // Toggle Pro Preview ON in Settings (inside collapsible Developer & Preview Options)
         composeRule.onNodeWithTag("nav_settings").performClick()
-        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasText("DEVELOPER & PREVIEW OPTIONS"))
+        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag("developer_preview_toggle"))
         composeRule.onNodeWithTag("developer_preview_toggle").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodesWithTag("pro_preview_switch").fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag("pro_preview_switch"))
         composeRule.onNodeWithTag("pro_preview_switch").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodesWithText("PRO PREVIEW UNLOCKED").fetchSemanticsNodes().isNotEmpty()
@@ -167,7 +169,12 @@ class AppRootFlowUiTest {
 
         // Downgrade back to Free and verify graceful reversion
         composeRule.onNodeWithTag("nav_settings").performClick()
-        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasText("DEVELOPER & PREVIEW OPTIONS"))
+        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag("developer_preview_toggle"))
+        composeRule.onNodeWithTag("developer_preview_toggle").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithTag("pro_preview_switch").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag("pro_preview_switch"))
         composeRule.onNodeWithTag("pro_preview_switch").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodesWithText("FREE TIER ACTIVE").fetchSemanticsNodes().isNotEmpty()
