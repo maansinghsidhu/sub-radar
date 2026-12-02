@@ -141,8 +141,13 @@ class AppRootFlowUiTest {
         composeRule.onNodeWithTag("nav_pro_lab").performClick()
         composeRule.onNodeWithTag("btn_unlock_pro_preview").assertIsDisplayed()
 
-        // Toggle Pro Preview ON in Settings
+        // Toggle Pro Preview ON in Settings (inside collapsible Developer & Preview Options)
         composeRule.onNodeWithTag("nav_settings").performClick()
+        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasText("DEVELOPER & PREVIEW OPTIONS"))
+        composeRule.onNodeWithTag("developer_preview_toggle").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithTag("pro_preview_switch").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("pro_preview_switch").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodesWithText("PRO PREVIEW UNLOCKED").fetchSemanticsNodes().isNotEmpty()
@@ -162,6 +167,7 @@ class AppRootFlowUiTest {
 
         // Downgrade back to Free and verify graceful reversion
         composeRule.onNodeWithTag("nav_settings").performClick()
+        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasText("DEVELOPER & PREVIEW OPTIONS"))
         composeRule.onNodeWithTag("pro_preview_switch").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodesWithText("FREE TIER ACTIVE").fetchSemanticsNodes().isNotEmpty()
@@ -183,7 +189,11 @@ class AppRootFlowUiTest {
         composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasText("Dark"))
         composeRule.onNodeWithText("Dark").performClick()
         composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasText("Clear All Subscriptions"))
-        composeRule.onNodeWithText("Clear All Subscriptions").performClick()
+        composeRule.onNodeWithTag("btn_clear_all_subscriptions").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithTag("btn_confirm_destructive").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("btn_confirm_destructive").performClick()
 
         composeRule.onNodeWithTag("nav_radar").performClick()
         composeRule.waitUntil(timeoutMillis = 8_000L) {

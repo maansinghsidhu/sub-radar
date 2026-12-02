@@ -229,7 +229,6 @@ private fun FossOfflineOnlyCard(onContinueOffline: () -> Unit) {
 
 @Composable
 private fun PlayAuthCard(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit) {
-    val context = LocalContext.current
     var isCreateMode by rememberSaveable { mutableStateOf(false) }
     var displayName by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
@@ -249,56 +248,34 @@ private fun PlayAuthCard(state: SubRadarUiState, onAction: (SubRadarAction) -> U
         }
     }
 
-    SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            GoogleSignInButton(
-                isBusy = state.isAuthBusy,
-                onClick = {
-                    localError = null
-                    onAction(SubRadarAction.ClearAuthError)
-                    onAction(SubRadarAction.SignInWithGoogle(context))
-                },
-            )
-            OrEmailDivider()
-            AuthModeSwitcher(
-                isCreateMode = isCreateMode,
-                onSelectMode = { create ->
-                    isCreateMode = create
-                    localError = null
-                    onAction(SubRadarAction.ClearAuthError)
-                },
-            )
-            EmailPasswordFields(
-                isCreateMode = isCreateMode,
-                displayName = displayName,
-                email = email,
-                password = password,
-                showPassword = showPassword,
-                isBusy = state.isAuthBusy,
-                onNameChange = { displayName = it },
-                onEmailChange = {
-                    email = it
-                    localError = null
-                },
-                onPasswordChange = {
-                    password = it
-                    localError = null
-                },
-                onTogglePassword = { showPassword = !showPassword },
-                onSubmit = submitEmailAuth,
-            )
-            val errorText = localError ?: state.authErrorMessage
-            if (!errorText.isNullOrBlank()) {
-                AuthErrorBanner(errorText = errorText)
-            }
-            AuthSubmitFooter(
-                isCreateMode = isCreateMode,
-                isBusy = state.isAuthBusy,
-                onForgotPassword = { showForgotDialog = true },
-                onSubmit = submitEmailAuth,
-            )
-        }
-    }
+    PlayAuthFormCard(
+        state = state,
+        isCreateMode = isCreateMode,
+        displayName = displayName,
+        email = email,
+        password = password,
+        showPassword = showPassword,
+        localError = localError,
+        onSelectMode = { create ->
+            isCreateMode = create
+            localError = null
+            onAction(SubRadarAction.ClearAuthError)
+        },
+        onNameChange = { displayName = it },
+        onEmailChange = {
+            email = it
+            localError = null
+        },
+        onPasswordChange = {
+            password = it
+            localError = null
+        },
+        onTogglePassword = { showPassword = !showPassword },
+        onForgotPassword = { showForgotDialog = true },
+        onClearLocalError = { localError = null },
+        onSubmit = submitEmailAuth,
+        onAction = onAction,
+    )
 
     if (showForgotDialog) {
         ForgotPasswordDialog(
@@ -309,6 +286,66 @@ private fun PlayAuthCard(state: SubRadarUiState, onAction: (SubRadarAction) -> U
                 showForgotDialog = false
             },
         )
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun PlayAuthFormCard(
+    state: SubRadarUiState,
+    isCreateMode: Boolean,
+    displayName: String,
+    email: String,
+    password: String,
+    showPassword: Boolean,
+    localError: String?,
+    onSelectMode: (Boolean) -> Unit,
+    onNameChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onTogglePassword: () -> Unit,
+    onForgotPassword: () -> Unit,
+    onClearLocalError: () -> Unit,
+    onSubmit: () -> Unit,
+    onAction: (SubRadarAction) -> Unit,
+) {
+    val context = LocalContext.current
+    SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            GoogleSignInButton(
+                isBusy = state.isAuthBusy,
+                onClick = {
+                    onClearLocalError()
+                    onAction(SubRadarAction.ClearAuthError)
+                    onAction(SubRadarAction.SignInWithGoogle(context))
+                },
+            )
+            OrEmailDivider()
+            AuthModeSwitcher(isCreateMode = isCreateMode, onSelectMode = onSelectMode)
+            EmailPasswordFields(
+                isCreateMode = isCreateMode,
+                displayName = displayName,
+                email = email,
+                password = password,
+                showPassword = showPassword,
+                isBusy = state.isAuthBusy,
+                onNameChange = onNameChange,
+                onEmailChange = onEmailChange,
+                onPasswordChange = onPasswordChange,
+                onTogglePassword = onTogglePassword,
+                onSubmit = onSubmit,
+            )
+            val errorText = localError ?: state.authErrorMessage
+            if (!errorText.isNullOrBlank()) {
+                AuthErrorBanner(errorText = errorText)
+            }
+            AuthSubmitFooter(
+                isCreateMode = isCreateMode,
+                isBusy = state.isAuthBusy,
+                onForgotPassword = onForgotPassword,
+                onSubmit = onSubmit,
+            )
+        }
     }
 }
 

@@ -12,170 +12,151 @@ internal data class AccountUiFlags(
     val pendingReauthChallenge: PendingReauthChallenge? = null,
 )
 
-internal object AccountSyncActionHandler {
-    suspend fun handle(
-        action: SubRadarAction,
-        container: AppContainer,
-        flags: MutableStateFlow<AccountUiFlags>,
-        onCloseAuthModal: () -> Unit,
-        onShowStatus: (String) -> Unit,
-        onShowError: (String) -> Unit,
-        onWidgetRefresh: () -> Unit,
-    ): Boolean = handleAuth(action, container, flags, onCloseAuthModal, onShowStatus, onWidgetRefresh) ||
-        handleSyncAndDelete(action, container, flags, onShowStatus, onShowError, onWidgetRefresh)
+internal data class AccountActionContext(
+    val container: AppContainer,
+    val flags: MutableStateFlow<AccountUiFlags>,
+    val onCloseAuthModal: () -> Unit,
+    val onShowStatus: (String) -> Unit,
+    val onShowError: (String) -> Unit,
+    val onWidgetRefresh: () -> Unit,
+)
 
-    private suspend fun handleAuth(
-        action: SubRadarAction,
-        container: AppContainer,
-        flags: MutableStateFlow<AccountUiFlags>,
-        onCloseAuthModal: () -> Unit,
-        onShowStatus: (String) -> Unit,
-        onWidgetRefresh: () -> Unit,
-    ): Boolean = when (action) {
+internal object AccountSyncActionHandler {
+    suspend fun handle(action: SubRadarAction, ctx: AccountActionContext): Boolean =
+        handleAuth(action, ctx) || handleSyncAndDelete(action, ctx)
+
+    private suspend fun handleAuth(action: SubRadarAction, ctx: AccountActionContext): Boolean = when (action) {
         is SubRadarAction.SignInWithGoogle -> {
-            runAuthAction(flags, onCloseAuthModal, onShowStatus) {
-                container.accountAuthRepository.signInWithGoogle(action.activityContext).map { signedIn ->
-                    container.cloudSyncRepository.syncNow(signedIn.uid)
-                    onWidgetRefresh()
+            runAuthAction(ctx) {
+                ctx.container.accountAuthRepository.signInWithGoogle(action.activityContext).map { signedIn ->
+                    ctx.container.cloudSyncRepository.syncNow(signedIn.uid)
+                    ctx.onWidgetRefresh()
                     "Signed in as ${signedIn.displayName}"
                 }
             }
             true
         }
         is SubRadarAction.SignInWithEmail -> {
-            runAuthAction(flags, onCloseAuthModal, onShowStatus) {
-                container.accountAuthRepository.signInWithEmail(action.email, action.password).map { signedIn ->
-                    container.cloudSyncRepository.syncNow(signedIn.uid)
-                    onWidgetRefresh()
+            runAuthAction(ctx) {
+                ctx.container.accountAuthRepository.signInWithEmail(action.email, action.password).map { signedIn ->
+                    ctx.container.cloudSyncRepository.syncNow(signedIn.uid)
+                    ctx.onWidgetRefresh()
                     "Welcome back, ${signedIn.displayName}"
                 }
             }
             true
         }
         is SubRadarAction.CreateAccountWithEmail -> {
-            runAuthAction(flags, onCloseAuthModal, onShowStatus) {
-                container.accountAuthRepository
+            runAuthAction(ctx) {
+                ctx.container.accountAuthRepository
                     .createAccountWithEmail(action.displayName, action.email, action.password)
                     .map { signedIn ->
-                        container.cloudSyncRepository.syncNow(signedIn.uid)
-                        onWidgetRefresh()
+                        ctx.container.cloudSyncRepository.syncNow(signedIn.uid)
+                        ctx.onWidgetRefresh()
                         "Account created for ${signedIn.email}"
                     }
             }
             true
         }
         is SubRadarAction.SendPasswordReset -> {
-            flags.update { it.copy(isAuthBusy = true, authErrorMessage = null) }
-            val result = container.accountAuthRepository.sendPasswordReset(action.email)
-            flags.update { it.copy(isAuthBusy = false) }
+            ctx.flags.update { it.copy(isAuthBusy = true, authErrorMessage = null) }
+            val result = ctx.container.accountAuthRepository.sendPasswordReset(action.email)
+            ctx.flags.update { it.copy(isAuthBusy = false) }
             result
-                .onSuccess { onShowStatus("Password reset email sent if an account exists.") }
+                .onSuccess { ctx.onShowStatus("Password reset email sent if an account exists.") }
                 .onFailure { err ->
-                    flags.update { it.copy(authErrorMessage = err.message ?: "Unable to send reset email.") }
+                    ctx.flags.update { it.copy(authErrorMessage = err.message ?: "Unable to send reset email.") }
                 }
             true
         }
         else -> false
     }
 
-    private suspend fun handleSyncAndDelete(
-        action: SubRadarAction,
-        container: AppContainer,
-        flags: MutableStateFlow<AccountUiFlags>,
-        onShowStatus: (String) -> Unit,
-        onShowError: (String) -> Unit,
-        onWidgetRefresh: () -> Unit,
-    ): Boolean = when (action) {
-        SubRadarAction.SyncCloudNow -> {
-            val signedIn = container.accountAuthRepository.accountState.value as? AccountState.SignedIn
-            if (signedIn == null) {
-                onShowError("Sign in first to sync your ledger to the cloud.")
-            } else {
-                container.cloudSyncRepository
-                    .syncNow(signedIn.uid)
-                    .onSuccess { syncState ->
-                        onWidgetRefresh()
-                        onShowStatus(syncState.message ?: "Cloud backup synced")
-                    }.onFailure { err ->
-                        onShowError(err.message ?: "Cloud sync couldn't finish right now.")
-                    }
+    private suspend fun handleSyncAndDelete(action: SubRadarAction, ctx: AccountActionContext): Boolean =
+        when (action) {
+            SubRadarAction.SyncCloudNow -> {
+                val signedIn = ctx.container.accountAuthRepository.accountState.value as? AccountState.SignedIn
+                if (signedIn == null) {
+                    ctx.onShowError("Sign in first to sync your ledger to the cloud.")
+                } else {
+                    ctx.container.cloudSyncRepository
+                        .syncNow(signedIn.uid)
+                        .onSuccess { syncState ->
+                            ctx.onWidgetRefresh()
+                            ctx.onShowStatus(syncState.message ?: "Cloud backup synced")
+                        }.onFailure { err ->
+                            ctx.onShowError(err.message ?: "Cloud sync couldn't finish right now.")
+                        }
+                }
+                true
             }
-            true
-        }
-        SubRadarAction.SignOutAccount -> {
-            container.accountAuthRepository.signOut()
-            container.cloudSyncRepository.resetLocalSyncMetadata()
-            flags.update { AccountUiFlags() }
-            onShowStatus("Signed out. Your local subscriptions remain safely on this device.")
-            true
-        }
-        SubRadarAction.ConfirmDeleteAccount -> {
-            executeAccountDeletion(container, flags, onShowStatus, onShowError)
-            true
-        }
-        is SubRadarAction.ReauthenticateWithGoogleAndDelete -> {
-            flags.update { it.copy(isAuthBusy = true, authErrorMessage = null) }
-            val reauth = container.accountAuthRepository.reauthenticateWithGoogle(action.activityContext)
-            if (reauth.isFailure) {
-                flags.update { it.copy(isAuthBusy = false) }
-                onShowError(reauth.exceptionOrNull()?.message ?: "Google verification failed.")
-            } else {
-                executeAccountDeletion(container, flags, onShowStatus, onShowError)
+            SubRadarAction.SignOutAccount -> {
+                ctx.container.accountAuthRepository.signOut()
+                ctx.container.cloudSyncRepository.resetLocalSyncMetadata()
+                ctx.flags.update { AccountUiFlags() }
+                ctx.onShowStatus("Signed out. Your local subscriptions remain safely on this device.")
+                true
             }
-            true
-        }
-        is SubRadarAction.ReauthenticateWithEmailAndDelete -> {
-            flags.update { it.copy(isAuthBusy = true, authErrorMessage = null) }
-            val reauth = container.accountAuthRepository.reauthenticateWithEmail(action.password)
-            if (reauth.isFailure) {
-                flags.update { it.copy(isAuthBusy = false) }
-                onShowError(reauth.exceptionOrNull()?.message ?: "Password verification failed.")
-            } else {
-                executeAccountDeletion(container, flags, onShowStatus, onShowError)
+            SubRadarAction.ConfirmDeleteAccount -> {
+                executeAccountDeletion(ctx)
+                true
             }
-            true
+            is SubRadarAction.ReauthenticateWithGoogleAndDelete -> {
+                ctx.flags.update { it.copy(isAuthBusy = true, authErrorMessage = null) }
+                val reauth = ctx.container.accountAuthRepository.reauthenticateWithGoogle(action.activityContext)
+                if (reauth.isFailure) {
+                    ctx.flags.update { it.copy(isAuthBusy = false) }
+                    ctx.onShowError(reauth.exceptionOrNull()?.message ?: "Google verification failed.")
+                } else {
+                    executeAccountDeletion(ctx)
+                }
+                true
+            }
+            is SubRadarAction.ReauthenticateWithEmailAndDelete -> {
+                ctx.flags.update { it.copy(isAuthBusy = true, authErrorMessage = null) }
+                val reauth = ctx.container.accountAuthRepository.reauthenticateWithEmail(action.password)
+                if (reauth.isFailure) {
+                    ctx.flags.update { it.copy(isAuthBusy = false) }
+                    ctx.onShowError(reauth.exceptionOrNull()?.message ?: "Password verification failed.")
+                } else {
+                    executeAccountDeletion(ctx)
+                }
+                true
+            }
+            else -> false
         }
-        else -> false
-    }
 
     private suspend fun runAuthAction(
-        flags: MutableStateFlow<AccountUiFlags>,
-        onCloseAuthModal: () -> Unit,
-        onShowStatus: (String) -> Unit,
+        ctx: AccountActionContext,
         block: suspend () -> Result<String>,
     ) {
-        flags.update { it.copy(isAuthBusy = true, authErrorMessage = null) }
+        ctx.flags.update { it.copy(isAuthBusy = true, authErrorMessage = null) }
         val result = block()
-        flags.update { it.copy(isAuthBusy = false) }
+        ctx.flags.update { it.copy(isAuthBusy = false) }
         result
             .onSuccess { msg ->
-                onCloseAuthModal()
-                onShowStatus(msg)
+                ctx.onCloseAuthModal()
+                ctx.onShowStatus(msg)
             }.onFailure { err ->
-                flags.update { it.copy(authErrorMessage = err.message ?: "Authentication could not be completed.") }
+                ctx.flags.update { it.copy(authErrorMessage = err.message ?: "Authentication could not be completed.") }
             }
     }
 
-    private suspend fun executeAccountDeletion(
-        container: AppContainer,
-        flags: MutableStateFlow<AccountUiFlags>,
-        onShowStatus: (String) -> Unit,
-        onShowError: (String) -> Unit,
-    ) {
-        flags.update { it.copy(isAuthBusy = true, authErrorMessage = null) }
+    private suspend fun executeAccountDeletion(ctx: AccountActionContext) {
+        ctx.flags.update { it.copy(isAuthBusy = true, authErrorMessage = null) }
         val result =
-            container.accountAuthRepository.deleteAccount { uid ->
-                container.cloudSyncRepository.deleteUserCloudData(uid)
+            ctx.container.accountAuthRepository.deleteAccount { uid ->
+                ctx.container.cloudSyncRepository.deleteUserCloudData(uid)
             }
-        flags.update { it.copy(isAuthBusy = false) }
+        ctx.flags.update { it.copy(isAuthBusy = false) }
         when (result) {
             DeleteAccountResult.Success -> {
-                container.cloudSyncRepository.resetLocalSyncMetadata()
-                flags.update { AccountUiFlags() }
-                onShowStatus("Cloud account deleted. Your local ledger remains offline.")
+                ctx.container.cloudSyncRepository.resetLocalSyncMetadata()
+                ctx.flags.update { AccountUiFlags() }
+                ctx.onShowStatus("Cloud account deleted. Your local ledger remains offline.")
             }
             is DeleteAccountResult.RequiresRecentLogin -> {
-                flags.update {
+                ctx.flags.update {
                     it.copy(
                         pendingReauthChallenge =
                         PendingReauthChallenge(
@@ -187,8 +168,8 @@ internal object AccountSyncActionHandler {
                 }
             }
             is DeleteAccountResult.Failure -> {
-                flags.update { it.copy(pendingReauthChallenge = null) }
-                onShowError(result.message)
+                ctx.flags.update { it.copy(pendingReauthChallenge = null) }
+                ctx.onShowError(result.message)
             }
         }
     }

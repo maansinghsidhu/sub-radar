@@ -271,19 +271,16 @@ private object LocalUiReducer {
         accountFlags: MutableStateFlow<AccountUiFlags>,
         action: SubRadarAction,
         currentPrefs: UserPreferences,
-    ): Boolean = reduceNavigationAndFilters(localUi, accountFlags, action) ||
+    ): Boolean = reduceModalAndAuthFlags(localUi, accountFlags, action) ||
+        reduceNavigationAndFilters(localUi, action) ||
         reduceEditorAndDetail(localUi, action, currentPrefs) ||
         reduceSimulatorAndSeats(localUi, action)
 
-    private fun reduceNavigationAndFilters(
+    private fun reduceModalAndAuthFlags(
         localUi: MutableStateFlow<LocalUiSlice>,
         accountFlags: MutableStateFlow<AccountUiFlags>,
         action: SubRadarAction,
     ): Boolean = when (action) {
-        is SubRadarAction.SelectTab -> {
-            localUi.update { it.copy(activeTab = action.destination) }
-            true
-        }
         is SubRadarAction.OpenModalScreen -> {
             localUi.update { it.copy(activeModalScreen = action.screen) }
             if (action.screen == null) {
@@ -299,7 +296,16 @@ private object LocalUiReducer {
             accountFlags.update { it.copy(authErrorMessage = null) }
             true
         }
-        is SubRadarAction.SelectProTab -> {
+        else -> false
+    }
+
+    private fun reduceNavigationAndFilters(localUi: MutableStateFlow<LocalUiSlice>, action: SubRadarAction): Boolean =
+        when (action) {
+            is SubRadarAction.SelectTab -> {
+                localUi.update { it.copy(activeTab = action.destination) }
+                true
+            }
+            is SubRadarAction.SelectProTab -> {
                 localUi.update { it.copy(activeProTab = action.tab) }
                 true
             }
@@ -441,12 +447,17 @@ private object AsyncActionHandler {
                 val handledAccount =
                     AccountSyncActionHandler.handle(
                         action = action,
-                        container = container,
-                        flags = accountFlags,
-                        onCloseAuthModal = { localUi.update { it.copy(activeModalScreen = null) } },
-                        onShowStatus = { msg -> localUi.update { it.copy(statusMessage = msg, errorMessage = null) } },
-                        onShowError = { msg -> localUi.update { it.copy(errorMessage = msg) } },
-                        onWidgetRefresh = onWidgetRefresh,
+                        ctx =
+                        AccountActionContext(
+                            container = container,
+                            flags = accountFlags,
+                            onCloseAuthModal = { localUi.update { it.copy(activeModalScreen = null) } },
+                            onShowStatus = { msg ->
+                                localUi.update { it.copy(statusMessage = msg, errorMessage = null) }
+                            },
+                            onShowError = { msg -> localUi.update { it.copy(errorMessage = msg) } },
+                            onWidgetRefresh = onWidgetRefresh,
+                        ),
                     )
                 if (!handledAccount) {
                     handleBackupAlertsAndCache(action, container, localUi, onWidgetRefresh, onAlertsEvaluated)
