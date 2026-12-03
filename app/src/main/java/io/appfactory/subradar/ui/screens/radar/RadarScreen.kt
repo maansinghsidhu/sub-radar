@@ -19,7 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.appfactory.subradar.R
 import io.appfactory.subradar.platform.AppTier
 import io.appfactory.subradar.ui.components.BurnRateHeroCard
 import io.appfactory.subradar.ui.components.SubscriptionLedgerCard
@@ -75,7 +77,7 @@ fun RadarScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, modi
                     FilterChip(
                         selected = state.radarFilter == filter,
                         onClick = { onAction(SubRadarAction.SelectRadarFilter(filter)) },
-                        label = { Text(filter.label) },
+                        label = { Text(stringResource(filter.labelRes)) },
                         modifier = Modifier.testTag("radar_filter_${filter.name}"),
                     )
                 }
@@ -117,19 +119,19 @@ private fun EmptyRadarCard(onAdd: () -> Unit) {
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
-                text = "No renewals match this window",
+                text = stringResource(R.string.empty_radar_title),
                 style = MaterialTheme.typography.titleMedium,
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Add a recurring subscription or free trial to track upcoming charges offline.",
+                text = stringResource(R.string.empty_radar_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onAdd) {
-                    Text("Add Subscription")
+                    Text(stringResource(R.string.action_add_subscription))
                 }
             }
         }

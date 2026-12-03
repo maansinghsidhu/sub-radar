@@ -1,0 +1,28 @@
+SubRadar, banka girişi gerektirmeyen gizlilik odaklı çevrimdışı abonelik takipçisidir. Yinelenen faturaları izleyin, ücretsiz denemeleri ücretlendirilmeden önce yakalayın ve gerçek aylık harcamanızı tek bakışta görün — sıfır reklam, sıfır izleyici ve zorunlu bulut hesabı olmadan.
+
+Android için Kotlin ve Jetpack Compose ile geliştirilmiş modern, açık kaynaklı bir Bobby alternatifi olan SubRadar, İsviçre editöryal defter tasarımını yerel finansal hassasiyetle birleştirir.
+
+NEDEN SUBRADAR?
+• Banka Girişi Yok, Veri Kazıma Yok: Bankacılık bilgilerinizi veya e-posta erişiminizi asla paylaşmayın.
+• Reklamsız Ücretsiz Deneme Hatırlatıcısı: Yenilemeden 1, 3 veya 7 gün önce acil geri sayım rozetleri ve uyarılar alın.
+• Dokunsal Çevrimdışı Fatura Yöneticisi: Ödeme kaydetmek, 24 saat ertelemek veya özel iptal kontrol listenizi takip etmek için kartı kaydırın.
+• 30 Günlük Yenileme Takvimi Şeridi: Önümüzdeki ayın tüm ödemelerini tarayın ve tek dokunuşla tarihe göre filtreleyin.
+• Çoklu Para Birimi Çevrimdışı Kur Dönüştürücü: Düzenlenebilir çevrimdışı kurlarla USD, EUR, GBP, TRY, JPY, CHF ve daha fazlasını takip edin.
+• Kategori Dağılımı ve Harcama Hızı: Aylık normalize harcama ile yıllık toplam taahhüt arasında anında geçiş yapın.
+
+YEREL ANDROID ÖZELLİKLERİ
+• Ana Ekran Glance Widget'ı: Aylık harcamanızı ve sonraki 7 günlük yenilemeleri ana ekrandan görün.
+• Zengin Bildirim Eylemleri: Uyarıdan doğrudan Ödendi işaretleyin, 24s erteleyin veya İptal Listesini açın.
+• Uygulama Kısayolları: Saniyeler içinde Ücretsiz Deneme veya Abonelik eklemek için uygulama simgesine basılı tutun.
+• Material You ve Koyu Mod: İsteğe bağlı dinamik renklerle net açık ve koyu temalar.
+
+SUBRADAR PRO AKILLI LABORATUVAR
+• Yıllık Tasarruf Simülatörü: Kesin yıllık tasarrufu görmek için iptal senaryolarını veya yıllık plana geçişi test edin.
+• Fiyat Artışı Geçmişi Takipçisi: Fiyat değişikliklerini otomatik kaydeder ve hizmet başına kümülatif enflasyon yüzdesini gösterir.
+• Aile ve Ortak Plan Kişi Paylaşımı: Paylaşılan koltukları ve kimin ne kadar borcu olduğunu takip edin.
+• Şifreli Kasa ve Yıllık Raporlar: Yedekleri AES-256-GCM (PBKDF2) ile şifreleyin ve yıllık PDF & CSV raporları dışa aktarın.
+
+GİZLİLİK VE AÇIK KAYNAK SÖZÜ
+• Sıfır reklam, sıfır analiz, sıfır telemetri.
+• FOSS sürümü Google Play Hizmetleri içermez ve internet izni gerektirmez.
+• Google Play sürümünde isteğe bağlı bulut yedekleme ve eşitleme sunulur.

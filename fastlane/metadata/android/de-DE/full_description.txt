@@ -1,0 +1,28 @@
+SubRadar ist der datenschutzfreundliche Offline-Abo-Tracker ohne Bank-Login. Behalte wiederkehrende Kosten im Blick, erkenne kostenlose Testphasen vor der ersten Abbuchung und verstehe deine monatlichen Ausgaben auf einen Blick – ganz ohne Werbung, ohne Tracker und ohne Kontozwang.
+
+Entwickelt in Kotlin und Jetpack Compose als schnelle, moderne Open-Source-Alternative zu Bobby für Android verbindet SubRadar ein klares Schweizer Ledger-Design mit lokaler Finanzpräzision.
+
+WARUM SUBRADAR?
+• Kein Bank-Login, kein E-Mail-Zugriff: Gib niemals Bankzugangsdaten oder Postfach-Rechte preis.
+• Werbefreie Testabo-Erinnerungen: Dringliche Countdown-Badges und Alarme 1, 3 oder 7 Tage vor Verlängerung.
+• Taktiler Offline-Rechnungsmanager: Wische über eine Karte, um Zahlungen zu erfassen, um 24h zu schlummern oder deine Kündigungs-Checkliste abzuarbeiten.
+• 30-Tage-Verlängerungsleiste: Alle anstehenden Abbuchungen des nächsten Monats scannen und nach Datum filtern.
+• Mehrwährungs-FX-Umrechner: Verwalte Abos in USD, EUR, GBP, CHF, CAD, AUD, JPY und weiteren Währungen mit bearbeitbaren Offline-Kursen.
+• Kategorie-Analyse & Burn-Rate: Wechsle nahtlos zwischen monatlichen Kosten und jährlicher Gesamtverpflichtung.
+
+NATIVE ANDROID-STÄRKEN
+• Glance Startbildschirm-Widget: Sieh monatliche Ausgaben und Verlängerungen der nächsten 7 Tage direkt auf dem Homescreen.
+• Direkte Benachrichtigungsaktionen: Als bezahlt markieren, 24h schlummern oder Kündigungs-Checkliste öffnen.
+• App-Shortcuts: App-Symbol gedrückt halten, um sofort ein Testabo oder Abo hinzuzufügen.
+• Material You & Dunkelmodus: Klare helle und dunkle Designs mit optionalen dynamischen Farben.
+
+SUBRADAR PRO-INTELLIGENZLABOR
+• What-If-Spar-Simulator: Teste Kündigungen oder Wechsel zu Jahreszahlung für exakte Jahresersparnis.
+• Preissteigerungs-Tracker: Protokolliert Preisänderungen und zeigt die kumulative Inflation pro Dienst.
+• Haushalts- & Familienplatz-Aufteiler: Verwalte geteilte Plätze und offene Anteile im aktuellen Zyklus.
+• Verschlüsselter Tresor & Jahresberichte: Backups mit AES-256-GCM (PBKDF2) sichern und PDF/CSV-Berichte exportieren.
+
+DATENSCHUTZ & OPEN SOURCE
+• Keine Werbung, keine Analysen, keine Telemetrie.
+• FOSS-Builds enthalten keine Google Play Services und benötigen keine Internetberechtigung.
+• Deine Finanzdaten bleiben auf deinem Gerät – optionale Cloud-Sicherung nur in der Play-Version.

@@ -28,8 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import io.appfactory.subradar.R
 import io.appfactory.subradar.domain.engine.BackupReportFormatter
 import io.appfactory.subradar.domain.engine.CurrencyNormalizer
 import io.appfactory.subradar.domain.model.AnnualExpenseReport
@@ -99,14 +101,15 @@ private fun SimulatorSummaryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("WHAT-IF ANNUAL SAVINGS", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.sim_section_title), style = MaterialTheme.typography.labelMedium)
                 TextButton(onClick = { onAction(SubRadarAction.ResetSimulation) }) {
-                    Text("Reset")
+                    Text(stringResource(R.string.action_reset))
                 }
             }
             AnimatedContent(targetState = sim.annualSavings, label = "sim_savings_roll") { savings ->
+                val savedStr = CurrencyNormalizer.formatMoney(savings, baseCurrency, rates)
                 Text(
-                    text = "${CurrencyNormalizer.formatMoney(savings, baseCurrency, rates)}/yr saved",
+                    text = stringResource(R.string.sim_annual_saved, savedStr),
                     style = MaterialTheme.typography.headlineMedium.tabular(),
                     color = accents.mint,
                     modifier = Modifier.testTag("sim_annual_savings_text"),
@@ -115,13 +118,19 @@ private fun SimulatorSummaryCard(
             val newAnnual = CurrencyNormalizer.formatMoney(sim.simulatedAnnualBurn, baseCurrency, rates)
             val oldAnnual = CurrencyNormalizer.formatMoney(sim.baselineAnnualBurn, baseCurrency, rates)
             Text(
-                text = "Projected annual burn: $newAnnual (from $oldAnnual · -${sim.savingsPercent}%)",
+                text =
+                stringResource(
+                    R.string.sim_projected_burn,
+                    newAnnual,
+                    oldAnnual,
+                    sim.savingsPercent.toString(),
+                ),
                 style = MaterialTheme.typography.bodySmall.tabular(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Assumed annual billing discount: $discountPct%",
+                text = stringResource(R.string.sim_assumed_discount, discountPct),
                 style = MaterialTheme.typography.labelSmall.tabular(),
             )
             Slider(
@@ -154,7 +163,7 @@ private fun SimulatorSubscriptionRow(
                 Text(
                     text =
                     CurrencyNormalizer.formatMoney(sub.amount, sub.currencyCode, rates) +
-                        sub.billingCycle.shortLabel,
+                        stringResource(sub.billingCycle.shortLabelRes),
                     style = MaterialTheme.typography.bodyMedium.tabular(),
                 )
             }
@@ -164,7 +173,7 @@ private fun SimulatorSubscriptionRow(
                     onCheckedChange = { onAction(SubRadarAction.ToggleSimulateCancel(sub.id)) },
                     modifier = Modifier.testTag("sim_cancel_${sub.id}"),
                 )
-                Text("Simulate cancel", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.sim_simulate_cancel), style = MaterialTheme.typography.bodySmall)
                 if (candidate != null && !cancelChecked) {
                     Spacer(modifier = Modifier.weight(1f))
                     Checkbox(
@@ -173,7 +182,10 @@ private fun SimulatorSubscriptionRow(
                         modifier = Modifier.testTag("sim_annual_${sub.id}"),
                     )
                     val saveStr = CurrencyNormalizer.formatMoney(candidate.annualSavingsBase, baseCurrency, rates)
-                    Text("Annual (-$saveStr)", style = MaterialTheme.typography.bodySmall.tabular())
+                    Text(
+                        stringResource(R.string.sim_annual_switch, saveStr),
+                        style = MaterialTheme.typography.bodySmall.tabular(),
+                    )
                 }
             }
         }
@@ -193,14 +205,14 @@ fun PriceHikeLeaderboardSection(state: SubRadarUiState, onAction: (SubRadarActio
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            text = "CUMULATIVE PRICE-HIKE TRACKER",
+            text = stringResource(R.string.hike_section_title),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (ranked.isEmpty()) {
             SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "No subscriptions tracked yet. Price changes are logged automatically when you edit a plan.",
+                    text = stringResource(R.string.hike_empty_state),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(14.dp),
@@ -221,7 +233,12 @@ fun PriceHikeLeaderboardSection(state: SubRadarUiState, onAction: (SubRadarActio
                     ) {
                         Text(sub.name, style = MaterialTheme.typography.titleMedium)
                         MetricPill(
-                            text = if (hasHike) "+${summary.cumulativeInflationPercent}%" else "0% CHANGE",
+                            text =
+                            if (hasHike) {
+                                "+${summary.cumulativeInflationPercent}%"
+                            } else {
+                                stringResource(R.string.hike_zero_change)
+                            },
                             container = if (hasHike) accents.amberContainer else accents.mintContainer,
                             content = if (hasHike) accents.onAmberContainer else accents.onMintContainer,
                         )
@@ -229,7 +246,13 @@ fun PriceHikeLeaderboardSection(state: SubRadarUiState, onAction: (SubRadarActio
                     val baseStr = CurrencyNormalizer.formatMoney(summary.baselineAmount, summary.currencyCode)
                     val curStr = CurrencyNormalizer.formatMoney(summary.currentAmount, summary.currencyCode)
                     Text(
-                        text = "Baseline $baseStr -> Current $curStr (${summary.hikeCount} increases logged)",
+                        text =
+                        stringResource(
+                            R.string.hike_baseline_current,
+                            baseStr,
+                            curStr,
+                            summary.hikeCount,
+                        ),
                         style = MaterialTheme.typography.bodySmall.tabular(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -276,7 +299,7 @@ fun SeatSplitterSection(state: SubRadarUiState, onAction: (SubRadarAction) -> Un
         } else {
             SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Add a subscription first to split household or family plan seats.",
+                    text = stringResource(R.string.seats_empty_state),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(14.dp),
@@ -296,13 +319,19 @@ private fun SeatSplitSummaryCard(breakdown: SeatSplitBreakdown, rates: Map<Strin
 
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("PLAN COST SPLIT", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.seats_section_title), style = MaterialTheme.typography.labelMedium)
             Text(
-                text = "Total: $totalMo/mo · Your share (${breakdown.ownerSeatsRemaining} seat): $ownerMo/mo",
+                text =
+                stringResource(
+                    R.string.seats_total_and_owner,
+                    totalMo,
+                    breakdown.ownerSeatsRemaining,
+                    ownerMo,
+                ),
                 style = MaterialTheme.typography.bodyMedium.tabular(),
             )
             Text(
-                text = "Unsettled cycle balance owed to you: $unsettled",
+                text = stringResource(R.string.seats_unsettled_owed, unsettled),
                 style = MaterialTheme.typography.titleSmall.tabular(),
                 color = if (breakdown.unsettledCycleBaseTotal > 0.0) accents.amber else accents.mint,
             )
@@ -328,7 +357,13 @@ private fun SeatMemberRowCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(member.allocation.memberName, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = "${member.allocation.seatCount} seat(s) · ${member.sharePercent}% · $amtStr/cycle",
+                    text =
+                    stringResource(
+                        R.string.seats_member_summary,
+                        member.allocation.seatCount,
+                        member.sharePercent.toString(),
+                        amtStr,
+                    ),
                     style = MaterialTheme.typography.bodySmall.tabular(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -336,10 +371,18 @@ private fun SeatMemberRowCard(
             FilterChip(
                 selected = member.allocation.isSettledForCurrentCycle,
                 onClick = { onAction(SubRadarAction.ToggleSeatSettled(member.allocation)) },
-                label = { Text(if (member.allocation.isSettledForCurrentCycle) "Settled" else "Owed") },
+                label = {
+                    Text(
+                        if (member.allocation.isSettledForCurrentCycle) {
+                            stringResource(R.string.seats_status_settled)
+                        } else {
+                            stringResource(R.string.seats_status_owed)
+                        },
+                    )
+                },
             )
             TextButton(onClick = { onAction(SubRadarAction.DeleteSeatMember(member.allocation.id)) }) {
-                Text("Remove", color = accents.vermilion)
+                Text(stringResource(R.string.action_remove), color = accents.vermilion)
             }
         }
     }
@@ -358,14 +401,14 @@ private fun AddSeatMemberCard(selectedSubId: String, onAction: (SubRadarAction) 
             OutlinedTextField(
                 value = newMemberName,
                 onValueChange = { newMemberName = it },
-                label = { Text("Member Name") },
+                label = { Text(stringResource(R.string.seats_member_name_label)) },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
             )
             OutlinedTextField(
                 value = seatCountText,
                 onValueChange = { seatCountText = it },
-                label = { Text("Seats") },
+                label = { Text(stringResource(R.string.seats_count_label)) },
                 modifier = Modifier.weight(0.4f),
                 singleLine = true,
             )
@@ -381,7 +424,7 @@ private fun AddSeatMemberCard(selectedSubId: String, onAction: (SubRadarAction) 
                     newMemberName = ""
                 },
             ) {
-                Text("Add")
+                Text(stringResource(R.string.action_add))
             }
         }
     }
@@ -406,11 +449,23 @@ private fun AnnualReportExportCard(report: AnnualExpenseReport, rates: Map<Strin
     val logged =
         CurrencyNormalizer.formatMoney(report.loggedAnnualTotal, report.baseCurrencyCode, rates)
 
+    val csvChooserTitle = stringResource(R.string.share_annual_csv_title)
+    val pdfChooserTitle = stringResource(R.string.share_annual_pdf_title)
+
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("${report.reportYear} TAX & EXPENSE REPORT", style = MaterialTheme.typography.labelMedium)
             Text(
-                text = "Projected Annual: $projected · Logged Payments (${report.totalPaymentsLogged}): $logged",
+                stringResource(R.string.reports_section_title, report.reportYear),
+                style = MaterialTheme.typography.labelMedium,
+            )
+            Text(
+                text =
+                stringResource(
+                    R.string.reports_summary,
+                    projected,
+                    report.totalPaymentsLogged,
+                    logged,
+                ),
                 style = MaterialTheme.typography.bodyMedium.tabular(),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -423,18 +478,18 @@ private fun AnnualReportExportCard(report: AnnualExpenseReport, rates: Map<Strin
                                 fileName = "subradar-report-${report.reportYear}.csv",
                                 contents = csv,
                             )
-                        ExportManager.shareFile(context, file, "text/csv", "Export Annual CSV")
+                        ExportManager.shareFile(context, file, "text/csv", csvChooserTitle)
                     },
                 ) {
-                    Text("Export CSV")
+                    Text(stringResource(R.string.action_export_csv))
                 }
                 OutlinedButton(
                     onClick = {
                         val pdf = ExportManager.writeAnnualExpensePdf(context, report, rates)
-                        ExportManager.shareFile(context, pdf, "application/pdf", "Export Annual PDF")
+                        ExportManager.shareFile(context, pdf, "application/pdf", pdfChooserTitle)
                     },
                 ) {
-                    Text("Export PDF")
+                    Text(stringResource(R.string.action_export_pdf))
                 }
             }
         }
@@ -444,16 +499,17 @@ private fun AnnualReportExportCard(report: AnnualExpenseReport, rates: Map<Strin
 @Composable
 private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRadarAction) -> Unit) {
     val context = LocalContext.current
+    val saveVaultChooserTitle = stringResource(R.string.share_encrypted_vault_title)
     var password by rememberSaveable { mutableStateOf("") }
     var restoreJson by rememberSaveable { mutableStateOf("") }
 
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("AES-256-GCM ENCRYPTED VAULT", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.vault_section_title), style = MaterialTheme.typography.labelMedium)
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Vault Password (min 6 chars)") },
+                label = { Text(stringResource(R.string.vault_password_label)) },
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
@@ -473,24 +529,24 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
                                     context,
                                     file,
                                     "application/json",
-                                    "Save Encrypted Vault",
+                                    saveVaultChooserTitle,
                                 )
                             },
                         )
                     },
                 ) {
-                    Text("Encrypt & Share Vault")
+                    Text(stringResource(R.string.action_encrypt_share_vault))
                 }
                 if (!lastVaultExportPreview.isNullOrBlank()) {
                     OutlinedButton(onClick = { restoreJson = lastVaultExportPreview }) {
-                        Text("Load Preview")
+                        Text(stringResource(R.string.action_load_preview))
                     }
                 }
             }
             OutlinedTextField(
                 value = restoreJson,
                 onValueChange = { restoreJson = it },
-                label = { Text("Paste Encrypted Vault JSON to Restore") },
+                label = { Text(stringResource(R.string.vault_restore_json_label)) },
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 4,
             )
@@ -498,7 +554,7 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
                 onClick = { onAction(SubRadarAction.RestoreVaultBackup(restoreJson, password)) },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Decrypt & Restore Vault")
+                Text(stringResource(R.string.action_decrypt_restore_vault))
             }
         }
     }

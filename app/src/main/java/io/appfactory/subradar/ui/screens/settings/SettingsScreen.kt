@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Button
@@ -56,14 +57,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.subradar.BuildConfig
+import io.appfactory.subradar.R
 import io.appfactory.subradar.domain.engine.BackupReportFormatter
 import io.appfactory.subradar.domain.model.DarkModePreference
 import io.appfactory.subradar.domain.model.FxRateEntry
 import io.appfactory.subradar.platform.AccountState
+import io.appfactory.subradar.platform.AppLocaleManager
 import io.appfactory.subradar.platform.AppTier
 import io.appfactory.subradar.platform.CloudSyncState
 import io.appfactory.subradar.platform.CloudSyncStatus
@@ -90,6 +94,7 @@ fun SettingsScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, m
     var deleteStep by rememberSaveable { mutableStateOf(0) }
     var pendingDestructive by rememberSaveable { mutableStateOf<PendingDestructiveAction?>(null) }
     var activeLegalDoc by rememberSaveable { mutableStateOf<LegalDocType?>(null) }
+    var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
     var developerExpanded by rememberSaveable { mutableStateOf(false) }
 
     SettingsListContent(
@@ -102,6 +107,7 @@ fun SettingsScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, m
         onRequestDelete = { deleteStep = 1 },
         onRequestDestructive = { pendingDestructive = it },
         onOpenLegal = { activeLegalDoc = it },
+        onOpenLanguagePicker = { showLanguageDialog = true },
         onAction = onAction,
         modifier = modifier,
     )
@@ -114,6 +120,7 @@ fun SettingsScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, m
         deleteStep = deleteStep,
         pendingDestructive = pendingDestructive,
         activeLegalDoc = activeLegalDoc,
+        showLanguageDialog = showLanguageDialog,
         onDismissFx = { editingFxRate = null },
         onSaveFx = { code, rate ->
             onAction(SubRadarAction.UpdateFxRate(code, rate))
@@ -139,6 +146,7 @@ fun SettingsScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, m
             }
         },
         onDismissLegal = { activeLegalDoc = null },
+        onDismissLanguage = { showLanguageDialog = false },
         onAction = onAction,
     )
 }
@@ -155,6 +163,7 @@ private fun SettingsListContent(
     onRequestDelete: () -> Unit,
     onRequestDestructive: (PendingDestructiveAction) -> Unit,
     onOpenLegal: (LegalDocType) -> Unit,
+    onOpenLanguagePicker: () -> Unit,
     onAction: (SubRadarAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -193,6 +202,7 @@ private fun SettingsListContent(
         }
         item(key = "alerts_superpowers") { AlertsAndSuperpowersCard(state = state, onAction = onAction) }
         item(key = "appearance") { AppearanceSettingsCard(state = state, onAction = onAction) }
+        item(key = "app_language") { LanguageSectionCard(onOpenLanguagePicker = onOpenLanguagePicker) }
         item(key = "data_privacy") {
             DataAndPrivacyCard(
                 state = state,
@@ -240,16 +250,18 @@ private fun AccountAndSyncSection(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Icon(Icons.Rounded.Shield, contentDescription = null, tint = accents.mint)
-                    Text("100% OFFLINE LEDGER · FOSS", style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        stringResource(R.string.settings_foss_card_title),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
                 }
                 Text(
-                    text = "Zero cloud accounts, zero trackers, and zero network permissions. " +
-                        "Back up locally with CSV Export or the AES-256-GCM Encrypted Vault.",
+                    text = stringResource(R.string.settings_foss_card_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedButton(onClick = onOpenVault, modifier = Modifier.fillMaxWidth()) {
-                    Text("Open Local Backup & Vault")
+                    Text(stringResource(R.string.settings_open_local_vault))
                 }
             }
         }
@@ -269,10 +281,13 @@ private fun AccountAndSyncSection(
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                         )
-                        Text("ACCOUNT & CLOUD BACKUP", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            stringResource(R.string.settings_account_card_title),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
                     }
                     Text(
-                        text = "Sign in optionally to back up your subscriptions and preferences across devices.",
+                        text = stringResource(R.string.settings_account_card_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -280,7 +295,7 @@ private fun AccountAndSyncSection(
                         onClick = onOpenAuth,
                         modifier = Modifier.fillMaxWidth().testTag("btn_open_auth"),
                     ) {
-                        Text("Sign In / Create Account")
+                        Text(stringResource(R.string.settings_sign_in_create))
                     }
                 }
             }
@@ -327,11 +342,11 @@ private fun SignedInAccountCard(
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Syncing...")
+                    Text(stringResource(R.string.settings_syncing))
                 } else {
                     Icon(Icons.Rounded.CloudDone, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Sync Now")
+                    Text(stringResource(R.string.settings_sync_now))
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -340,14 +355,19 @@ private fun SignedInAccountCard(
                     enabled = !isBusy,
                     modifier = Modifier.testTag("btn_logout"),
                 ) {
-                    Text("Log Out", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_log_out), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 TextButton(
                     onClick = onRequestDeleteAccount,
                     enabled = !isBusy,
                     modifier = Modifier.testTag("btn_delete_account"),
                 ) {
-                    Text("Delete Account", color = accents.vermilion, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_delete_account),
+                        color = accents.vermilion,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
@@ -391,7 +411,7 @@ private fun SignedInAccountHeader(account: AccountState.SignedIn) {
             }
         }
         MetricPill(
-            text = account.provider.label.uppercase(),
+            text = stringResource(account.provider.labelRes).uppercase(),
             container = MaterialTheme.colorScheme.primaryContainer,
             content = MaterialTheme.colorScheme.onPrimaryContainer,
         )
@@ -410,8 +430,8 @@ private fun SignedInSyncStatusRow(syncState: CloudSyncState) {
             val lastSyncText =
                 syncState.lastSyncedAtMs?.let { ts ->
                     val formatted = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(ts))
-                    "Last synced $formatted"
-                } ?: "Not synced yet"
+                    stringResource(R.string.settings_last_synced, formatted)
+                } ?: stringResource(R.string.settings_not_synced)
             Text(lastSyncText, style = MaterialTheme.typography.bodySmall)
             syncState.message?.let { msg ->
                 Text(
@@ -424,7 +444,7 @@ private fun SignedInSyncStatusRow(syncState: CloudSyncState) {
             }
         }
         MetricPill(
-            text = syncState.status.label.uppercase(),
+            text = stringResource(syncState.status.labelRes).uppercase(),
             container =
             when (syncState.status) {
                 CloudSyncStatus.SYNCED -> accents.mintContainer
@@ -466,14 +486,19 @@ private fun SubscriptionPlanCard(appTier: AppTier, onManagePlan: () -> Unit) {
                         tint = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = "SUBSCRIPTION & PLAN",
+                        text = stringResource(R.string.settings_plan_title),
                         style = MaterialTheme.typography.labelMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
                 MetricPill(
-                    text = if (isPro) "PRO PLAN" else "FREE PLAN",
+                    text =
+                    if (isPro) {
+                        stringResource(R.string.settings_plan_badge_pro)
+                    } else {
+                        stringResource(R.string.settings_plan_badge_free)
+                    },
                     container = if (isPro) accents.mintContainer else MaterialTheme.colorScheme.primaryContainer,
                     content = if (isPro) accents.onMintContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -481,9 +506,9 @@ private fun SubscriptionPlanCard(appTier: AppTier, onManagePlan: () -> Unit) {
             Text(
                 text =
                 if (isPro) {
-                    "Pro Intelligence Lab tools, Seat Splitter, and AES-256 Encrypted Vault are unlocked."
+                    stringResource(R.string.settings_plan_desc_pro)
                 } else {
-                    "Core tracking, trial alerts, and FX normalizer are active. Explore Pro Intelligence Lab plans."
+                    stringResource(R.string.settings_plan_desc_free)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -492,7 +517,11 @@ private fun SubscriptionPlanCard(appTier: AppTier, onManagePlan: () -> Unit) {
                 onClick = onManagePlan,
                 modifier = Modifier.fillMaxWidth().testTag("btn_manage_subscription"),
             ) {
-                Text("Manage Plan & Compare Features", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(R.string.settings_manage_plan_compare),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -514,8 +543,8 @@ private fun CurrencyAndFxCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("BASE CURRENCY & OFFLINE FX", style = MaterialTheme.typography.labelMedium)
-                TextButton(onClick = onResetFx) { Text("Reset FX") }
+                Text(stringResource(R.string.settings_fx_title), style = MaterialTheme.typography.labelMedium)
+                TextButton(onClick = onResetFx) { Text(stringResource(R.string.settings_fx_reset)) }
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(sortedRates, key = { it.currencyCode }) { entry ->
@@ -527,7 +556,7 @@ private fun CurrencyAndFxCard(
                 }
             }
             Text(
-                text = "Tap any rate below to edit its offline USD exchange quote:",
+                text = stringResource(R.string.settings_fx_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -555,14 +584,14 @@ private fun AlertsAndSuperpowersCard(state: SubRadarUiState, onAction: (SubRadar
 
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("ALERTS, WIDGET & SHORTCUTS", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.settings_alerts_title), style = MaterialTheme.typography.labelMedium)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Pre-renewal notifications",
+                    stringResource(R.string.settings_pre_renewal_notifs),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
@@ -576,13 +605,17 @@ private fun AlertsAndSuperpowersCard(state: SubRadarUiState, onAction: (SubRadar
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Alert lead time", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                Text(
+                    stringResource(R.string.settings_alert_lead_time),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f),
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(1, 3, 7).forEach { days ->
                         FilterChip(
                             selected = state.preferences.defaultReminderDays == days,
                             onClick = { onAction(SubRadarAction.SetDefaultReminderDays(days)) },
-                            label = { Text("${days}d") },
+                            label = { Text(stringResource(R.string.editor_days_chip, days)) },
                         )
                     }
                 }
@@ -599,7 +632,7 @@ private fun AlertsAndSuperpowersCard(state: SubRadarUiState, onAction: (SubRadar
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Run Renewal Alert Check Now")
+                Text(stringResource(R.string.settings_run_alert_check))
             }
         }
     }
@@ -610,13 +643,13 @@ private fun AlertsAndSuperpowersCard(state: SubRadarUiState, onAction: (SubRadar
 private fun AppearanceSettingsCard(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit) {
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("APPEARANCE & TACTILE FEEL", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.settings_appearance_title), style = MaterialTheme.typography.labelMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 DarkModePreference.entries.forEach { mode ->
                     FilterChip(
                         selected = state.preferences.darkModePreference == mode,
                         onClick = { onAction(SubRadarAction.SetDarkMode(mode)) },
-                        label = { Text(mode.label) },
+                        label = { Text(stringResource(mode.labelRes)) },
                     )
                 }
             }
@@ -626,7 +659,7 @@ private fun AppearanceSettingsCard(state: SubRadarUiState, onAction: (SubRadarAc
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Material You dynamic color",
+                    stringResource(R.string.settings_dynamic_color),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
@@ -641,7 +674,7 @@ private fun AppearanceSettingsCard(state: SubRadarUiState, onAction: (SubRadarAc
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Tactile haptics on swipe",
+                    stringResource(R.string.settings_haptics_swipe),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
@@ -650,6 +683,50 @@ private fun AppearanceSettingsCard(state: SubRadarUiState, onAction: (SubRadarAc
                     onCheckedChange = { onAction(SubRadarAction.SetHapticsEnabled(it)) },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun LanguageSectionCard(onOpenLanguagePicker: () -> Unit) {
+    val context = LocalContext.current
+    val currentLanguage =
+        AppLocaleManager.displayNameForTag(
+            AppLocaleManager.getSelectedLocaleTag(context),
+            stringResource(R.string.language_system_default),
+        )
+    SwissLedgerCard(
+        modifier = Modifier.fillMaxWidth().testTag("card_app_language"),
+        onClick = onOpenLanguagePicker,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(Icons.Rounded.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_language_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = currentLanguage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.settings_language_change),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
@@ -666,30 +743,35 @@ private fun DataAndPrivacyCard(
     val accents = LocalSubRadarAccents.current
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("DATA & PRIVACY", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.settings_data_privacy_title), style = MaterialTheme.typography.labelMedium)
             Text(
-                text = "${state.subscriptions.size} tracked entries · ${DistributionInfo.CHANNEL}",
+                text =
+                stringResource(
+                    R.string.settings_tracked_summary,
+                    state.subscriptions.size,
+                    DistributionInfo.CHANNEL,
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onExportCsv, modifier = Modifier.weight(1f)) {
-                    Text("Export CSV", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.action_export_csv), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(onClick = onRequestClearCache, modifier = Modifier.weight(1f)) {
-                    Text("Clear Cache", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_clear_cache), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onRequestResetDemo, modifier = Modifier.weight(1f)) {
-                    Text("Reset Demo", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_reset_demo), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 TextButton(
                     onClick = onRequestClearAll,
                     modifier = Modifier.weight(1f).testTag("btn_clear_all_subscriptions"),
                 ) {
                     Text(
-                        text = "Clear All Subscriptions",
+                        text = stringResource(R.string.settings_clear_all_subs),
                         color = accents.vermilion,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -698,10 +780,10 @@ private fun DataAndPrivacyCard(
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }) {
-                    Text("Privacy Policy", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.legal_privacy_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }) {
-                    Text("Terms of Service", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.legal_terms_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -717,13 +799,13 @@ private fun AboutAndGrowthCard(
 ) {
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("ABOUT & SUPPORT", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.settings_about_title), style = MaterialTheme.typography.labelMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onRate, modifier = Modifier.weight(1f)) {
-                    Text("Rate App", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_rate_app), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(onClick = onShare, modifier = Modifier.weight(1f)) {
-                    Text("Share App", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.settings_share_app), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             Row(
@@ -732,14 +814,23 @@ private fun AboutAndGrowthCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton(onClick = onFeedback) {
-                    Text("Send Feedback", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_send_feedback),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 TextButton(onClick = onOpenLicenses) {
-                    Text("Open-Source Licenses", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.legal_licenses_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             val versionLine =
-                "SubRadar v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · ${DistributionInfo.CHANNEL}"
+                stringResource(
+                    R.string.settings_version_line,
+                    BuildConfig.VERSION_NAME,
+                    BuildConfig.VERSION_CODE,
+                    DistributionInfo.CHANNEL,
+                )
             Text(
                 text = versionLine,
                 style = MaterialTheme.typography.bodySmall,
@@ -769,10 +860,15 @@ private fun DeveloperPreviewSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("DEVELOPER & PREVIEW OPTIONS", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.settings_dev_preview_title), style = MaterialTheme.typography.labelMedium)
                 Icon(
                     imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                    contentDescription = if (expanded) "Collapse preview options" else "Expand preview options",
+                    contentDescription =
+                    if (expanded) {
+                        stringResource(R.string.cd_collapse_preview)
+                    } else {
+                        stringResource(R.string.cd_expand_preview)
+                    },
                 )
             }
             AnimatedVisibility(visible = expanded) {
@@ -783,10 +879,18 @@ private fun DeveloperPreviewSection(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Pro Feature Preview", style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                stringResource(R.string.settings_pro_feature_preview),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
                             Spacer(modifier = Modifier.height(4.dp))
                             MetricPill(
-                                text = if (isPro) "PRO PREVIEW UNLOCKED" else "FREE TIER ACTIVE",
+                                text =
+                                if (isPro) {
+                                    stringResource(R.string.settings_pro_preview_unlocked)
+                                } else {
+                                    stringResource(R.string.settings_free_tier_active)
+                                },
                                 container =
                                 if (isPro) accents.mintContainer else MaterialTheme.colorScheme.primaryContainer,
                                 content =
@@ -800,8 +904,7 @@ private fun DeveloperPreviewSection(
                         )
                     }
                     Text(
-                        text =
-                        "Test Savings Simulator, Price-Hike Tracker, Seat Splitter & AES-256 Vault locally.",
+                        text = stringResource(R.string.settings_dev_preview_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -829,7 +932,7 @@ private fun shareSubscriptionsCsv(context: Context, state: SubRadarUiState) {
             state.fxRates,
         )
     val file = ExportManager.writeTextExport(context, "subradar-subscriptions.csv", csv)
-    ExportManager.shareFile(context, file, "text/csv", "Export Subscriptions CSV")
+    ExportManager.shareFile(context, file, "text/csv", context.getString(R.string.share_subscriptions_csv_title))
 }
 
 private fun openPlayListing(context: Context) {
@@ -843,16 +946,20 @@ private fun openPlayListing(context: Context) {
 }
 
 private fun shareSubRadarApp(context: Context) {
+    val storeUrl = "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
     val shareIntent =
         Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Track recurring subscriptions & free trials offline with SubRadar: " +
-                    "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}",
+                context.getString(R.string.share_app_text, storeUrl),
             )
         }
-    runCatching { context.startActivity(Intent.createChooser(shareIntent, "Share SubRadar")) }
+    runCatching {
+        context.startActivity(
+            Intent.createChooser(shareIntent, context.getString(R.string.share_app_chooser)),
+        )
+    }
 }
 
 private fun sendFeedbackEmail(context: Context) {
@@ -860,7 +967,11 @@ private fun sendFeedbackEmail(context: Context) {
         Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:support@appfactory.io")).apply {
             putExtra(
                 Intent.EXTRA_SUBJECT,
-                "SubRadar v${BuildConfig.VERSION_NAME} (${DistributionInfo.CHANNEL}) Feedback",
+                context.getString(
+                    R.string.feedback_email_subject,
+                    BuildConfig.VERSION_NAME,
+                    DistributionInfo.CHANNEL,
+                ),
             )
         }
     runCatching { context.startActivity(mailIntent) }.onFailure { shareSubRadarApp(context) }

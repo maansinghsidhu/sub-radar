@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">サブレーダー</string>
+    <string name="widget_description">今後7日間の更新、無料トライアル通知、月間支出を表示します。</string>
+    <string name="shortcut_add_trial_short">トライアル追加</string>
+    <string name="shortcut_add_trial_long">無料トライアルを追加</string>
+    <string name="shortcut_add_sub_short">サブスク追加</string>
+    <string name="shortcut_add_sub_long">サブスクリプションを追加</string>
+    <string name="notification_channel_name">更新・トライアル通知</string>
+    <string name="notification_channel_description">定期購読や無料トライアルの更新前にオフラインで通知します。</string>
+
+    <!-- AppRoot & Navigation -->
+    <string name="tier_badge_pro">PRO</string>
+    <string name="tier_badge_offline">オフライン</string>
+    <string name="nav_radar">レーダー</string>
+    <string name="nav_bills">請求一覧</string>
+    <string name="nav_pro_lab">Proラボ</string>
+    <string name="nav_settings">設定</string>
+    <string name="cd_add_subscription_or_trial">サブスクリプションまたは無料トライアルを追加</string>
+    <string name="cd_back">戻る</string>
+
+    <!-- BillingCycle -->
+    <string name="cycle_weekly">毎週</string>
+    <string name="cycle_biweekly">隔週</string>
+    <string name="cycle_monthly">毎月</string>
+    <string name="cycle_quarterly">四半期</string>
+    <string name="cycle_yearly">毎年</string>
+    <string name="cycle_custom_days">カスタム日数</string>
+    <string name="cycle_short_weekly">/週</string>
+    <string name="cycle_short_biweekly">/2週</string>
+    <string name="cycle_short_monthly">/月</string>
+    <string name="cycle_short_quarterly">/四半期</string>
+    <string name="cycle_short_yearly">/年</string>
+    <string name="cycle_short_custom_days">/独自</string>
+
+    <!-- SubscriptionCategory -->
+    <string name="category_streaming">動画・メディア</string>
+    <string name="category_cloud_ai">クラウド・AI</string>
+    <string name="category_productivity">仕事効率化</string>
+    <string name="category_gaming">ゲーム</string>
+    <string name="category_utilities_bills">光熱費・固定費</string>
+    <string name="category_fitness_health">フィットネス・健康</string>
+    <string name="category_news_learning">ニュース・学習</string>
+    <string name="category_finance_other">金融・その他</string>
+    <string name="category_short_streaming">配信</string>
+    <string name="category_short_cloud_ai">クラウド</string>
+    <string name="category_short_productivity">効率化</string>
+    <string name="category_short_gaming">ゲーム</string>
+    <string name="category_short_utilities_bills">固定費</string>
+    <string name="category_short_fitness_health">健康</string>
+    <string name="category_short_news_learning">学習</string>
+    <string name="category_short_finance_other">金融</string>
+
+    <!-- SubscriptionStatus -->
+    <string name="status_active">契約中</string>
+    <string name="status_free_trial">無料トライアル</string>
+    <string name="status_paused">一時停止</string>
+    <string name="status_cancelled">解約済み</string>
+
+    <!-- DarkModePreference -->
+    <string name="dark_mode_system">システム</string>
+    <string name="dark_mode_light">ライト</string>
+    <string name="dark_mode_dark">ダーク</string>
+
+    <!-- AuthProvider & CloudSyncStatus -->
+    <string name="auth_provider_none">オフライン</string>
+    <string name="auth_provider_local_preview">ローカルプレビュー</string>
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_email">メール</string>
+    <string name="sync_status_idle">待機中</string>
+    <string name="sync_status_syncing">同期中</string>
+    <string name="sync_status_synced">同期済み</string>
+    <string name="sync_status_error">要確認</string>
+    <string name="sync_status_offline_only">オフライン専用</string>
+
+    <!-- ProLabTab, BillsStatusFilter, RadarWindowFilter -->
+    <string name="pro_tab_simulator">シミュレーター</string>
+    <string name="pro_tab_inflation">値上げ履歴</string>
+    <string name="pro_tab_seats">割り勘・枠管理</string>
+    <string name="pro_tab_reports">レポート・保管庫</string>
+    <string name="bills_filter_all">すべて</string>
+    <string name="bills_filter_active">契約中</string>
+    <string name="bills_filter_trials">トライアル</string>
+    <string name="bills_filter_paused">一時停止</string>
+    <string name="bills_filter_cancelled">解約済み</string>
+    <string name="radar_filter_all_upcoming">今後の予定すべて</string>
+    <string name="radar_filter_trials_only">無料トライアルのみ</string>
+    <string name="radar_filter_seven_days">今後7日間</string>
+
+    <!-- RadarVisuals -->
+    <string name="burn_active_paid_count">有料契約 %1$d件</string>
+    <string name="burn_trials_pending">トライアル %1$d件 (+%2$s/月 予定)</string>
+    <string name="burn_header_annual">年間支出見込み</string>
+    <string name="burn_header_monthly">月間支出台帳</string>
+    <string name="burn_toggle_annual">年額 · 切替</string>
+    <string name="burn_toggle_monthly">月額 · 切替</string>
+    <string name="category_legend_item">%1$s %2$d%%</string>
+    <string name="radar_strip_title">30日間更新カレンダー</string>
+    <string name="radar_strip_filtered">絞り込み: %1$s (解除)</string>
+    <string name="calendar_today">今日</string>
+    <string name="cd_mark_paid">支払済みにする</string>
+    <string name="swipe_to_log_payment">スワイプして支払いを記録</string>
+    <string name="approx_monthly_base">≈ %1$s/月</string>
+    <string name="pill_trial_today">本日トライアル終了</string>
+    <string name="pill_trial_days_left">トライアル · 残り%1$d日</string>
+    <string name="pill_seats_count">%1$d人枠</string>
+    <string name="pill_hike_percent">+%1$d%% 値上げ</string>
+    <string name="cd_snooze_24h">24時間スヌーズ</string>
+    <string name="action_snooze">スヌーズ</string>
+    <string name="cd_log_payment">支払いを記録</string>
+    <string name="action_paid">支払済</string>
+    <string name="cd_urgent_trial">まもなく終了する無料トライアル</string>
+    <string name="urgent_trial_banner_title">まもなく終了するトライアル %1$d件</string>
+    <string name="urgent_trial_banner_body">%1$s はあと%2$d日で課金開始 — タップして解約手順を確認</string>
+    <string name="due_overdue">%1$d日超過 (%2$s)</string>
+    <string name="due_today">本日更新 (%1$s)</string>
+    <string name="due_tomorrow">明日更新 (%1$s)</string>
+    <string name="due_in_days">あと%1$d日 (%2$s)</string>
+    <string name="subtitle_category_countdown">%1$s · %2$s</string>
+
+    <!-- RadarScreen & BillsScreen -->
+    <string name="empty_radar_title">この期間の更新はありません</string>
+    <string name="empty_radar_body">サブスクリプションや無料トライアルを追加して、今後の請求をオフラインで管理しましょう。</string>
+    <string name="action_add_subscription">サブスクを追加</string>
+    <string name="bills_search_label">サービス名やメモを検索</string>
+    <string name="bills_quick_pick_title">クイックテンプレート</string>
+    <string name="empty_bills_title">該当するサブスクリプションがありません</string>
+    <string name="empty_bills_body">フィルターを解除するか、新しいサブスク・トライアルを追加してください。</string>
+
+    <!-- ProLabScreen & ProLabTools -->
+    <string name="pro_banner_active">PROプラン有効</string>
+    <string name="pro_banner_free">無料プラン · PRO利用可能</string>
+    <string name="pro_banner_desc_active">節約シミュレーター、値上げトラッカー、割り勘管理、AES-256保管庫が利用可能です。</string>
+    <string name="pro_banner_desc_free">節約シミュレーター、値上げトラッカー、割り勘管理、暗号化保管庫を解除しましょう。</string>
+    <string name="action_view_pro">Proを見る</string>
+    <string name="action_manage_plan">プラン管理</string>
+    <string name="pro_teaser_title">SubRadar Pro インテリジェンスラボ</string>
+    <string name="pro_teaser_summary">対象プランの年払い切替による年間節約見込み: %1$s/年。%2$d件のサービスで値上げが記録されています。</string>
+    <string name="pro_teaser_features">SubRadar Proに含まれる機能:\n• 解約・年払い切替の節約シミュレーター\n• 累計値上げ率・インフレトラッカー\n• 家族・共有プランの座席割り勘管理\n• AES-256-GCM暗号化保管庫 + 年次PDF/CSVレポート</string>
+    <string name="action_explore_pro_plans">Proプランを見る</string>
+    <string name="sim_section_title">年間節約シミュレーション</string>
+    <string name="action_reset">リセット</string>
+    <string name="sim_annual_saved">年間 %1$s 節約</string>
+    <string name="sim_projected_burn">想定年間支出: %1$s (変更前 %2$s · -%3$s%%)</string>
+    <string name="sim_assumed_discount">想定年払い割引率: %1$d%%</string>
+    <string name="sim_simulate_cancel">解約をシミュレーション</string>
+    <string name="sim_annual_switch">年払い (-%1$s)</string>
+    <string name="hike_section_title">累計値上げトラッカー</string>
+    <string name="hike_empty_state">まだ記録がありません。プランの金額を編集すると値上げ履歴が自動記録されます。</string>
+    <string name="hike_zero_change" formatted="false">0% 変動なし</string>
+    <string name="hike_baseline_current">当初 %1$s -&gt; 現在 %2$s (値上げ %3$d回)</string>
+    <string name="seats_empty_state">先にサブスクリプションを追加してから家族・共有枠を分割してください。</string>
+    <string name="seats_section_title">プラン費用の割り勘</string>
+    <string name="seats_total_and_owner">合計: %1$s/月 · あなたの負担 (%2$d枠): %3$s/月</string>
+    <string name="seats_unsettled_owed">未精算の請求残高: %1$s</string>
+    <string name="seats_member_summary">%1$d枠 · %2$s%% · %3$s/回</string>
+    <string name="seats_status_settled">精算済</string>
+    <string name="seats_status_owed">未払い</string>
+    <string name="action_remove">削除</string>
+    <string name="seats_member_name_label">メンバー名</string>
+    <string name="seats_count_label">枠数</string>
+    <string name="action_add">追加</string>
+    <string name="reports_section_title">%1$d年 支出・確定申告レポート</string>
+    <string name="reports_summary">年間予定: %1$s · 支払記録 (%2$d件): %3$s</string>
+    <string name="action_export_csv">CSV出力</string>
+    <string name="share_annual_csv_title">年次CSVを出力</string>
+    <string name="action_export_pdf">PDF出力</string>
+    <string name="share_annual_pdf_title">年次PDFを出力</string>
+    <string name="vault_section_title">AES-256-GCM 暗号化保管庫</string>
+    <string name="vault_password_label">保管庫パスワード (6文字以上)</string>
+    <string name="action_encrypt_share_vault">暗号化して保管庫を共有</string>
+    <string name="share_encrypted_vault_title">暗号化保管庫を保存</string>
+    <string name="action_load_preview">プレビュー読込</string>
+    <string name="vault_restore_json_label">復元する暗号化保管庫JSONを貼り付け</string>
+    <string name="action_decrypt_restore_vault">復号して保管庫を復元</string>
+
+    <!-- AddEditSubscriptionSheet & SubscriptionDetailSheet -->
+    <string name="sheet_add_sub_title">サブスク・トライアルを追加</string>
+    <string name="sheet_edit_sub_title">サブスクリプションを編集</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_save">保存</string>
+    <string name="editor_quick_pick_presets">クイックプリセット</string>
+    <string name="editor_service_name">サービス名</string>
+    <string name="editor_amount_label">金額 (%1$s)</string>
+    <string name="editor_annual_price_opt">年額料金 (任意)</string>
+    <string name="editor_currency_header">通貨</string>
+    <string name="editor_category_header">カテゴリー</string>
+    <string name="editor_free_trial_tracker">無料トライアル管理</string>
+    <string name="editor_free_trial_desc">課金開始前のカウントダウンを強調表示します</string>
+    <string name="editor_trial_days_label">トライアル終了まであとN日</string>
+    <string name="editor_next_renewal_days_label">次回更新まであとN日</string>
+    <string name="editor_billing_cycle_header">請求サイクル</string>
+    <string name="editor_custom_interval_label">N日ごとに繰り返す</string>
+    <string name="editor_alert_lead_time">事前通知: %1$d日前</string>
+    <string name="editor_days_chip">%1$d日</string>
+    <string name="editor_household_seats">共有枠数: %1$d</string>
+    <string name="editor_notes_label">メモ</string>
+    <string name="editor_checklist_step_label">解約手順ステップ (任意)</string>
+    <string name="cd_remove_checklist_step">手順を削除</string>
+    <string name="detail_subtitle">%1$s · %2$s · 更新日 %3$s</string>
+    <string name="detail_cycle_charge">サイクル請求額</string>
+    <string name="detail_normalized_monthly">月額換算</string>
+    <string name="action_convert_mark_paid">本契約へ移行して支払済にする</string>
+    <string name="action_mark_paid">支払済にする</string>
+    <string name="action_snooze_24h">24時間スヌーズ</string>
+    <string name="action_resume">再開</string>
+    <string name="action_pause">一時停止</string>
+    <string name="action_edit">編集</string>
+    <string name="action_delete">削除</string>
+    <string name="detail_payment_log">支払い履歴</string>
+    <string name="detail_cancellation_checklist">解約チェックリスト</string>
+    <string name="detail_price_hike_history">値上げ履歴</string>
+    <string name="detail_hike_total_pill">累計 +%1$s%%</string>
+    <string name="action_unlock_pro">Proを解除</string>
+    <string name="detail_hike_tease">%1$d回の価格変更が記録されています。Proにアップグレードすると全履歴を確認できます。</string>
+
+    <!-- AuthScreen -->
+    <string name="auth_title">SubRadar クラウド</string>
+    <string name="auth_continue_offline_full">アカウントなしで続行 (オフラインモード)</string>
+    <string name="auth_hero_tag">任意のクラウド同期</string>
+    <string name="auth_hero_title">銀行ではなく、台帳だけを同期</string>
+    <string name="auth_hero_body" formatted="false">サブスク、支払履歴、設定を端末間でバックアップできます。SubRadarは常に100%オフライン優先で動作します。</string>
+    <string name="auth_pill_zero_bank">銀行ログイン不要</string>
+    <string name="auth_pill_isolated_vault">分離クラウド保管庫</string>
+    <string name="auth_foss_title" formatted="false">100% オフライン FOSS版</string>
+    <string name="auth_foss_body">このオープンソース版にはクラウド連携・トラッカー・通信権限が一切ありません。CSV出力やProラボのAES-256-GCM保管庫をご利用ください。</string>
+    <string name="action_continue_offline">オフラインで続行</string>
+    <string name="auth_forgot_password">パスワードをお忘れですか？</string>
+    <string name="auth_create_account">アカウント作成</string>
+    <string name="auth_sign_in">ログイン</string>
+    <string name="auth_continue_google">Googleで続行</string>
+    <string name="auth_or_email">またはメールで続行</string>
+    <string name="auth_display_name_opt">表示名 (任意)</string>
+    <string name="auth_email_label">メールアドレス</string>
+    <string name="auth_password_label">パスワード</string>
+    <string name="cd_hide_password">パスワードを隠す</string>
+    <string name="cd_show_password">パスワードを表示</string>
+    <string name="auth_reset_password_title">パスワードを再設定</string>
+    <string name="auth_reset_password_body">メールアドレスを入力すると再設定用リンクを送信します。</string>
+    <string name="auth_send_reset_link">再設定リンクを送信</string>
+    <string name="auth_err_invalid_email">有効なメールアドレスを入力してください。</string>
+    <string name="auth_err_empty_password">パスワードを入力してください。</string>
+    <string name="auth_err_short_password">パスワードは6文字以上で入力してください。</string>
+
+    <!-- SubscriptionScreen -->
+    <string name="plans_screen_title">SubRadar プラン</string>
+    <string name="plan_monthly_title">月額 Pro</string>
+    <string name="plan_monthly_price">$2.99 / 月</string>
+    <string name="plan_monthly_subtitle">いつでも解約できる柔軟な月額プラン</string>
+    <string name="plan_yearly_title">年額 Pro</string>
+    <string name="plan_yearly_price">$19.99 / 年</string>
+    <string name="plan_yearly_subtitle">月あたり $1.67 相当</string>
+    <string name="plan_yearly_badge" formatted="false">44% お得</string>
+    <string name="plan_lifetime_title">買い切り保管庫</string>
+    <string name="plan_lifetime_price">$39.99 一括</string>
+    <string name="plan_lifetime_subtitle">一度の支払いでPro機能を永久利用</string>
+    <string name="plan_lifetime_badge">買い切り</string>
+    <string name="plans_current_label">現在のプラン</string>
+    <string name="plans_badge_pro_active">PRO 有効</string>
+    <string name="plans_badge_free_plan">無料プラン</string>
+    <string name="plans_desc_pro">節約シミュレーター、値上げトラッカー、割り勘管理、AES-256-GCM暗号化保管庫がすべて利用可能です。</string>
+    <string name="plans_desc_free">サブスクレーダー、トライアル通知、30日カレンダー、通貨換算は永久無料です。</string>
+    <string name="plans_comparison_title">無料 vs PRO 比較</string>
+    <string name="plans_free_group_title">永久無料 (オフライン基本機能)</string>
+    <string name="plans_free_feat_1">無制限のサブスク・請求・無料トライアル管理</string>
+    <string name="plans_free_feat_2">月間・年間支出KPI + カテゴリー配分バー</string>
+    <string name="plans_free_feat_3">30日間更新カレンダー &amp; スワイプ記録</string>
+    <string name="plans_free_feat_4">多通貨FX換算 + CSVエクスポート</string>
+    <string name="plans_free_feat_5">ホームウィジェット、アプリアイコンショートカット、通知アクション</string>
+    <string name="plans_pro_group_title">SubRadar Pro インテリジェンスラボ</string>
+    <string name="plans_pro_feat_1">年払い切替 &amp; 解約節約シミュレーター</string>
+    <string name="plans_pro_feat_2" formatted="false">値上げ履歴 &amp; 累計インフレ%トラッカー</string>
+    <string name="plans_pro_feat_3">家族・共有プランの座席割り勘管理</string>
+    <string name="plans_pro_feat_4">AES-256-GCM暗号化保管庫 + 年次PDFレポート</string>
+    <string name="plans_choose_title">プランを選択</string>
+    <string name="plans_cta_active">Pro有効 · %1$s</string>
+    <string name="plans_cta_continue">%1$s で続行</string>
+    <string name="plans_restore_purchases">購入を復元</string>
+    <string name="plans_manage_on_play">Playで管理</string>
+    <string name="legal_terms_title">利用規約</string>
+    <string name="legal_privacy_title">プライバシーポリシー</string>
+    <string name="legal_licenses_title">オープンソースライセンス</string>
+    <string name="plans_coming_soon_title">SubRadar Pro (%1$s)</string>
+    <string name="plans_coming_soon_body">Google Playでの購入はストア公開時に有効化されます。Proプレビューで今すぐすべてのPro機能をお試しいただけます。</string>
+    <string name="plans_preview_pro_now">今すぐProを試す</string>
+    <string name="action_close">閉じる</string>
+
+    <!-- Settings & Dialogs -->
+    <string name="settings_language_title">アプリの言語</string>
+    <string name="settings_language_change">変更</string>
+    <string name="settings_language_dialog_title">アプリの言語を選択</string>
+    <string name="language_system_default">システムのデフォルト</string>
+    <string name="settings_foss_card_title" formatted="false">100% オフライン台帳 · FOSS</string>
+    <string name="settings_foss_card_body">クラウド連携・トラッカー・通信権限は一切ありません。CSV出力またはAES-256-GCM暗号化保管庫でローカルバックアップできます。</string>
+    <string name="settings_open_local_vault">ローカルバックアップ・保管庫を開く</string>
+    <string name="settings_account_card_title">アカウント・クラウドバックアップ</string>
+    <string name="settings_account_card_body">任意でログインして、サブスクや設定を端末間でバックアップできます。</string>
+    <string name="settings_sign_in_create">ログイン / アカウント作成</string>
+    <string name="settings_syncing">同期中...</string>
+    <string name="settings_sync_now">今すぐ同期</string>
+    <string name="settings_log_out">ログアウト</string>
+    <string name="settings_delete_account">アカウント削除</string>
+    <string name="settings_last_synced">最終同期 %1$s</string>
+    <string name="settings_not_synced">未同期</string>
+    <string name="settings_plan_title">サブスクリプション・プラン</string>
+    <string name="settings_plan_badge_pro">PROプラン</string>
+    <string name="settings_plan_badge_free">無料プラン</string>
+    <string name="settings_plan_desc_pro">Proラボツール、割り勘管理、AES-256暗号化保管庫が有効です。</string>
+    <string name="settings_plan_desc_free">基本管理、トライアル通知、為替換算が有効です。Proプランも確認できます。</string>
+    <string name="settings_manage_plan_compare">プラン管理と機能比較</string>
+    <string name="settings_fx_title">基準通貨とオフライン為替レート</string>
+    <string name="settings_fx_reset">レート初期化</string>
+    <string name="settings_fx_hint">下のレートをタップしてオフラインUSD換算レートを編集:</string>
+    <string name="settings_alerts_title">通知・ウィジェット・ショートカット</string>
+    <string name="settings_pre_renewal_notifs">更新前の事前通知</string>
+    <string name="settings_alert_lead_time">通知タイミング</string>
+    <string name="settings_run_alert_check">今すぐ通知チェックを実行</string>
+    <string name="settings_appearance_title">外観と触覚フィードバック</string>
+    <string name="settings_dynamic_color">Material You ダイナミックカラー</string>
+    <string name="settings_haptics_swipe">スワイプ時の触覚フィードバック</string>
+    <string name="settings_data_privacy_title">データとプライバシー</string>
+    <string name="settings_tracked_summary">登録件数 %1$d件 · %2$s</string>
+    <string name="settings_clear_cache">キャッシュ削除</string>
+    <string name="settings_reset_demo">デモ復元</string>
+    <string name="settings_clear_all_subs">すべてのサブスクを削除</string>
+    <string name="settings_about_title">アプリ情報・サポート</string>
+    <string name="settings_rate_app">アプリを評価</string>
+    <string name="settings_share_app">アプリを共有</string>
+    <string name="settings_send_feedback">フィードバック送信</string>
+    <string name="settings_version_line">SubRadar v%1$s (%2$d) · %3$s</string>
+    <string name="settings_dev_preview_title">開発者・プレビュー設定</string>
+    <string name="cd_collapse_preview">プレビュー設定を閉じる</string>
+    <string name="cd_expand_preview">プレビュー設定を開く</string>
+    <string name="settings_pro_feature_preview">Pro機能プレビュー</string>
+    <string name="settings_pro_preview_unlocked">PROプレビュー有効</string>
+    <string name="settings_free_tier_active">無料プラン有効</string>
+    <string name="settings_dev_preview_desc">節約シミュレーター、値上げトラッカー、割り勘管理、AES-256保管庫をローカルで試せます。</string>
+    <string name="share_subscriptions_csv_title">サブスク一覧CSVを共有</string>
+    <string name="share_app_text">SubRadarでサブスクと無料トライアルをオフライン管理しよう: %1$s</string>
+    <string name="share_app_chooser">SubRadarを共有</string>
+    <string name="feedback_email_subject">SubRadar v%1$s (%2$s) フィードバック</string>
+
+    <string name="dialog_clear_subs_title">すべてのサブスクを削除しますか？</string>
+    <string name="dialog_clear_subs_body">この端末上のすべてのサブスクリプション、価格履歴、支払記録、割り勘データが削除されます。</string>
+    <string name="dialog_clear_subs_confirm">すべて削除</string>
+    <string name="dialog_reset_demo_title">デモカタログを復元しますか？</string>
+    <string name="dialog_reset_demo_body">現在のサブスクリプションを初期サンプルカタログに置き換えます。</string>
+    <string name="dialog_reset_demo_confirm">デモを復元</string>
+    <string name="dialog_clear_cache_title">エクスポートキャッシュを削除しますか？</string>
+    <string name="dialog_clear_cache_body">アプリキャッシュ内の一時的なCSV、PDF、保管庫ファイルを削除します。</string>
+    <string name="dialog_logout_title">クラウド同期からログアウトしますか？</string>
+    <string name="dialog_logout_body">サブスク、支払記録、設定はこの端末に安全に保持されます。再ログインするまでクラウドバックアップは一時停止されます。</string>
+    <string name="dialog_delete_step1_title">クラウドアカウントを削除しますか？</string>
+    <string name="dialog_delete_step1_body">SubRadarクラウドアカウント (%1$s) と同期済みバックアップが完全に削除されます。端末内のローカルデータは別途削除しない限り残ります。</string>
+    <string name="dialog_delete_current_user">現在のユーザー</string>
+    <string name="action_continue">続行</string>
+    <string name="dialog_delete_step2_title">最終確認</string>
+    <string name="dialog_delete_step2_body">クラウドアカウントと同期済みバックアップを完全に削除してもよろしいですか？この操作は取り消せません。</string>
+    <string name="dialog_delete_deleting">削除中...</string>
+    <string name="dialog_delete_permanently">完全に削除</string>
+    <string name="dialog_keep_account">アカウントを残す</string>
+    <string name="dialog_reauth_title">本人確認</string>
+    <string name="dialog_reauth_enter_password">削除を確定するためパスワードを入力してください。</string>
+    <string name="dialog_reauth_verifying">確認中...</string>
+    <string name="dialog_reauth_google">Googleで確認</string>
+    <string name="dialog_reauth_verify_delete">確認して削除</string>
+    <string name="dialog_reauth_account_line">アカウント: %1$s</string>
+    <string name="dialog_reauth_confirm_password">パスワード確認</string>
+    <string name="cd_toggle_password_visibility">パスワードの表示切替</string>
+    <string name="dialog_fx_title">%1$s オフラインレート編集</string>
+    <string name="dialog_fx_body">1.00 USDあたりの %1$s 単位:</string>
+    <string name="dialog_fx_save">レートを保存</string>
+
+    <string name="legal_privacy_body">SubRadarはサブスク、トライアル通知、支払履歴、共有設定を端末内にローカル保存します。\n\n• 銀行ログイン不要: 銀行口座の認証情報やメール閲覧権限を求めることは一切ありません。\n• FOSS版: 解析ツール、テレメトリ、インターネット通信権限はゼロです。\n• Google Play クラウド同期 (任意): Googleまたはメールでログインした場合のみ、SubRadarの分離されたFirebase環境 (sub-radar-c4yr3 / sub-radar) にバックアップが保存されます。設定からいつでもエクスポート・ログアウト・完全削除できます。</string>
+    <string name="legal_terms_body">SubRadarはApache License 2.0の下で提供される個人の定期購入・固定費管理ツールです。\n\n• 金額の目安: 支出集計、為替換算、節約シミュレーションは設定された金額とレートに基づく参考値です。\n• データの自己管理: ローカルバックアップおよびAES-256-GCM暗号化保管庫のパスワードは利用者ご自身で管理してください。\n• 課金: 任意のGoogle Play定期購入はGoogle Playアカウントで管理されます。</string>
+    <string name="legal_licenses_body">SubRadarは以下のオープンソースソフトウェア (Apache License 2.0) を使用しています:\n\n• Kotlin &amp; kotlinx.coroutines / kotlinx.serialization (Apache 2.0)\n• Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room, DataStore &amp; WorkManager (Apache 2.0)\n• Play版のみ: AndroidX Credentials &amp; Firebase Android SDK (Apache 2.0)</string>
+
+    <!-- Widget, Notifications & PDF Export -->
+    <string name="widget_empty">今後7日間の更新やトライアル終了はありません。</string>
+    <string name="widget_header_title">SUBRADAR · 7日間レーダー</string>
+    <string name="widget_burn_mo">%1$s/月</string>
+    <string name="widget_trial_alert_count">トライアル警告 %1$d件</string>
+    <string name="widget_due_today">今日</string>
+    <string name="widget_due_tomorrow">明日</string>
+    <string name="widget_due_in_days">%1$d日後</string>
+    <string name="widget_trial_prefix">トライアル · </string>
+    <string name="notif_due_today">本日</string>
+    <string name="notif_due_tomorrow">明日</string>
+    <string name="notif_due_in_days">%1$d日後</string>
+    <string name="notif_trial_title">トライアル終了 %1$s: %2$s</string>
+    <string name="notif_renewal_title">更新予定 %1$s: %2$s</string>
+    <string name="notif_trial_body">解約しない場合 %1$s が課金されます。タップしてチェックリストを表示。</string>
+    <string name="notif_renewal_body">予定請求額: %1$s。スワイプまたは下のボタンで操作できます。</string>
+    <string name="notif_action_mark_paid">支払済</string>
+    <string name="notif_action_snooze_24h">24時間延期</string>
+    <string name="notif_action_cancel_checklist">解約手順</string>
+    <string name="notif_logged_from_notification">通知から記録</string>
+    <string name="pdf_report_title">SubRadar 年間支出レポート (%1$d)</string>
+    <string name="pdf_generated_line">作成日 %1$s · 基準通貨: %2$s</string>
+    <string name="pdf_projected_commitment">年間予定支出額: %1$s</string>
+    <string name="pdf_logged_payments">記録済み支払い (%1$d件): %2$s</string>
+    <string name="pdf_category_breakdown">カテゴリー別内訳</string>
+    <string name="pdf_category_row">%1$s — 年間予定 %2$s | 支払済 %3$s (%4$d件)</string>
+    <string name="pdf_recent_payments">最近の支払い履歴</string>
+
+    <!-- ViewModel & ActionHandler Messages -->
+    <string name="msg_saved_sub">%1$s を保存しました</string>
+    <string name="msg_logged_payment">%1$s の支払いを記録しました</string>
+    <string name="msg_snoozed_24h">%1$s を24時間延期しました</string>
+    <string name="msg_status_marked">%1$s を「%2$s」に変更しました</string>
+    <string name="msg_subscription_removed">サブスクリプションを削除しました</string>
+    <string name="msg_pro_preview_enabled">Proプレビューを有効にしました</string>
+    <string name="msg_switched_to_free">無料プランに切り替えました</string>
+    <string name="msg_purchases_checked">購入状況を確認しました — 現在のプラン: %1$s</string>
+    <string name="msg_tier_pro">Pro</string>
+    <string name="msg_tier_free">無料</string>
+    <string name="msg_fx_rates_reset">為替レートをオフライン既定値に戻しました</string>
+    <string name="msg_alerts_evaluated">%1$d件の更新・トライアル通知を確認しました</string>
+    <string name="msg_starter_restored">サンプルカタログを復元しました</string>
+    <string name="msg_all_subs_cleared">すべてのサブスクを削除しました</string>
+    <string name="msg_cleared_cache_count">%1$d件のキャッシュファイルを削除しました</string>
+    <string name="msg_cache_already_clean">エクスポートキャッシュは空です</string>
+    <string name="msg_err_invalid_sub_draft">有効なサービス名と正の金額を入力してください。</string>
+    <string name="msg_err_empty_seat_member">メンバー名を入力してください。</string>
+    <string name="msg_added_seat_member">%1$s を割り勘に追加しました</string>
+    <string name="msg_vault_created">AES-256-GCM 暗号化保管庫を作成しました</string>
+    <string name="msg_err_vault_encrypt">保管庫の暗号化に失敗しました</string>
+    <string name="msg_vault_restored">保管庫から %1$d件のサブスクを復元しました</string>
+    <string name="msg_err_vault_decrypt">パスワードまたは保管庫データが正しくありません</string>
+    <string name="msg_signed_in_as">%1$s としてログインしました</string>
+    <string name="msg_welcome_back">おかえりなさい、%1$s さん</string>
+    <string name="msg_account_created">%1$s のアカウントを作成しました</string>
+    <string name="msg_password_reset_sent">アカウントが存在する場合、再設定メールを送信しました。</string>
+    <string name="msg_err_password_reset">再設定メールを送信できませんでした。</string>
+    <string name="msg_err_sign_in_to_sync">クラウド同期を行うには先にログインしてください。</string>
+    <string name="msg_cloud_backup_synced">クラウドバックアップを同期しました</string>
+    <string name="msg_err_cloud_sync">現在クラウド同期を完了できませんでした。</string>
+    <string name="msg_signed_out">ログアウトしました。ローカルのデータはこの端末に安全に保持されます。</string>
+    <string name="msg_err_google_reauth">Google認証の確認に失敗しました。</string>
+    <string name="msg_err_password_reauth">パスワードの確認に失敗しました。</string>
+    <string name="msg_err_auth_failed">認証を完了できませんでした。</string>
+    <string name="msg_cloud_account_deleted">クラウドアカウントを削除しました。ローカル台帳はオフラインで残ります。</string>
+</resources>

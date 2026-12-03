@@ -1,0 +1,6 @@
+Lançamento inicial v1.0.0 do SubRadar:
+• Radar offline de assinaturas, contas recorrentes e testes grátis sem login bancário
+• KPIs de gasto mensal/anual, barra de categorias e calendário de 30 dias
+• Normalizador multimoeda com taxas de câmbio offline editáveis
+• Widget Glance de 7 dias, ações em notificações e atalhos no launcher
+• Prévia Pro local: Simulador de economia, rastreador de aumentos, divisor de vagas e cofre AES-256-GCM

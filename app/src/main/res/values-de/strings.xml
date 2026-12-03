@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SubRadar</string>
+    <string name="widget_description">Verlängerungen in 7 Tagen, Testabo-Alarme und monatliche Ausgaben.</string>
+    <string name="shortcut_add_trial_short">Testabo +</string>
+    <string name="shortcut_add_trial_long">Gratis-Testabo hinzufügen</string>
+    <string name="shortcut_add_sub_short">Abo +</string>
+    <string name="shortcut_add_sub_long">Abo hinzufügen</string>
+    <string name="notification_channel_name">Verlängerungs- &amp; Testabo-Alarme</string>
+    <string name="notification_channel_description">Offline-Erinnerungen vor Verlängerung von Abos oder Gratis-Testphasen.</string>
+
+    <!-- AppRoot & Navigation -->
+    <string name="tier_badge_pro">PRO</string>
+    <string name="tier_badge_offline">OFFLINE</string>
+    <string name="nav_radar">Radar</string>
+    <string name="nav_bills">Abos</string>
+    <string name="nav_pro_lab">Pro-Labor</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="cd_add_subscription_or_trial">Abo oder Testabo hinzufügen</string>
+    <string name="cd_back">Zurück</string>
+
+    <!-- BillingCycle -->
+    <string name="cycle_weekly">Wöchentlich</string>
+    <string name="cycle_biweekly">14-tägig</string>
+    <string name="cycle_monthly">Monatlich</string>
+    <string name="cycle_quarterly">Vierteljährlich</string>
+    <string name="cycle_yearly">Jährlich</string>
+    <string name="cycle_custom_days">Eigene Tage</string>
+    <string name="cycle_short_weekly">/Wo.</string>
+    <string name="cycle_short_biweekly">/2Wo.</string>
+    <string name="cycle_short_monthly">/Mo.</string>
+    <string name="cycle_short_quarterly">/Qt.</string>
+    <string name="cycle_short_yearly">/Jr.</string>
+    <string name="cycle_short_custom_days">/eig.</string>
+
+    <!-- SubscriptionCategory -->
+    <string name="category_streaming">Streaming &amp; Medien</string>
+    <string name="category_cloud_ai">Cloud &amp; KI</string>
+    <string name="category_productivity">Produktivität</string>
+    <string name="category_gaming">Gaming</string>
+    <string name="category_utilities_bills">Versorger &amp; Rechnungen</string>
+    <string name="category_fitness_health">Fitness &amp; Gesundheit</string>
+    <string name="category_news_learning">News &amp; Lernen</string>
+    <string name="category_finance_other">Finanzen &amp; Sonstiges</string>
+    <string name="category_short_streaming">Streaming</string>
+    <string name="category_short_cloud_ai">Cloud</string>
+    <string name="category_short_productivity">Produktivität</string>
+    <string name="category_short_gaming">Gaming</string>
+    <string name="category_short_utilities_bills">Versorger</string>
+    <string name="category_short_fitness_health">Fitness</string>
+    <string name="category_short_news_learning">News</string>
+    <string name="category_short_finance_other">Finanzen</string>
+
+    <!-- SubscriptionStatus -->
+    <string name="status_active">Aktiv</string>
+    <string name="status_free_trial">Testphase</string>
+    <string name="status_paused">Pausiert</string>
+    <string name="status_cancelled">Gekündigt</string>
+
+    <!-- DarkModePreference -->
+    <string name="dark_mode_system">System</string>
+    <string name="dark_mode_light">Hell</string>
+    <string name="dark_mode_dark">Dunkel</string>
+
+    <!-- AuthProvider & CloudSyncStatus -->
+    <string name="auth_provider_none">Offline</string>
+    <string name="auth_provider_local_preview">Lokale Vorschau</string>
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_email">E-Mail</string>
+    <string name="sync_status_idle">Bereit</string>
+    <string name="sync_status_syncing">Synchronisiert</string>
+    <string name="sync_status_synced">Synchronisiert</string>
+    <string name="sync_status_error">Prüfung nötig</string>
+    <string name="sync_status_offline_only">Nur offline</string>
+
+    <!-- ProLabTab, BillsStatusFilter, RadarWindowFilter -->
+    <string name="pro_tab_simulator">Simulator</string>
+    <string name="pro_tab_inflation">Preisanstiege</string>
+    <string name="pro_tab_seats">Kosten teilen</string>
+    <string name="pro_tab_reports">Berichte &amp; Tresor</string>
+    <string name="bills_filter_all">Alle</string>
+    <string name="bills_filter_active">Aktiv</string>
+    <string name="bills_filter_trials">Tests</string>
+    <string name="bills_filter_paused">Pausiert</string>
+    <string name="bills_filter_cancelled">Gekündigt</string>
+    <string name="radar_filter_all_upcoming">Alle anstehenden</string>
+    <string name="radar_filter_trials_only">Testabos</string>
+    <string name="radar_filter_seven_days">Nächste 7 Tage</string>
+
+    <!-- RadarVisuals -->
+    <string name="burn_active_paid_count">%1$d bezahlt aktiv</string>
+    <string name="burn_trials_pending">%1$d Testabos (+%2$s/Mo. ausstehend)</string>
+    <string name="burn_header_annual">JÄHRLICHE VERPFLICHTUNG</string>
+    <string name="burn_header_monthly">MONATLICHES AUSGABENBUCH</string>
+    <string name="burn_toggle_annual">JÄHRLICH · WECHSELN</string>
+    <string name="burn_toggle_monthly">MONATLICH · WECHSELN</string>
+    <string name="category_legend_item">%1$s %2$d%%</string>
+    <string name="radar_strip_title">30-TAGE-VERLÄNGERUNGSLEISTE</string>
+    <string name="radar_strip_filtered">FILTER: %1$s (LÖSCHEN)</string>
+    <string name="calendar_today">HEUTE</string>
+    <string name="cd_mark_paid">Als bezahlt markieren</string>
+    <string name="swipe_to_log_payment">WISCHEN FÜR ZAHLUNGSEINTRAG</string>
+    <string name="approx_monthly_base">≈ %1$s/Mo.</string>
+    <string name="pill_trial_today">TEST HEUTE</string>
+    <string name="pill_trial_days_left">TEST · NOCH %1$dT</string>
+    <string name="pill_seats_count">%1$d PLÄTZE</string>
+    <string name="pill_hike_percent">+%1$d%% ANSTIEG</string>
+    <string name="cd_snooze_24h">24 Stunden schlummern</string>
+    <string name="action_snooze">Schlummern</string>
+    <string name="cd_log_payment">Zahlung erfassen</string>
+    <string name="action_paid">Bezahlt</string>
+    <string name="cd_urgent_trial">Dringendes Testabo-Ende</string>
+    <string name="urgent_trial_banner_title">%1$d TESTABO LÄUFT BALD AB</string>
+    <string name="urgent_trial_banner_body">%1$s wird in %2$dT kostenpflichtig — tippen für Kündigungs-Checkliste</string>
+    <string name="due_overdue">Überfällig seit %1$dT (%2$s)</string>
+    <string name="due_today">Heute fällig (%1$s)</string>
+    <string name="due_tomorrow">Morgen fällig (%1$s)</string>
+    <string name="due_in_days">Fällig in %1$dT (%2$s)</string>
+    <string name="subtitle_category_countdown">%1$s · %2$s</string>
+
+    <!-- RadarScreen & BillsScreen -->
+    <string name="empty_radar_title">Keine Verlängerungen in diesem Zeitraum</string>
+    <string name="empty_radar_body">Füge ein wiederkehrendes Abo oder Testabo hinzu, um anstehende Abbuchungen offline zu verfolgen.</string>
+    <string name="action_add_subscription">Abo hinzufügen</string>
+    <string name="bills_search_label">Abos oder Notizen durchsuchen</string>
+    <string name="bills_quick_pick_title">SCHNELLVORLAGEN</string>
+    <string name="empty_bills_title">Keine passenden Abos</string>
+    <string name="empty_bills_body">Setze Filter zurück oder füge ein neues Abo bzw. Testabo hinzu.</string>
+
+    <!-- ProLabScreen & ProLabTools -->
+    <string name="pro_banner_active">PRO-TARIF AKTIV</string>
+    <string name="pro_banner_free">GRATIS-TARIF · PRO VERFÜGBAR</string>
+    <string name="pro_banner_desc_active">What-If-Simulator, Preissteigerungs-Tracker, Platzaufteiler &amp; AES-256-Tresor freigeschaltet.</string>
+    <string name="pro_banner_desc_free">Schalte What-If-Simulator, Preissteigerungs-Tracker, Platzaufteiler &amp; verschlüsselten Tresor frei.</string>
+    <string name="action_view_pro">Pro ansehen</string>
+    <string name="action_manage_plan">Tarif verwalten</string>
+    <string name="pro_teaser_title">SubRadar Pro-Intelligenzlabor</string>
+    <string name="pro_teaser_summary">Geschätzte jährliche Ersparnis durch Tarifwechsel: %1$s/Jahr. Bei %2$d Diensten wurden Preiserhöhungen erfasst.</string>
+    <string name="pro_teaser_features">In SubRadar Pro enthalten:\n• What-If-Simulator für Jahreszahlung &amp; Kündigungen\n• Kumulativer Preissteigerungs-Tracker\n• Haushalts- &amp; Familienplatz-Aufteiler\n• AES-256-GCM-Tresor + jährliche PDF/CSV-Berichte</string>
+    <string name="action_explore_pro_plans">Pro-Tarife entdecken</string>
+    <string name="sim_section_title">WAS-WÄRE-WENN-JAHRESERSPARNIS</string>
+    <string name="action_reset">Zurücksetzen</string>
+    <string name="sim_annual_saved">%1$s/Jahr gespart</string>
+    <string name="sim_projected_burn">Prognostizierte Jahreskosten: %1$s (von %2$s · -%3$s%%)</string>
+    <string name="sim_assumed_discount">Angenommener Jahresrabatt: %1$d%%</string>
+    <string name="sim_simulate_cancel">Kündigung simulieren</string>
+    <string name="sim_annual_switch">Jährlich (-%1$s)</string>
+    <string name="hike_section_title">KUMULATIVER PREISSTEIGERUNGS-TRACKER</string>
+    <string name="hike_empty_state">Noch keine Abos erfasst. Preisänderungen werden beim Bearbeiten automatisch protokolliert.</string>
+    <string name="hike_zero_change" formatted="false">0% ÄNDERUNG</string>
+    <string name="hike_baseline_current">Basis %1$s -&gt; Aktuell %2$s (%3$d Erhöhungen protokolliert)</string>
+    <string name="seats_empty_state">Füge zuerst ein Abo hinzu, um Familien- oder Haushaltsplätze aufzuteilen.</string>
+    <string name="seats_section_title">KOSTENAUFTEILUNG</string>
+    <string name="seats_total_and_owner">Gesamt: %1$s/Mo. · Dein Anteil (%2$d Platz): %3$s/Mo.</string>
+    <string name="seats_unsettled_owed">Offener Zyklusbetrag, der dir zusteht: %1$s</string>
+    <string name="seats_member_summary">%1$d Platz/Plätze · %2$s%% · %3$s/Zyklus</string>
+    <string name="seats_status_settled">Beglichen</string>
+    <string name="seats_status_owed">Offen</string>
+    <string name="action_remove">Entfernen</string>
+    <string name="seats_member_name_label">Mitgliedsname</string>
+    <string name="seats_count_label">Plätze</string>
+    <string name="action_add">Hinzufügen</string>
+    <string name="reports_section_title">STEUER- &amp; AUSGABENBERICHT %1$d</string>
+    <string name="reports_summary">Prognose Jahr: %1$s · Erfasste Zahlungen (%2$d): %3$s</string>
+    <string name="action_export_csv">CSV exportieren</string>
+    <string name="share_annual_csv_title">Jahres-CSV exportieren</string>
+    <string name="action_export_pdf">PDF exportieren</string>
+    <string name="share_annual_pdf_title">Jahres-PDF exportieren</string>
+    <string name="vault_section_title">AES-256-GCM-VERSCHLÜSSELTER TRESOR</string>
+    <string name="vault_password_label">Tresor-Passwort (mind. 6 Zeichen)</string>
+    <string name="action_encrypt_share_vault">Verschlüsseln &amp; Tresor teilen</string>
+    <string name="share_encrypted_vault_title">Verschlüsselten Tresor speichern</string>
+    <string name="action_load_preview">Vorschau laden</string>
+    <string name="vault_restore_json_label">Verschlüsseltes Tresor-JSON zum Wiederherstellen einfügen</string>
+    <string name="action_decrypt_restore_vault">Entschlüsseln &amp; Tresor wiederherstellen</string>
+
+    <!-- AddEditSubscriptionSheet & SubscriptionDetailSheet -->
+    <string name="sheet_add_sub_title">Abo oder Testabo hinzufügen</string>
+    <string name="sheet_edit_sub_title">Abo bearbeiten</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_save">Speichern</string>
+    <string name="editor_quick_pick_presets">SCHNELLVORLAGEN</string>
+    <string name="editor_service_name">Dienstname</string>
+    <string name="editor_amount_label">Betrag (%1$s)</string>
+    <string name="editor_annual_price_opt">Jahrespreis (opt.)</string>
+    <string name="editor_currency_header">WÄHRUNG</string>
+    <string name="editor_category_header">KATEGORIE</string>
+    <string name="editor_free_trial_tracker">Testabo-Tracker</string>
+    <string name="editor_free_trial_desc">Hebt den Countdown vor Abbuchungsbeginn hervor</string>
+    <string name="editor_trial_days_label">Testphase endet in N Tagen</string>
+    <string name="editor_next_renewal_days_label">Nächste Verlängerung in N Tagen</string>
+    <string name="editor_billing_cycle_header">ABRECHNUNGSZYKLUS</string>
+    <string name="editor_custom_interval_label">Alle N Tage wiederholen</string>
+    <string name="editor_alert_lead_time">Vorlaufzeit Alarm: %1$dT vorher</string>
+    <string name="editor_days_chip">%1$dT</string>
+    <string name="editor_household_seats">Haushaltsplätze: %1$d</string>
+    <string name="editor_notes_label">Notizen</string>
+    <string name="editor_checklist_step_label">Kündigungsschritt (optional)</string>
+    <string name="cd_remove_checklist_step">Checklistenpunkt entfernen</string>
+    <string name="detail_subtitle">%1$s · %2$s · Fällig %3$s</string>
+    <string name="detail_cycle_charge">ZYKLUSPREIS</string>
+    <string name="detail_normalized_monthly">MONATLICH NORMIERT</string>
+    <string name="action_convert_mark_paid">Umwandeln &amp; als bezahlt markieren</string>
+    <string name="action_mark_paid">Als bezahlt markieren</string>
+    <string name="action_snooze_24h">24h schlummern</string>
+    <string name="action_resume">Fortsetzen</string>
+    <string name="action_pause">Pausieren</string>
+    <string name="action_edit">Bearbeiten</string>
+    <string name="action_delete">Löschen</string>
+    <string name="detail_payment_log">ZAHLUNGSPROTOKOLL</string>
+    <string name="detail_cancellation_checklist">KÜNDIGUNGS-CHECKLISTE</string>
+    <string name="detail_price_hike_history">PREISERHÖHUNGS-VERLAUF</string>
+    <string name="detail_hike_total_pill">+%1$s%% GESAMT</string>
+    <string name="action_unlock_pro">Pro freischalten</string>
+    <string name="detail_hike_tease">%1$d historische Preisänderungen erfasst. Upgrade auf Pro für die vollständige Zeitleiste.</string>
+
+    <!-- AuthScreen -->
+    <string name="auth_title">SubRadar Cloud</string>
+    <string name="auth_continue_offline_full">Ohne Konto fortfahren (Offline-Modus)</string>
+    <string name="auth_hero_tag">OPTIONALE CLOUD-SYNCHRONISIERUNG</string>
+    <string name="auth_hero_title">Synchronisiere dein Buch, niemals deine Bank</string>
+    <string name="auth_hero_body" formatted="false">Sichere Abos, Zahlungsprotokolle und Einstellungen geräteübergreifend. SubRadar startet und läuft immer zuerst zu 100 % offline.</string>
+    <string name="auth_pill_zero_bank">KEINE BANK-LOGINS</string>
+    <string name="auth_pill_isolated_vault">ISOLIERTER CLOUD-TRESOR</string>
+    <string name="auth_foss_title" formatted="false">100 % OFFLINE FOSS-EDITION</string>
+    <string name="auth_foss_body">Dieser Open-Source-Build besitzt keine Cloud-Konten, keine Tracker und keine Internetberechtigung. Nutze CSV-Export oder den AES-256-GCM-Tresor im Pro-Labor.</string>
+    <string name="action_continue_offline">Offline fortfahren</string>
+    <string name="auth_forgot_password">Passwort vergessen?</string>
+    <string name="auth_create_account">Konto erstellen</string>
+    <string name="auth_sign_in">Anmelden</string>
+    <string name="auth_continue_google">Mit Google fortfahren</string>
+    <string name="auth_or_email">ODER PER E-MAIL</string>
+    <string name="auth_display_name_opt">Anzeigename (optional)</string>
+    <string name="auth_email_label">E-Mail-Adresse</string>
+    <string name="auth_password_label">Passwort</string>
+    <string name="cd_hide_password">Passwort ausblenden</string>
+    <string name="cd_show_password">Passwort anzeigen</string>
+    <string name="auth_reset_password_title">Passwort zurücksetzen</string>
+    <string name="auth_reset_password_body">Gib deine E-Mail-Adresse ein und wir senden dir einen Link zum Zurücksetzen.</string>
+    <string name="auth_send_reset_link">Link senden</string>
+    <string name="auth_err_invalid_email">Bitte gib eine gültige E-Mail-Adresse ein.</string>
+    <string name="auth_err_empty_password">Bitte gib dein Passwort ein.</string>
+    <string name="auth_err_short_password">Das Passwort muss mindestens 6 Zeichen lang sein.</string>
+
+    <!-- SubscriptionScreen -->
+    <string name="plans_screen_title">SubRadar-Tarife</string>
+    <string name="plan_monthly_title">Monatlich Pro</string>
+    <string name="plan_monthly_price">$2.99 / Monat</string>
+    <string name="plan_monthly_subtitle">Flexibler Monatszugang, jederzeit kündbar</string>
+    <string name="plan_yearly_title">Jährlich Pro</string>
+    <string name="plan_yearly_price">$19.99 / Jahr</string>
+    <string name="plan_yearly_subtitle">Entspricht $1.67 / Monat</string>
+    <string name="plan_yearly_badge" formatted="false">44% SPAREN</string>
+    <string name="plan_lifetime_title">Lebenslanger Tresor</string>
+    <string name="plan_lifetime_price">$39.99 einmalig</string>
+    <string name="plan_lifetime_subtitle">Einmal zahlen, Pro-Tools für immer behalten</string>
+    <string name="plan_lifetime_badge">EINMALIG</string>
+    <string name="plans_current_label">AKTUELLER TARIF</string>
+    <string name="plans_badge_pro_active">PRO AKTIV</string>
+    <string name="plans_badge_free_plan">GRATIS-TARIF</string>
+    <string name="plans_desc_pro">Du hast vollen Zugriff auf den What-If-Spar-Simulator, Preissteigerungs-Tracker, Platzaufteiler und AES-256-GCM-Tresor.</string>
+    <string name="plans_desc_free">Dein Abo-Radar, Testabo-Alarme, 30-Tage-Kalender und FX-Umrechner bleiben dauerhaft kostenlos.</string>
+    <string name="plans_comparison_title">GRATIS VS. PRO IM VERGLEICH</string>
+    <string name="plans_free_group_title">Für immer gratis (Offline-Kern)</string>
+    <string name="plans_free_feat_1">Unbegrenzte Abos, Rechnungen &amp; Testabos</string>
+    <string name="plans_free_feat_2">Monats- &amp; Jahres-KPIs + Kategorieleiste</string>
+    <string name="plans_free_feat_3">30-Tage-Verlängerungskalender &amp; Wisch-Zahlung</string>
+    <string name="plans_free_feat_4">Mehrwährungs-FX-Umrechner + CSV-Export</string>
+    <string name="plans_free_feat_5">Glance-Startbildschirm-Widget, App-Shortcuts &amp; Benachrichtigungsaktionen</string>
+    <string name="plans_pro_group_title">SubRadar Pro-Intelligenzlabor</string>
+    <string name="plans_pro_feat_1">What-If-Simulator für Jahreswechsel &amp; Kündigungen</string>
+    <string name="plans_pro_feat_2" formatted="false">Preishistorie &amp; kumulativer Inflations-%-Tracker</string>
+    <string name="plans_pro_feat_3">Haushalts- &amp; Familienplatz-Aufteiler</string>
+    <string name="plans_pro_feat_4">AES-256-GCM-Tresor + jährliche PDF-Berichte</string>
+    <string name="plans_choose_title">TARIF WÄHLEN</string>
+    <string name="plans_cta_active">Pro aktiv · %1$s</string>
+    <string name="plans_cta_continue">Mit %1$s fortfahren</string>
+    <string name="plans_restore_purchases">Käufe wiederherstellen</string>
+    <string name="plans_manage_on_play">Bei Play verwalten</string>
+    <string name="legal_terms_title">Nutzungsbedingungen</string>
+    <string name="legal_privacy_title">Datenschutzerklärung</string>
+    <string name="legal_licenses_title">Open-Source-Lizenzen</string>
+    <string name="plans_coming_soon_title">SubRadar Pro (%1$s)</string>
+    <string name="plans_coming_soon_body">Google-Play-Käufe werden zum Store-Start aktiviert. Du kannst alle Pro-Funktionen schon jetzt über die Pro-Vorschau testen.</string>
+    <string name="plans_preview_pro_now">Pro jetzt testen</string>
+    <string name="action_close">Schließen</string>
+
+    <!-- Settings & Dialogs -->
+    <string name="settings_language_title">App-Sprache</string>
+    <string name="settings_language_change">Ändern</string>
+    <string name="settings_language_dialog_title">App-Sprache wählen</string>
+    <string name="language_system_default">Systemstandard</string>
+    <string name="settings_foss_card_title" formatted="false">100 % OFFLINE-LEDGER · FOSS</string>
+    <string name="settings_foss_card_body">Keine Cloud-Konten, keine Tracker und keine Netzwerkberechtigungen. Sichere lokal per CSV-Export oder AES-256-GCM-Tresor.</string>
+    <string name="settings_open_local_vault">Lokales Backup &amp; Tresor öffnen</string>
+    <string name="settings_account_card_title">KONTO &amp; CLOUD-BACKUP</string>
+    <string name="settings_account_card_body">Melde dich optional an, um Abos und Einstellungen geräteübergreifend zu sichern.</string>
+    <string name="settings_sign_in_create">Anmelden / Konto erstellen</string>
+    <string name="settings_syncing">Synchronisiere...</string>
+    <string name="settings_sync_now">Jetzt synchronisieren</string>
+    <string name="settings_log_out">Abmelden</string>
+    <string name="settings_delete_account">Konto löschen</string>
+    <string name="settings_last_synced">Zuletzt synchronisiert %1$s</string>
+    <string name="settings_not_synced">Noch nicht synchronisiert</string>
+    <string name="settings_plan_title">ABO &amp; TARIF</string>
+    <string name="settings_plan_badge_pro">PRO-TARIF</string>
+    <string name="settings_plan_badge_free">GRATIS-TARIF</string>
+    <string name="settings_plan_desc_pro">Pro-Labor-Tools, Platzaufteiler und AES-256-Tresor sind freigeschaltet.</string>
+    <string name="settings_plan_desc_free">Basis-Tracking, Testabo-Alarme und FX-Umrechner sind aktiv. Pro-Tarife ansehen.</string>
+    <string name="settings_manage_plan_compare">Tarif verwalten &amp; Funktionen vergleichen</string>
+    <string name="settings_fx_title">BASISWÄHRUNG &amp; OFFLINE-KURSE</string>
+    <string name="settings_fx_reset">Kurse zurücksetzen</string>
+    <string name="settings_fx_hint">Tippe auf einen Kurs, um die Offline-USD-Notierung zu bearbeiten:</string>
+    <string name="settings_alerts_title">ALARME, WIDGET &amp; SHORTCUTS</string>
+    <string name="settings_pre_renewal_notifs">Benachrichtigungen vor Verlängerung</string>
+    <string name="settings_alert_lead_time">Vorlaufzeit</string>
+    <string name="settings_run_alert_check">Alarme jetzt prüfen</string>
+    <string name="settings_appearance_title">ERSCHEINUNGSBILD &amp; HAPTIK</string>
+    <string name="settings_dynamic_color">Material-You-Farben</string>
+    <string name="settings_haptics_swipe">Haptisches Feedback beim Wischen</string>
+    <string name="settings_data_privacy_title">DATEN &amp; DATENSCHUTZ</string>
+    <string name="settings_tracked_summary">%1$d erfasste Einträge · %2$s</string>
+    <string name="settings_clear_cache">Cache leeren</string>
+    <string name="settings_reset_demo">Demo zurücksetzen</string>
+    <string name="settings_clear_all_subs">Alle Abos löschen</string>
+    <string name="settings_about_title">ÜBER &amp; SUPPORT</string>
+    <string name="settings_rate_app">App bewerten</string>
+    <string name="settings_share_app">App teilen</string>
+    <string name="settings_send_feedback">Feedback senden</string>
+    <string name="settings_version_line">SubRadar v%1$s (%2$d) · %3$s</string>
+    <string name="settings_dev_preview_title">ENTWICKLER- &amp; VORSCHAUOPTIONEN</string>
+    <string name="cd_collapse_preview">Vorschauoptionen einklappen</string>
+    <string name="cd_expand_preview">Vorschauoptionen ausklappen</string>
+    <string name="settings_pro_feature_preview">Pro-Funktionsvorschau</string>
+    <string name="settings_pro_preview_unlocked">PRO-VORSCHAU FREIGESCHALTET</string>
+    <string name="settings_free_tier_active">GRATIS-TARIF AKTIV</string>
+    <string name="settings_dev_preview_desc">Teste Spar-Simulator, Preissteigerungs-Tracker, Platzaufteiler &amp; AES-256-Tresor lokal.</string>
+    <string name="share_subscriptions_csv_title">Abos als CSV exportieren</string>
+    <string name="share_app_text">Verwalte Abos &amp; Testabos offline mit SubRadar: %1$s</string>
+    <string name="share_app_chooser">SubRadar teilen</string>
+    <string name="feedback_email_subject">SubRadar v%1$s (%2$s) Feedback</string>
+
+    <string name="dialog_clear_subs_title">Alle Abos löschen?</string>
+    <string name="dialog_clear_subs_body">Dadurch werden alle Abos, Preishistorien, Zahlungsprotokolle und Platzaufteilungen auf diesem Gerät entfernt.</string>
+    <string name="dialog_clear_subs_confirm">Alle löschen</string>
+    <string name="dialog_reset_demo_title">Demo-Katalog wiederherstellen?</string>
+    <string name="dialog_reset_demo_body">Ersetzt deine aktuellen Abos durch den Beispiel-Startkatalog.</string>
+    <string name="dialog_reset_demo_confirm">Demo zurücksetzen</string>
+    <string name="dialog_clear_cache_title">Export-Cache leeren?</string>
+    <string name="dialog_clear_cache_body">Entfernt temporäre CSV-, PDF- und Tresordateien aus dem App-Cache.</string>
+    <string name="dialog_logout_title">Von Cloud-Sync abmelden?</string>
+    <string name="dialog_logout_body">Deine Abos, Zahlungsprotokolle und Einstellungen bleiben sicher auf diesem Gerät. Das Cloud-Backup pausiert bis zur erneuten Anmeldung.</string>
+    <string name="dialog_delete_step1_title">Cloud-Konto löschen?</string>
+    <string name="dialog_delete_step1_body">Dadurch werden dein SubRadar-Cloud-Konto (%1$s) und alle synchronisierten Backups dauerhaft gelöscht. Deine lokalen Abos bleiben offline erhalten, sofern du sie nicht separat löschst.</string>
+    <string name="dialog_delete_current_user">aktueller Nutzer</string>
+    <string name="action_continue">Weiter</string>
+    <string name="dialog_delete_step2_title">Endgültige Bestätigung</string>
+    <string name="dialog_delete_step2_body">Möchtest du dein Cloud-Konto und alle synchronisierten Backups wirklich dauerhaft löschen? Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="dialog_delete_deleting">Lösche...</string>
+    <string name="dialog_delete_permanently">Dauerhaft löschen</string>
+    <string name="dialog_keep_account">Konto behalten</string>
+    <string name="dialog_reauth_title">Anmeldung bestätigen</string>
+    <string name="dialog_reauth_enter_password">Gib dein Passwort zur Bestätigung ein.</string>
+    <string name="dialog_reauth_verifying">Prüfe...</string>
+    <string name="dialog_reauth_google">Mit Google bestätigen</string>
+    <string name="dialog_reauth_verify_delete">Bestätigen &amp; löschen</string>
+    <string name="dialog_reauth_account_line">Konto: %1$s</string>
+    <string name="dialog_reauth_confirm_password">Passwort bestätigen</string>
+    <string name="cd_toggle_password_visibility">Passwortsichtbarkeit umschalten</string>
+    <string name="dialog_fx_title">Offline-Kurs für %1$s bearbeiten</string>
+    <string name="dialog_fx_body">Einheiten von %1$s pro 1.00 USD:</string>
+    <string name="dialog_fx_save">Kurs speichern</string>
+
+    <string name="legal_privacy_body">SubRadar speichert deine Abos, Testabo-Alarme, Zahlungen und Haushaltsaufteilungen lokal auf deinem Gerät.\n\n• Keine Bank-Logins: SubRadar fragt niemals nach Bankdaten oder E-Mail-Zugriff.\n• FOSS-Edition: Keine Analysen, keine Telemetrie und keine Internetberechtigung.\n• Google Play Cloud-Sync (Optional): Nur bei freiwilliger Anmeldung mit Google oder E-Mail werden Backup und Einstellungen unter deiner privaten ID im isolierten SubRadar-Bereich (sub-radar-c4yr3 / sub-radar) gespeichert. Du kannst Daten jederzeit in den Einstellungen exportieren, dich abmelden oder dein Konto löschen.</string>
+    <string name="legal_terms_body">SubRadar ist ein persönliches Tool zur Abo- und Rechnungsverwaltung unter der Apache-Lizenz 2.0.\n\n• Finanzschätzungen: Summen, FX-Umrechnungen und Einsparsimulationen sind unverbindliche Schätzungen auf Basis deiner Eingaben.\n• Deine Daten, deine Kontrolle: Du bist für lokale Backups und Passwörter von AES-256-GCM-Tresordateien selbst verantwortlich.\n• Abrechnung: Optionale Google-Play-Abos werden über dein Google-Play-Konto verwaltet.</string>
+    <string name="legal_licenses_body">SubRadar ist Open-Source-Software (Apache License 2.0) mit:\n\n• Kotlin &amp; kotlinx.coroutines / kotlinx.serialization (Apache 2.0)\n• Jetpack Compose, Material 3, Navigation &amp; Glance (Apache 2.0)\n• AndroidX Room, DataStore &amp; WorkManager (Apache 2.0)\n• Nur Play-Edition: AndroidX Credentials &amp; Firebase Android SDK (Apache 2.0)</string>
+
+    <!-- Widget, Notifications & PDF Export -->
+    <string name="widget_empty">Keine Verlängerungen oder Testabo-Enden in den nächsten 7 Tagen.</string>
+    <string name="widget_header_title">SUBRADAR · 7-TAGE-RADAR</string>
+    <string name="widget_burn_mo">%1$s/Mo.</string>
+    <string name="widget_trial_alert_count">%1$d TESTABO-ALARM</string>
+    <string name="widget_due_today">Heute</string>
+    <string name="widget_due_tomorrow">Morgen</string>
+    <string name="widget_due_in_days">In %1$dT</string>
+    <string name="widget_trial_prefix">TEST · </string>
+    <string name="notif_due_today">heute</string>
+    <string name="notif_due_tomorrow">morgen</string>
+    <string name="notif_due_in_days">in %1$dT</string>
+    <string name="notif_trial_title">Testphase endet %1$s: %2$s</string>
+    <string name="notif_renewal_title">Verlängerung %1$s: %2$s</string>
+    <string name="notif_trial_body">Wird ohne Kündigung zu %1$s. Tippen für Checkliste.</string>
+    <string name="notif_renewal_body">Geplante Abbuchung: %1$s. Wischen oder Aktion wählen.</string>
+    <string name="notif_action_mark_paid">Bezahlt</string>
+    <string name="notif_action_snooze_24h">24h schlummern</string>
+    <string name="notif_action_cancel_checklist">Checkliste</string>
+    <string name="notif_logged_from_notification">Aus Benachrichtigung erfasst</string>
+    <string name="pdf_report_title">SubRadar Jahresausgabenbericht (%1$d)</string>
+    <string name="pdf_generated_line">Erstellt am %1$s · Basis: %2$s</string>
+    <string name="pdf_projected_commitment">Prognostizierte Jahreskosten: %1$s</string>
+    <string name="pdf_logged_payments">Erfasste Zahlungen (%1$d): %2$s</string>
+    <string name="pdf_category_breakdown">Aufschlüsselung nach Kategorie</string>
+    <string name="pdf_category_row">%1$s — Prognose %2$s | Bezahlt %3$s (%4$d)</string>
+    <string name="pdf_recent_payments">Kürzlich erfasste Zahlungen</string>
+
+    <!-- ViewModel & ActionHandler Messages -->
+    <string name="msg_saved_sub">%1$s gespeichert</string>
+    <string name="msg_logged_payment">Zahlung für %1$s erfasst</string>
+    <string name="msg_snoozed_24h">%1$s um 24h verschoben</string>
+    <string name="msg_status_marked">%1$s als %2$s markiert</string>
+    <string name="msg_subscription_removed">Abo entfernt</string>
+    <string name="msg_pro_preview_enabled">Pro-Vorschau aktiviert</string>
+    <string name="msg_switched_to_free">Zum Gratis-Tarif gewechselt</string>
+    <string name="msg_purchases_checked">Käufe geprüft — aktueller Tarif: %1$s</string>
+    <string name="msg_tier_pro">Pro</string>
+    <string name="msg_tier_free">Gratis</string>
+    <string name="msg_fx_rates_reset">FX-Kurse auf Offline-Standard zurückgesetzt</string>
+    <string name="msg_alerts_evaluated">%1$d anstehende Verlängerungs-/Testabo-Alarme geprüft</string>
+    <string name="msg_starter_restored">Startkatalog wiederhergestellt</string>
+    <string name="msg_all_subs_cleared">Alle Abos gelöscht</string>
+    <string name="msg_cleared_cache_count">%1$d zwischengespeicherte Exportdatei(en) gelöscht</string>
+    <string name="msg_cache_already_clean">Export-Cache ist bereits leer</string>
+    <string name="msg_err_invalid_sub_draft">Gültigen Dienstnamen und positiven Betrag eingeben.</string>
+    <string name="msg_err_empty_seat_member">Name des Haushaltsmitglieds eingeben.</string>
+    <string name="msg_added_seat_member">%1$s zur Aufteilung hinzugefügt</string>
+    <string name="msg_vault_created">Verschlüsselter AES-256-GCM-Tresor erstellt</string>
+    <string name="msg_err_vault_encrypt">Tresor-Verschlüsselung fehlgeschlagen</string>
+    <string name="msg_vault_restored">%1$d Abos aus Tresor wiederhergestellt</string>
+    <string name="msg_err_vault_decrypt">Ungültiges Passwort oder defekter Tresor</string>
+    <string name="msg_signed_in_as">Angemeldet als %1$s</string>
+    <string name="msg_welcome_back">Willkommen zurück, %1$s</string>
+    <string name="msg_account_created">Konto für %1$s erstellt</string>
+    <string name="msg_password_reset_sent">E-Mail zum Zurücksetzen gesendet, falls ein Konto existiert.</string>
+    <string name="msg_err_password_reset">E-Mail zum Zurücksetzen konnte nicht gesendet werden.</string>
+    <string name="msg_err_sign_in_to_sync">Zuerst anmelden, um in die Cloud zu synchronisieren.</string>
+    <string name="msg_cloud_backup_synced">Cloud-Backup synchronisiert</string>
+    <string name="msg_err_cloud_sync">Cloud-Synchronisierung konnte nicht abgeschlossen werden.</string>
+    <string name="msg_signed_out">Abgemeldet. Deine lokalen Abos bleiben sicher auf diesem Gerät.</string>
+    <string name="msg_err_google_reauth">Google-Bestätigung fehlgeschlagen.</string>
+    <string name="msg_err_password_reauth">Passwort-Bestätigung fehlgeschlagen.</string>
+    <string name="msg_err_auth_failed">Authentifizierung konnte nicht abgeschlossen werden.</string>
+    <string name="msg_cloud_account_deleted">Cloud-Konto gelöscht. Dein lokales Buch bleibt offline.</string>
+</resources>

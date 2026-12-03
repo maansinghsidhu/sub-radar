@@ -25,7 +25,7 @@ class AppContainer(
     authOverride: AccountAuthRepository? = null,
     cloudSyncOverride: CloudSyncRepository? = null,
 ) {
-    private val appContext = context.applicationContext
+    val appContext: Context = context.applicationContext
 
     val database: SubRadarDatabase by lazy {
         databaseOverride ?: SubRadarDatabase.getInstance(appContext)

@@ -27,9 +27,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
+import io.appfactory.subradar.R
 import io.appfactory.subradar.domain.engine.BurnRateAnalyzer
 import io.appfactory.subradar.domain.engine.CurrencyNormalizer
 import io.appfactory.subradar.domain.engine.RecurrenceEngine
@@ -128,7 +130,13 @@ private fun DetailSummaryAndActions(
 ) {
     Text(subscription.name, style = MaterialTheme.typography.headlineMedium)
     Text(
-        text = "${subscription.category.label} · ${subscription.status.label} · Due $dueDate",
+        text =
+        stringResource(
+            R.string.detail_subtitle,
+            stringResource(subscription.category.labelRes),
+            stringResource(subscription.status.labelRes),
+            dueDate.toString(),
+        ),
         style = MaterialTheme.typography.bodyMedium.tabular(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -139,16 +147,16 @@ private fun DetailSummaryAndActions(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column {
-                Text("CYCLE CHARGE", style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(R.string.detail_cycle_charge), style = MaterialTheme.typography.labelSmall)
                 Text(
-                    "$nativeAmount${subscription.billingCycle.shortLabel}",
+                    "$nativeAmount${stringResource(subscription.billingCycle.shortLabelRes)}",
                     style = MaterialTheme.typography.titleLarge.tabular(),
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("NORMALIZED MONTHLY", style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(R.string.detail_normalized_monthly), style = MaterialTheme.typography.labelSmall)
                 Text(
-                    "$monthlyBase/mo",
+                    "$monthlyBase${stringResource(R.string.cycle_short_monthly)}",
                     style = MaterialTheme.typography.titleLarge.tabular(),
                 )
             }
@@ -172,9 +180,9 @@ private fun DetailActionsFlowRow(subscription: SubscriptionRecord, onAction: (Su
         ) {
             val label =
                 if (subscription.status == SubscriptionStatus.FREE_TRIAL) {
-                    "Convert & Mark Paid"
+                    stringResource(R.string.action_convert_mark_paid)
                 } else {
-                    "Mark Paid"
+                    stringResource(R.string.action_mark_paid)
                 }
             Text(label)
         }
@@ -182,7 +190,7 @@ private fun DetailActionsFlowRow(subscription: SubscriptionRecord, onAction: (Su
             onClick = { onAction(SubRadarAction.SnoozeSubscription(subscription.id)) },
             modifier = Modifier.testTag("detail_snooze"),
         ) {
-            Text("Snooze 24h")
+            Text(stringResource(R.string.action_snooze_24h))
         }
         val toggleTarget =
             if (subscription.status == SubscriptionStatus.PAUSED) {
@@ -193,7 +201,13 @@ private fun DetailActionsFlowRow(subscription: SubscriptionRecord, onAction: (Su
         OutlinedButton(
             onClick = { onAction(SubRadarAction.UpdateSubscriptionStatus(subscription.id, toggleTarget)) },
         ) {
-            Text(if (subscription.status == SubscriptionStatus.PAUSED) "Resume" else "Pause")
+            Text(
+                if (subscription.status == SubscriptionStatus.PAUSED) {
+                    stringResource(R.string.action_resume)
+                } else {
+                    stringResource(R.string.action_pause)
+                },
+            )
         }
         OutlinedButton(
             onClick = {
@@ -201,10 +215,10 @@ private fun DetailActionsFlowRow(subscription: SubscriptionRecord, onAction: (Su
                 onAction(SubRadarAction.OpenEditor(existing = subscription))
             },
         ) {
-            Text("Edit")
+            Text(stringResource(R.string.action_edit))
         }
         TextButton(onClick = { onAction(SubRadarAction.DeleteSubscription(subscription.id)) }) {
-            Text("Delete", color = accents.vermilion)
+            Text(stringResource(R.string.action_delete), color = accents.vermilion)
         }
     }
 }
@@ -213,7 +227,7 @@ private fun DetailActionsFlowRow(subscription: SubscriptionRecord, onAction: (Su
 private fun PaymentHistoryCard(subLogs: List<PaymentLogEntry>, rates: Map<String, FxRateEntry>) {
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("PAYMENT LOG", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.detail_payment_log), style = MaterialTheme.typography.labelMedium)
             subLogs.forEach { log ->
                 val paidDate = LocalDate.ofEpochDay(log.paidEpochDay)
                 val money = CurrencyNormalizer.formatMoney(log.amountPaid, log.currencyCode, rates)
@@ -228,7 +242,7 @@ private fun CancelChecklistCard(steps: List<String>) {
     val checkedMap = remember { mutableStateMapOf<Int, Boolean>() }
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp)) {
-            Text("CANCELLATION CHECKLIST", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.detail_cancellation_checklist), style = MaterialTheme.typography.labelMedium)
             Spacer(modifier = Modifier.height(6.dp))
             steps.forEachIndexed { index, step ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -255,16 +269,20 @@ private fun PriceHistoryDetailCard(appTier: AppTier, summary: PriceHikeSummary?,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("PRICE-HIKE HISTORY", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.detail_price_hike_history), style = MaterialTheme.typography.labelMedium)
                 if (appTier == AppTier.PRO) {
                     MetricPill(
-                        text = "+${summary.cumulativeInflationPercent}% TOTAL",
+                        text =
+                        stringResource(
+                            R.string.detail_hike_total_pill,
+                            summary.cumulativeInflationPercent.toString(),
+                        ),
                         container = accents.amberContainer,
                         content = accents.onAmberContainer,
                     )
                 } else {
                     TextButton(onClick = onOpenPro) {
-                        Text("Unlock Pro")
+                        Text(stringResource(R.string.action_unlock_pro))
                     }
                 }
             }
@@ -277,9 +295,7 @@ private fun PriceHistoryDetailCard(appTier: AppTier, summary: PriceHikeSummary?,
                 }
             } else {
                 Text(
-                    text =
-                    "${summary.hikeCount} historical price changes recorded. " +
-                        "Upgrade to Pro to inspect the full timeline.",
+                    text = stringResource(R.string.detail_hike_tease, summary.hikeCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

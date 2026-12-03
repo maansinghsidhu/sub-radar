@@ -41,10 +41,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.appfactory.subradar.R
 import io.appfactory.subradar.data.seed.StarterCatalogData
 import io.appfactory.subradar.domain.model.BillingCycle
 import io.appfactory.subradar.domain.model.FxRateEntry
@@ -83,7 +85,12 @@ fun AddEditSubscriptionSheet(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    text = if (draft.editingId == null) "Add Subscription or Trial" else "Edit Subscription",
+                    text =
+                    if (draft.editingId == null) {
+                        stringResource(R.string.sheet_add_sub_title)
+                    } else {
+                        stringResource(R.string.sheet_edit_sub_title)
+                    },
                     style = MaterialTheme.typography.headlineMedium,
                 )
 
@@ -118,13 +125,13 @@ fun AddEditSubscriptionSheet(
                     onClick = { onAction(SubRadarAction.CloseEditor) },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
                 Button(
                     onClick = { onAction(SubRadarAction.SaveDraft()) },
                     modifier = Modifier.weight(1f).testTag("btn_save_subscription"),
                 ) {
-                    Text("Save")
+                    Text(stringResource(R.string.action_save))
                 }
             }
         }
@@ -135,7 +142,7 @@ fun AddEditSubscriptionSheet(
 private fun QuickPickTemplateStrip(onSelect: (io.appfactory.subradar.domain.model.ServiceTemplate) -> Unit) {
     Column {
         Text(
-            text = "QUICK-PICK PRESETS",
+            text = stringResource(R.string.editor_quick_pick_presets),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -161,7 +168,7 @@ private fun CoreFieldsSection(
     OutlinedTextField(
         value = draft.name,
         onValueChange = { onUpdate(draft.copy(name = it)) },
-        label = { Text("Service Name") },
+        label = { Text(stringResource(R.string.editor_service_name)) },
         modifier = Modifier.fillMaxWidth().testTag("input_sub_name"),
         singleLine = true,
     )
@@ -173,7 +180,7 @@ private fun CoreFieldsSection(
         OutlinedTextField(
             value = draft.amountText,
             onValueChange = { onUpdate(draft.copy(amountText = it)) },
-            label = { Text("Amount (${draft.currencyCode})") },
+            label = { Text(stringResource(R.string.editor_amount_label, draft.currencyCode)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.weight(1f).testTag("input_sub_amount"),
             singleLine = true,
@@ -181,7 +188,7 @@ private fun CoreFieldsSection(
         OutlinedTextField(
             value = draft.annualDiscountAmountText,
             onValueChange = { onUpdate(draft.copy(annualDiscountAmountText = it)) },
-            label = { Text("Annual Price (Opt)") },
+            label = { Text(stringResource(R.string.editor_annual_price_opt)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.weight(1f),
             singleLine = true,
@@ -189,7 +196,7 @@ private fun CoreFieldsSection(
     }
 
     Text(
-        text = "CURRENCY",
+        text = stringResource(R.string.editor_currency_header),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -204,7 +211,7 @@ private fun CoreFieldsSection(
     }
 
     Text(
-        text = "CATEGORY",
+        text = stringResource(R.string.editor_category_header),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -216,7 +223,7 @@ private fun CoreFieldsSection(
             FilterChip(
                 selected = draft.category == cat,
                 onClick = { onUpdate(draft.copy(category = cat)) },
-                label = { Text(cat.label.substringBefore(" &")) },
+                label = { Text(stringResource(cat.shortLabelRes)) },
             )
         }
     }
@@ -231,9 +238,9 @@ private fun ScheduleAndTrialSection(draft: SubscriptionEditorDraft, onUpdate: (S
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("Free Trial Tracker", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.editor_free_trial_tracker), style = MaterialTheme.typography.titleSmall)
             Text(
-                text = "Highlights conversion countdown before billing starts",
+                text = stringResource(R.string.editor_free_trial_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -249,7 +256,7 @@ private fun ScheduleAndTrialSection(draft: SubscriptionEditorDraft, onUpdate: (S
         OutlinedTextField(
             value = draft.trialDaysFromTodayText,
             onValueChange = { onUpdate(draft.copy(trialDaysFromTodayText = it)) },
-            label = { Text("Trial ends in N days") },
+            label = { Text(stringResource(R.string.editor_trial_days_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth().testTag("input_trial_days"),
             singleLine = true,
@@ -258,7 +265,7 @@ private fun ScheduleAndTrialSection(draft: SubscriptionEditorDraft, onUpdate: (S
         OutlinedTextField(
             value = draft.nextDueDaysFromTodayText,
             onValueChange = { onUpdate(draft.copy(nextDueDaysFromTodayText = it)) },
-            label = { Text("Next renewal in N days") },
+            label = { Text(stringResource(R.string.editor_next_renewal_days_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -266,7 +273,7 @@ private fun ScheduleAndTrialSection(draft: SubscriptionEditorDraft, onUpdate: (S
     }
 
     Text(
-        text = "BILLING CYCLE",
+        text = stringResource(R.string.editor_billing_cycle_header),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -278,7 +285,7 @@ private fun ScheduleAndTrialSection(draft: SubscriptionEditorDraft, onUpdate: (S
             FilterChip(
                 selected = draft.billingCycle == cycle,
                 onClick = { onUpdate(draft.copy(billingCycle = cycle)) },
-                label = { Text(cycle.label) },
+                label = { Text(stringResource(cycle.labelRes)) },
             )
         }
     }
@@ -287,7 +294,7 @@ private fun ScheduleAndTrialSection(draft: SubscriptionEditorDraft, onUpdate: (S
         OutlinedTextField(
             value = draft.customIntervalDaysText,
             onValueChange = { onUpdate(draft.copy(customIntervalDaysText = it)) },
-            label = { Text("Repeat every N days") },
+            label = { Text(stringResource(R.string.editor_custom_interval_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -302,13 +309,16 @@ private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (Subsc
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Alert lead time: ${draft.reminderDaysBefore}d before", style = MaterialTheme.typography.bodyMedium)
+        Text(
+            stringResource(R.string.editor_alert_lead_time, draft.reminderDaysBefore),
+            style = MaterialTheme.typography.bodyMedium,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             listOf(1, 3, 7).forEach { days ->
                 FilterChip(
                     selected = draft.reminderDaysBefore == days,
                     onClick = { onUpdate(draft.copy(reminderDaysBefore = days)) },
-                    label = { Text("${days}d") },
+                    label = { Text(stringResource(R.string.editor_days_chip, days)) },
                 )
             }
         }
@@ -318,7 +328,10 @@ private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (Subsc
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Household seats: ${draft.sharedSeats}", style = MaterialTheme.typography.bodyMedium)
+        Text(
+            stringResource(R.string.editor_household_seats, draft.sharedSeats),
+            style = MaterialTheme.typography.bodyMedium,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedButton(onClick = { onUpdate(draft.copy(sharedSeats = (draft.sharedSeats - 1).coerceAtLeast(1))) }) {
                 Text("-")
@@ -332,7 +345,7 @@ private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (Subsc
     OutlinedTextField(
         value = draft.notes,
         onValueChange = { onUpdate(draft.copy(notes = it)) },
-        label = { Text("Notes") },
+        label = { Text(stringResource(R.string.editor_notes_label)) },
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -348,7 +361,7 @@ private fun ChecklistStepsEditor(draft: SubscriptionEditorDraft, onUpdate: (Subs
         OutlinedTextField(
             value = checklistItemInput,
             onValueChange = { checklistItemInput = it },
-            label = { Text("Cancel checklist step (optional)") },
+            label = { Text(stringResource(R.string.editor_checklist_step_label)) },
             modifier = Modifier.weight(1f),
             singleLine = true,
         )
@@ -361,7 +374,7 @@ private fun ChecklistStepsEditor(draft: SubscriptionEditorDraft, onUpdate: (Subs
                 }
             },
         ) {
-            Text("Add")
+            Text(stringResource(R.string.action_add))
         }
     }
     if (draft.cancellationChecklist.isNotEmpty()) {
@@ -383,7 +396,10 @@ private fun ChecklistStepsEditor(draft: SubscriptionEditorDraft, onUpdate: (Subs
                             onUpdate(draft.copy(cancellationChecklist = updated))
                         },
                     ) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Remove checklist step")
+                        Icon(
+                            Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.cd_remove_checklist_step),
+                        )
                     }
                 }
             }

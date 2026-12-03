@@ -1,6 +1,8 @@
 package io.appfactory.subradar.ui.state
 
 import android.content.Context
+import androidx.annotation.StringRes
+import io.appfactory.subradar.R
 import io.appfactory.subradar.domain.engine.CurrencyNormalizer
 import io.appfactory.subradar.domain.engine.SimulationScenario
 import io.appfactory.subradar.domain.model.AnnualExpenseReport
@@ -32,6 +34,17 @@ enum class SubRadarDestination(val route: String, val label: String, val testTag
     BILLS("bills", "Bills", "nav_bills"),
     PRO_LAB("pro_lab", "Pro Lab", "nav_pro_lab"),
     SETTINGS("settings", "Settings", "nav_settings"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                RADAR -> R.string.nav_radar
+                BILLS -> R.string.nav_bills
+                PRO_LAB -> R.string.nav_pro_lab
+                SETTINGS -> R.string.nav_settings
+            }
 }
 
 enum class SubRadarModalScreen {
@@ -44,6 +57,17 @@ enum class ProLabTab(val label: String, val testTag: String) {
     INFLATION("Price Hikes", "pro_tab_inflation"),
     SEATS("Seat Split", "pro_tab_seats"),
     VAULT("Reports & Vault", "pro_tab_reports"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                SAVINGS -> R.string.pro_tab_simulator
+                INFLATION -> R.string.pro_tab_inflation
+                SEATS -> R.string.pro_tab_seats
+                VAULT -> R.string.pro_tab_reports
+            }
 }
 
 enum class BillsStatusFilter(val label: String) {
@@ -52,12 +76,34 @@ enum class BillsStatusFilter(val label: String) {
     FREE_TRIAL("Trials"),
     PAUSED("Paused"),
     CANCELLED("Cancelled"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                ALL -> R.string.bills_filter_all
+                ACTIVE -> R.string.bills_filter_active
+                FREE_TRIAL -> R.string.bills_filter_trials
+                PAUSED -> R.string.bills_filter_paused
+                CANCELLED -> R.string.bills_filter_cancelled
+            }
 }
 
 enum class RadarWindowFilter(val label: String) {
     ALL_UPCOMING("All Upcoming"),
     TRIALS_ONLY("Free Trials"),
     SEVEN_DAYS("Next 7 Days"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                ALL_UPCOMING -> R.string.radar_filter_all_upcoming
+                TRIALS_ONLY -> R.string.radar_filter_trials_only
+                SEVEN_DAYS -> R.string.radar_filter_seven_days
+            }
 }
 
 data class PendingReauthChallenge(val provider: AuthProvider, val email: String, val message: String)

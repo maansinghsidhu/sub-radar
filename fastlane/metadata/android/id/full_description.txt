@@ -1,0 +1,28 @@
+SubRadar adalah pelacak langganan offline yang mengutamakan privasi tanpa memerlukan login bank. Pantau tagihan berulang, tangkap masa uji coba gratis sebelum ditagih otomatis, dan pahami pengeluaran bulanan Anda sekilas — tanpa iklan, tanpa pelacak, dan tanpa akun wajib.
+
+Dibangun dengan Kotlin dan Jetpack Compose sebagai alternatif sumber terbuka modern untuk Bobby di Android, SubRadar memadukan desain buku kas editorial Swiss dengan presisi keuangan lokal.
+
+MENGAPA SUBRADAR?
+• Tanpa Login Bank, Tanpa Scraping: Jangan pernah menyerahkan kredensial bank atau akses kotak masuk email Anda.
+• Pengingat Uji Coba Gratis Tanpa Iklan: Lihat lencana hitung mundur mendesak dan pengingat 1, 3, atau 7 hari sebelum perpanjangan.
+• Pengelola Tagihan Offline yang Taktil: Geser kartu mana saja untuk mencatat pembayaran, menunda 24 jam, atau mengikuti daftar periksa pembatalan khusus.
+• Strip Kalender Perpanjangan 30 Hari: Tinjau tagihan bulan depan dan filter tanggal mana pun dalam satu ketukan.
+• Normalisator Kurs Multi-Mata Uang Offline: Lacak langganan dalam USD, EUR, GBP, IDR, JPY, AUD, CHF, dan lainnya dengan kurs offline yang dapat diedit.
+• Rincian Kategori & Burn Rate: Beralih mulus antara pengeluaran bulanan dan komitmen tahunan.
+
+KEUNGGULAN NATIVE ANDROID
+• Widget Layar Utama Glance: Lihat pengeluaran bulanan dan 7 hari ke depan dari layar utama Anda.
+• Aksi Cepat Notifikasi: Tandai lunas, tunda 24 jam, atau buka daftar pembatalan langsung dari notifikasi.
+• Pintasan Aplikasi Launcher: Tekan lama ikon aplikasi untuk menambah Uji Coba Gratis atau Langganan dalam hitungan detik.
+• Material You & Mode Gelap: Tema terang dan gelap yang tajam dengan warna dinamis opsional.
+
+SUBRADAR PRO INTELLIGENCE LAB
+• Simulator Penghematan Tahunan What-If: Uji kombinasi pembatalan atau beralih ke penagihan tahunan untuk menghitung penghematan pasti.
+• Pelacak Riwayat Kenaikan Harga: Mencatat perubahan harga otomatis dan menampilkan persentase inflasi kumulatif per layanan.
+• Pembagi Kursi Keluarga & Bersama: Pantau pembagian kursi dan siapa yang belum melunasi siklus berjalan.
+• Brankas Terenkripsi & Laporan Tahunan: Enkripsi cadangan dengan AES-256-GCM (PBKDF2) serta ekspor laporan PDF & CSV tahunan.
+
+JANJI PRIVASI & SUMBER TERBUKA
+• Nol iklan, nol analitik, nol telemetri.
+• Build FOSS bebas Google Play Services dan tidak memerlukan izin internet.
+• Cadangan & sinkronisasi cloud opsional tersedia di edisi Google Play.

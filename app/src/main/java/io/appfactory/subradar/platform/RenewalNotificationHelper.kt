@@ -33,14 +33,15 @@ object RenewalNotificationHelper {
 
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val locContext = AppLocaleManager.localizedContext(context)
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val channel =
                 NotificationChannel(
                     CHANNEL_ID,
-                    context.getString(R.string.notification_channel_name),
+                    locContext.getString(R.string.notification_channel_name),
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
-                    description = context.getString(R.string.notification_channel_description)
+                    description = locContext.getString(R.string.notification_channel_description)
                 }
             manager.createNotificationChannel(channel)
         }
@@ -58,21 +59,23 @@ object RenewalNotificationHelper {
     fun showDueAlerts(context: Context, alerts: List<AlertTrigger>) {
         ensureChannel(context)
         if (!canPostNotifications(context)) return
+        val locContext = AppLocaleManager.localizedContext(context)
 
         alerts.take(5).forEach { alert ->
             val notificationId = alert.subscriptionId.hashCode()
             val formattedAmount = CurrencyNormalizer.formatMoney(alert.amount, alert.currencyCode)
+            val phrase = duePhrase(locContext, alert.daysUntilDue)
             val title =
                 if (alert.isTrialAlert) {
-                    "Trial ends ${duePhrase(alert.daysUntilDue)}: ${alert.subscriptionName}"
+                    locContext.getString(R.string.notif_trial_title, phrase, alert.subscriptionName)
                 } else {
-                    "Renewal ${duePhrase(alert.daysUntilDue)}: ${alert.subscriptionName}"
+                    locContext.getString(R.string.notif_renewal_title, phrase, alert.subscriptionName)
                 }
             val body =
                 if (alert.isTrialAlert) {
-                    "Converts to $formattedAmount unless cancelled. Tap for checklist."
+                    locContext.getString(R.string.notif_trial_body, formattedAmount)
                 } else {
-                    "Scheduled charge: $formattedAmount. Swipe or tap action below."
+                    locContext.getString(R.string.notif_renewal_body, formattedAmount)
                 }
 
             val contentIntent =
@@ -99,9 +102,9 @@ object RenewalNotificationHelper {
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setAutoCancel(true)
                     .setContentIntent(contentIntent)
-                    .addAction(0, "Mark Paid", paidIntent)
-                    .addAction(0, "Snooze 24h", snoozeIntent)
-                    .addAction(0, "Cancel Checklist", contentIntent)
+                    .addAction(0, locContext.getString(R.string.notif_action_mark_paid), paidIntent)
+                    .addAction(0, locContext.getString(R.string.notif_action_snooze_24h), snoozeIntent)
+                    .addAction(0, locContext.getString(R.string.notif_action_cancel_checklist), contentIntent)
 
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                 ContextCompat.checkSelfPermission(
@@ -135,10 +138,10 @@ object RenewalNotificationHelper {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private fun duePhrase(daysUntilDue: Int): String = when {
-        daysUntilDue <= 0 -> "today"
-        daysUntilDue == 1 -> "tomorrow"
-        else -> "in ${daysUntilDue}d"
+    private fun duePhrase(context: Context, daysUntilDue: Int): String = when {
+        daysUntilDue <= 0 -> context.getString(R.string.notif_due_today)
+        daysUntilDue == 1 -> context.getString(R.string.notif_due_tomorrow)
+        else -> context.getString(R.string.notif_due_in_days, daysUntilDue)
     }
 }
 
@@ -148,6 +151,7 @@ class RenewalActionReceiver : BroadcastReceiver() {
         val notificationId = intent.getIntExtra(RenewalNotificationHelper.EXTRA_NOTIFICATION_ID, 0)
         val action = intent.action ?: return
         val pendingResult = goAsync()
+        val locContext = AppLocaleManager.localizedContext(context)
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
@@ -158,7 +162,10 @@ class RenewalActionReceiver : BroadcastReceiver() {
                     )
                 when (action) {
                     RenewalNotificationHelper.ACTION_MARK_PAID ->
-                        repo.markPaidAndAdvance(subscriptionId, note = "Logged from notification")
+                        repo.markPaidAndAdvance(
+                            subscriptionId,
+                            note = locContext.getString(R.string.notif_logged_from_notification),
+                        )
                     RenewalNotificationHelper.ACTION_SNOOZE_24H ->
                         repo.snoozeSubscription(subscriptionId, days = 1L)
                 }

@@ -40,12 +40,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.appfactory.subradar.AppContainer
+import io.appfactory.subradar.R
 import io.appfactory.subradar.SubRadarApplication
 import io.appfactory.subradar.domain.model.DarkModePreference
 import io.appfactory.subradar.platform.AppTier
@@ -198,10 +200,15 @@ private fun AppRootScaffold(
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("SubRadar", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
                         Spacer(modifier = Modifier.width(10.dp))
                         MetricPill(
-                            text = if (state.appTier == AppTier.PRO) "PRO" else "OFFLINE",
+                            text =
+                            if (state.appTier == AppTier.PRO) {
+                                stringResource(R.string.tier_badge_pro)
+                            } else {
+                                stringResource(R.string.tier_badge_offline)
+                            },
                             container =
                             if (state.appTier == AppTier.PRO) {
                                 accents.mintContainer
@@ -223,11 +230,12 @@ private fun AppRootScaffold(
         bottomBar = {
             NavigationBar {
                 SubRadarDestination.entries.forEach { dest ->
+                    val destLabel = stringResource(dest.labelRes)
                     NavigationBarItem(
                         selected = state.activeTab == dest,
                         onClick = { onAction(SubRadarAction.SelectTab(dest)) },
-                        icon = { Icon(iconForDestination(dest), contentDescription = dest.label) },
-                        label = { Text(dest.label) },
+                        icon = { Icon(iconForDestination(dest), contentDescription = destLabel) },
+                        label = { Text(destLabel) },
                         modifier = Modifier.testTag(dest.testTag),
                     )
                 }
@@ -241,7 +249,10 @@ private fun AppRootScaffold(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = "Add Subscription or Free Trial")
+                    Icon(
+                        Icons.Rounded.Add,
+                        contentDescription = stringResource(R.string.cd_add_subscription_or_trial),
+                    )
                 }
             }
         },

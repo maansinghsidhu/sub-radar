@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.appfactory.subradar.AppContainer
+import io.appfactory.subradar.R
 import io.appfactory.subradar.domain.engine.AnnualReportInput
 import io.appfactory.subradar.domain.engine.BackupReportFormatter
 import io.appfactory.subradar.domain.engine.BurnRateAnalyzer
@@ -28,6 +29,7 @@ import io.appfactory.subradar.domain.model.SubscriptionRecord
 import io.appfactory.subradar.domain.model.SubscriptionStatus
 import io.appfactory.subradar.domain.model.UserPreferences
 import io.appfactory.subradar.platform.AccountState
+import io.appfactory.subradar.platform.AppLocaleManager
 import io.appfactory.subradar.platform.AppTier
 import io.appfactory.subradar.platform.CloudSyncState
 import io.appfactory.subradar.platform.EntitlementSource
@@ -476,10 +478,11 @@ private object AsyncActionHandler {
             val updated = container.subscriptionRepository.markPaidAndAdvance(action.subscriptionId)
             onWidgetRefresh()
             if (updated != null) {
+                val loc = AppLocaleManager.localizedContext(container.appContext)
                 localUi.update {
                     it.copy(
                         detailSubscriptionId = null,
-                        statusMessage = "Logged payment for ${updated.name}",
+                        statusMessage = loc.getString(R.string.msg_logged_payment, updated.name),
                     )
                 }
             }
@@ -489,10 +492,11 @@ private object AsyncActionHandler {
             val updated = container.subscriptionRepository.snoozeSubscription(action.subscriptionId, action.days)
             onWidgetRefresh()
             if (updated != null) {
+                val loc = AppLocaleManager.localizedContext(container.appContext)
                 localUi.update {
                     it.copy(
                         detailSubscriptionId = null,
-                        statusMessage = "Snoozed ${updated.name} by 24h",
+                        statusMessage = loc.getString(R.string.msg_snoozed_24h, updated.name),
                     )
                 }
             }
@@ -503,14 +507,24 @@ private object AsyncActionHandler {
             if (existing != null) {
                 container.subscriptionRepository.saveSubscription(existing.copy(status = action.newStatus))
                 onWidgetRefresh()
-                localUi.update { it.copy(statusMessage = "${existing.name} marked ${action.newStatus.label}") }
+                val loc = AppLocaleManager.localizedContext(container.appContext)
+                val statusLabel = loc.getString(action.newStatus.labelRes)
+                localUi.update {
+                    it.copy(statusMessage = loc.getString(R.string.msg_status_marked, existing.name, statusLabel))
+                }
             }
             true
         }
         is SubRadarAction.DeleteSubscription -> {
             container.subscriptionRepository.deleteSubscription(action.subscriptionId)
             onWidgetRefresh()
-            localUi.update { it.copy(detailSubscriptionId = null, statusMessage = "Subscription removed") }
+            val loc = AppLocaleManager.localizedContext(container.appContext)
+            localUi.update {
+                it.copy(
+                    detailSubscriptionId = null,
+                    statusMessage = loc.getString(R.string.msg_subscription_removed),
+                )
+            }
             true
         }
         is SubRadarAction.AddSeatMember -> {
@@ -536,17 +550,28 @@ private object AsyncActionHandler {
     ): Boolean = when (action) {
         is SubRadarAction.SetPreviewTier -> {
             container.entitlementRepository.setPreviewTier(action.tier)
+            val loc = AppLocaleManager.localizedContext(container.appContext)
             localUi.update {
-                val label = if (action.tier == AppTier.PRO) "Pro Preview enabled" else "Switched to Free tier"
+                val label =
+                    if (action.tier == AppTier.PRO) {
+                        loc.getString(R.string.msg_pro_preview_enabled)
+                    } else {
+                        loc.getString(R.string.msg_switched_to_free)
+                    }
                 it.copy(statusMessage = label)
             }
             true
         }
         SubRadarAction.RefreshEntitlements -> {
             container.entitlementRepository.refreshEntitlements()
+            val loc = AppLocaleManager.localizedContext(container.appContext)
             val tierLabel =
-                if (container.entitlementRepository.tier.value == AppTier.PRO) "Pro" else "Free"
-            localUi.update { it.copy(statusMessage = "Purchases checked — current plan: $tierLabel") }
+                if (container.entitlementRepository.tier.value == AppTier.PRO) {
+                    loc.getString(R.string.msg_tier_pro)
+                } else {
+                    loc.getString(R.string.msg_tier_free)
+                }
+            localUi.update { it.copy(statusMessage = loc.getString(R.string.msg_purchases_checked, tierLabel)) }
             true
         }
         is SubRadarAction.SetBaseCurrency -> {
@@ -562,7 +587,8 @@ private object AsyncActionHandler {
         SubRadarAction.ResetFxRates -> {
             container.householdAndRatesRepository.resetFxRatesToDefaults()
             onWidgetRefresh()
-            localUi.update { it.copy(statusMessage = "FX rates reset to offline defaults") }
+            val loc = AppLocaleManager.localizedContext(container.appContext)
+            localUi.update { it.copy(statusMessage = loc.getString(R.string.msg_fx_rates_reset)) }
             true
         }
         is SubRadarAction.SetDarkMode -> {
@@ -601,8 +627,9 @@ private object AsyncActionHandler {
             SubRadarAction.TriggerAlertEvaluationNow -> {
                 val alerts = container.renewalAlertScheduler.evaluateDueAlertsNow()
                 onAlertsEvaluated(alerts)
+                val loc = AppLocaleManager.localizedContext(container.appContext)
                 localUi.update {
-                    it.copy(statusMessage = "${alerts.size} upcoming renewal/trial alerts evaluated")
+                    it.copy(statusMessage = loc.getString(R.string.msg_alerts_evaluated, alerts.size))
                 }
             }
             is SubRadarAction.EncryptVaultBackup ->
@@ -618,16 +645,24 @@ private object AsyncActionHandler {
             SubRadarAction.ResetDemoCatalog -> {
                 container.subscriptionRepository.resetToStarterCatalog()
                 onWidgetRefresh()
-                localUi.update { it.copy(statusMessage = "Starter catalog restored") }
+                val loc = AppLocaleManager.localizedContext(container.appContext)
+                localUi.update { it.copy(statusMessage = loc.getString(R.string.msg_starter_restored)) }
             }
             SubRadarAction.ClearAllSubscriptions -> {
                 container.subscriptionRepository.clearAllData()
                 onWidgetRefresh()
-                localUi.update { it.copy(statusMessage = "All subscriptions cleared") }
+                val loc = AppLocaleManager.localizedContext(container.appContext)
+                localUi.update { it.copy(statusMessage = loc.getString(R.string.msg_all_subs_cleared)) }
             }
             is SubRadarAction.ClearExportsCache -> {
                 val removed = ExportManager.clearExportsCache(action.context)
-                val msg = if (removed > 0) "Cleared $removed cached export file(s)" else "Export cache is already clean"
+                val loc = AppLocaleManager.localizedContext(container.appContext)
+                val msg =
+                    if (removed > 0) {
+                        loc.getString(R.string.msg_cleared_cache_count, removed)
+                    } else {
+                        loc.getString(R.string.msg_cache_already_clean)
+                    }
                 localUi.update { it.copy(statusMessage = msg) }
             }
             else -> Unit
@@ -643,10 +678,11 @@ private object AsyncActionHandler {
     ) {
         val draft = localUi.value.editorDraft ?: return
         val record = DraftHelpers.toSubscriptionRecord(draft, currentSubscriptions)
+        val loc = AppLocaleManager.localizedContext(container.appContext)
         if (record == null) {
             localUi.update {
                 it.copy(
-                    editorDraft = draft.copy(validationError = "Enter a valid service name and positive amount."),
+                    editorDraft = draft.copy(validationError = loc.getString(R.string.msg_err_invalid_sub_draft)),
                 )
             }
             return
@@ -656,7 +692,7 @@ private object AsyncActionHandler {
         localUi.update {
             it.copy(
                 editorDraft = null,
-                statusMessage = "Saved ${record.name}",
+                statusMessage = loc.getString(R.string.msg_saved_sub, record.name),
                 errorMessage = null,
             )
         }
@@ -776,8 +812,9 @@ private object VaultAndSeatHelpers {
         action: SubRadarAction.AddSeatMember,
     ) {
         val trimmed = action.memberName.trim()
+        val loc = AppLocaleManager.localizedContext(container.appContext)
         if (trimmed.isEmpty()) {
-            localUi.update { it.copy(errorMessage = "Enter household member name.") }
+            localUi.update { it.copy(errorMessage = loc.getString(R.string.msg_err_empty_seat_member)) }
             return
         }
         container.householdAndRatesRepository.saveSeatAllocation(
@@ -788,7 +825,7 @@ private object VaultAndSeatHelpers {
                 seatCount = action.seatCount.coerceIn(1, 10),
             ),
         )
-        localUi.update { it.copy(statusMessage = "Added $trimmed to plan split") }
+        localUi.update { it.copy(statusMessage = loc.getString(R.string.msg_added_seat_member, trimmed)) }
     }
 
     suspend fun encryptVault(
@@ -797,6 +834,7 @@ private object VaultAndSeatHelpers {
         password: String,
         onReady: (String) -> Unit,
     ) {
+        val loc = AppLocaleManager.localizedContext(container.appContext)
         runCatching {
             val payload = container.householdAndRatesRepository.exportBackupPayload()
             VaultCryptoEngine.encrypt(payload, password)
@@ -804,13 +842,13 @@ private object VaultAndSeatHelpers {
             localUi.update {
                 it.copy(
                     lastVaultExportPreview = encrypted,
-                    statusMessage = "Encrypted AES-256-GCM vault created",
+                    statusMessage = loc.getString(R.string.msg_vault_created),
                     errorMessage = null,
                 )
             }
             onReady(encrypted)
         }.onFailure { err ->
-            localUi.update { it.copy(errorMessage = err.message ?: "Failed to encrypt vault") }
+            localUi.update { it.copy(errorMessage = err.message ?: loc.getString(R.string.msg_err_vault_encrypt)) }
         }
     }
 
@@ -821,18 +859,19 @@ private object VaultAndSeatHelpers {
         password: String,
         onWidgetRefresh: () -> Unit,
     ) {
+        val loc = AppLocaleManager.localizedContext(container.appContext)
         try {
             val payload = VaultCryptoEngine.decrypt(encryptedJson.trim(), password)
             container.householdAndRatesRepository.restoreBackupPayload(payload)
             onWidgetRefresh()
             localUi.update {
                 it.copy(
-                    statusMessage = "Restored ${payload.subscriptions.size} subscriptions from vault",
+                    statusMessage = loc.getString(R.string.msg_vault_restored, payload.subscriptions.size),
                     errorMessage = null,
                 )
             }
         } catch (err: VaultDecryptionException) {
-            localUi.update { it.copy(errorMessage = err.message ?: "Invalid password or vault") }
+            localUi.update { it.copy(errorMessage = err.message ?: loc.getString(R.string.msg_err_vault_decrypt)) }
         }
     }
 }

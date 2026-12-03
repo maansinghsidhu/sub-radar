@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.FileProvider
+import io.appfactory.subradar.R
 import io.appfactory.subradar.domain.engine.CurrencyNormalizer
 import io.appfactory.subradar.domain.model.AnnualExpenseReport
 import io.appfactory.subradar.domain.model.FxRateEntry
@@ -14,6 +15,14 @@ import java.io.File
 import java.time.LocalDate
 
 private data class PdfPaints(val title: Paint, val subtitle: Paint, val header: Paint, val row: Paint)
+
+private data class PdfDrawEnv(
+    val context: Context,
+    val canvas: Canvas,
+    val report: AnnualExpenseReport,
+    val rates: Map<String, FxRateEntry>,
+    val paints: PdfPaints,
+)
 
 /**
  * Generates offline PDF, CSV, and encrypted vault files inside cache/exports/ and shares via FileProvider.
@@ -23,16 +32,17 @@ object ExportManager {
     private const val PAGE_HEIGHT = 842
 
     fun writeAnnualExpensePdf(context: Context, report: AnnualExpenseReport, rates: Map<String, FxRateEntry>): File {
+        val locContext = AppLocaleManager.localizedContext(context)
         val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
         val outFile = File(exportDir, "subradar-annual-report-${report.reportYear}.pdf")
         val document = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
         val page = document.startPage(pageInfo)
-        val paints = createPaints()
+        val env = PdfDrawEnv(locContext, page.canvas, report, rates, createPaints())
 
-        var y = drawHeaderAndSummary(page.canvas, report, rates, paints)
-        y = drawCategorySection(page.canvas, y, report, rates, paints)
-        drawPaymentsSection(page.canvas, y, report, rates, paints)
+        var y = drawHeaderAndSummary(env)
+        y = drawCategorySection(env, y)
+        drawPaymentsSection(env, y)
 
         document.finishPage(page)
         outFile.outputStream().use { stream -> document.writeTo(stream) }
@@ -65,69 +75,90 @@ object ExportManager {
         },
     )
 
-    private fun drawHeaderAndSummary(
-        canvas: Canvas,
-        report: AnnualExpenseReport,
-        rates: Map<String, FxRateEntry>,
-        paints: PdfPaints,
-    ): Float {
+    private fun drawHeaderAndSummary(env: PdfDrawEnv): Float {
         var y = 52f
-        canvas.drawText("SubRadar Annual Spend Report (${report.reportYear})", 40f, y, paints.title)
-        y += 22f
-        canvas.drawText(
-            "Generated ${LocalDate.ofEpochDay(report.generatedEpochDay)} · Base: ${report.baseCurrencyCode}",
+        env.canvas.drawText(
+            env.context.getString(R.string.pdf_report_title, env.report.reportYear),
             40f,
             y,
-            paints.subtitle,
+            env.paints.title,
+        )
+        y += 22f
+        env.canvas.drawText(
+            env.context.getString(
+                R.string.pdf_generated_line,
+                LocalDate.ofEpochDay(env.report.generatedEpochDay).toString(),
+                env.report.baseCurrencyCode,
+            ),
+            40f,
+            y,
+            env.paints.subtitle,
         )
         y += 28f
-        val projected = CurrencyNormalizer.formatMoney(report.projectedAnnualCommitment, report.baseCurrencyCode, rates)
-        val logged = CurrencyNormalizer.formatMoney(report.loggedAnnualTotal, report.baseCurrencyCode, rates)
-        canvas.drawText("Projected Annual Commitment: $projected", 40f, y, paints.header)
+        val projected =
+            CurrencyNormalizer.formatMoney(
+                env.report.projectedAnnualCommitment,
+                env.report.baseCurrencyCode,
+                env.rates,
+            )
+        val logged =
+            CurrencyNormalizer.formatMoney(
+                env.report.loggedAnnualTotal,
+                env.report.baseCurrencyCode,
+                env.rates,
+            )
+        env.canvas.drawText(
+            env.context.getString(R.string.pdf_projected_commitment, projected),
+            40f,
+            y,
+            env.paints.header,
+        )
         y += 18f
-        canvas.drawText("Logged Payments (${report.totalPaymentsLogged}): $logged", 40f, y, paints.row)
+        env.canvas.drawText(
+            env.context.getString(R.string.pdf_logged_payments, env.report.totalPaymentsLogged, logged),
+            40f,
+            y,
+            env.paints.row,
+        )
         return y + 28f
     }
 
-    private fun drawCategorySection(
-        canvas: Canvas,
-        startY: Float,
-        report: AnnualExpenseReport,
-        rates: Map<String, FxRateEntry>,
-        paints: PdfPaints,
-    ): Float {
+    private fun drawCategorySection(env: PdfDrawEnv, startY: Float): Float {
         var y = startY
-        canvas.drawText("Category Breakdown", 40f, y, paints.header)
+        env.canvas.drawText(env.context.getString(R.string.pdf_category_breakdown), 40f, y, env.paints.header)
         y += 18f
-        report.categoryTotals.take(10).forEach { cat ->
-            val annualText = CurrencyNormalizer.formatMoney(cat.annualizedBaseSpend, report.baseCurrencyCode, rates)
-            val paidText = CurrencyNormalizer.formatMoney(cat.loggedPaymentsBaseTotal, report.baseCurrencyCode, rates)
-            canvas.drawText(
-                "${cat.category.label} — Projected $annualText | Logged $paidText (${cat.paymentCount})",
+        env.report.categoryTotals.take(10).forEach { cat ->
+            val annualText =
+                CurrencyNormalizer.formatMoney(cat.annualizedBaseSpend, env.report.baseCurrencyCode, env.rates)
+            val paidText =
+                CurrencyNormalizer.formatMoney(cat.loggedPaymentsBaseTotal, env.report.baseCurrencyCode, env.rates)
+            env.canvas.drawText(
+                env.context.getString(
+                    R.string.pdf_category_row,
+                    env.context.getString(cat.category.labelRes),
+                    annualText,
+                    paidText,
+                    cat.paymentCount,
+                ),
                 40f,
                 y,
-                paints.row,
+                env.paints.row,
             )
             y += 16f
         }
         return y + 16f
     }
 
-    private fun drawPaymentsSection(
-        canvas: Canvas,
-        startY: Float,
-        report: AnnualExpenseReport,
-        rates: Map<String, FxRateEntry>,
-        paints: PdfPaints,
-    ) {
+    private fun drawPaymentsSection(env: PdfDrawEnv, startY: Float) {
         var y = startY
-        canvas.drawText("Recent Logged Payments", 40f, y, paints.header)
+        env.canvas.drawText(env.context.getString(R.string.pdf_recent_payments), 40f, y, env.paints.header)
         y += 18f
-        report.paymentLogs.take(18).forEach { log ->
+        env.report.paymentLogs.take(18).forEach { log ->
             if (y < PAGE_HEIGHT - 48f) {
                 val dateStr = LocalDate.ofEpochDay(log.paidEpochDay).toString()
-                val baseAmt = CurrencyNormalizer.formatMoney(log.normalizedBaseAmount, report.baseCurrencyCode, rates)
-                canvas.drawText("$dateStr · ${log.subscriptionName} · $baseAmt", 40f, y, paints.row)
+                val baseAmt =
+                    CurrencyNormalizer.formatMoney(log.normalizedBaseAmount, env.report.baseCurrencyCode, env.rates)
+                env.canvas.drawText("$dateStr · ${log.subscriptionName} · $baseAmt", 40f, y, env.paints.row)
                 y += 15f
             }
         }

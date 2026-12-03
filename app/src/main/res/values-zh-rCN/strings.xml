@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">订阅雷达</string>
+    <string name="widget_description">未来7天续费提醒、免费试用预警与月度订阅开销。</string>
+    <string name="shortcut_add_trial_short">添加试用</string>
+    <string name="shortcut_add_trial_long">添加免费试用</string>
+    <string name="shortcut_add_sub_short">添加订阅</string>
+    <string name="shortcut_add_sub_long">添加订阅项目</string>
+    <string name="notification_channel_name">续费与试用提醒</string>
+    <string name="notification_channel_description">在定期订阅或免费试用自动扣款前发出离线提醒。</string>
+
+    <!-- AppRoot & Navigation -->
+    <string name="tier_badge_pro">PRO</string>
+    <string name="tier_badge_offline">离线</string>
+    <string name="nav_radar">雷达</string>
+    <string name="nav_bills">账单</string>
+    <string name="nav_pro_lab">Pro 实验室</string>
+    <string name="nav_settings">设置</string>
+    <string name="cd_add_subscription_or_trial">添加订阅或免费试用</string>
+    <string name="cd_back">返回</string>
+
+    <!-- BillingCycle -->
+    <string name="cycle_weekly">每周</string>
+    <string name="cycle_biweekly">每两周</string>
+    <string name="cycle_monthly">每月</string>
+    <string name="cycle_quarterly">每季度</string>
+    <string name="cycle_yearly">每年</string>
+    <string name="cycle_custom_days">自定义天数</string>
+    <string name="cycle_short_weekly">/周</string>
+    <string name="cycle_short_biweekly">/2周</string>
+    <string name="cycle_short_monthly">/月</string>
+    <string name="cycle_short_quarterly">/季</string>
+    <string name="cycle_short_yearly">/年</string>
+    <string name="cycle_short_custom_days">/自定义</string>
+
+    <!-- SubscriptionCategory -->
+    <string name="category_streaming">影音娱乐</string>
+    <string name="category_cloud_ai">云服务与 AI</string>
+    <string name="category_productivity">效率工具</string>
+    <string name="category_gaming">游戏娱乐</string>
+    <string name="category_utilities_bills">水电宽带账单</string>
+    <string name="category_fitness_health">健身与健康</string>
+    <string name="category_news_learning">资讯与学习</string>
+    <string name="category_finance_other">金融与其他</string>
+    <string name="category_short_streaming">影音</string>
+    <string name="category_short_cloud_ai">云端</string>
+    <string name="category_short_productivity">效率</string>
+    <string name="category_short_gaming">游戏</string>
+    <string name="category_short_utilities_bills">账单</string>
+    <string name="category_short_fitness_health">健康</string>
+    <string name="category_short_news_learning">资讯</string>
+    <string name="category_short_finance_other">金融</string>
+
+    <!-- SubscriptionStatus -->
+    <string name="status_active">生效中</string>
+    <string name="status_free_trial">免费试用</string>
+    <string name="status_paused">已暂停</string>
+    <string name="status_cancelled">已取消</string>
+
+    <!-- DarkModePreference -->
+    <string name="dark_mode_system">跟随系统</string>
+    <string name="dark_mode_light">浅色</string>
+    <string name="dark_mode_dark">深色</string>
+
+    <!-- AuthProvider & CloudSyncStatus -->
+    <string name="auth_provider_none">离线</string>
+    <string name="auth_provider_local_preview">本地预览</string>
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_email">邮箱</string>
+    <string name="sync_status_idle">就绪</string>
+    <string name="sync_status_syncing">同步中</string>
+    <string name="sync_status_synced">已同步</string>
+    <string name="sync_status_error">需要注意</string>
+    <string name="sync_status_offline_only">仅本地离线</string>
+
+    <!-- ProLabTab, BillsStatusFilter, RadarWindowFilter -->
+    <string name="pro_tab_simulator">省钱模拟</string>
+    <string name="pro_tab_inflation">涨价追踪</string>
+    <string name="pro_tab_seats">席位分摊</string>
+    <string name="pro_tab_reports">报告与保险库</string>
+    <string name="bills_filter_all">全部</string>
+    <string name="bills_filter_active">生效中</string>
+    <string name="bills_filter_trials">试用</string>
+    <string name="bills_filter_paused">已暂停</string>
+    <string name="bills_filter_cancelled">已取消</string>
+    <string name="radar_filter_all_upcoming">全部即将到期</string>
+    <string name="radar_filter_trials_only">免费试用</string>
+    <string name="radar_filter_seven_days">未来7天</string>
+
+    <!-- RadarVisuals -->
+    <string name="burn_active_paid_count">%1$d 个付费订阅</string>
+    <string name="burn_trials_pending">%1$d 个试用 (待扣 +%2$s/月)</string>
+    <string name="burn_header_annual">年化订阅总支出</string>
+    <string name="burn_header_monthly">月度支出台账</string>
+    <string name="burn_toggle_annual">年付 · 切换</string>
+    <string name="burn_toggle_monthly">月付 · 切换</string>
+    <string name="category_legend_item">%1$s %2$d%%</string>
+    <string name="radar_strip_title">30 天续费时间轴</string>
+    <string name="radar_strip_filtered">已筛选：%1$s（清除）</string>
+    <string name="calendar_today">今天</string>
+    <string name="cd_mark_paid">标记已付款</string>
+    <string name="swipe_to_log_payment">向右滑动记录付款</string>
+    <string name="approx_monthly_base">≈ %1$s/月</string>
+    <string name="pill_trial_today">今日试用结束</string>
+    <string name="pill_trial_days_left">试用 · 剩 %1$d 天</string>
+    <string name="pill_seats_count">%1$d 席位</string>
+    <string name="pill_hike_percent">涨价 +%1$d%%</string>
+    <string name="cd_snooze_24h">推迟 24 小时</string>
+    <string name="action_snooze">推迟</string>
+    <string name="cd_log_payment">记录付款</string>
+    <string name="action_paid">已付</string>
+    <string name="cd_urgent_trial">免费试用即将到期</string>
+    <string name="urgent_trial_banner_title">%1$d 个试用即将到期</string>
+    <string name="urgent_trial_banner_body">%1$s 将在 %2$d 天后转正扣款 — 点击查看退订清单</string>
+    <string name="due_overdue">已逾期 %1$d 天 (%2$s)</string>
+    <string name="due_today">今天到期 (%1$s)</string>
+    <string name="due_tomorrow">明天到期 (%1$s)</string>
+    <string name="due_in_days">%1$d 天后到期 (%2$s)</string>
+    <string name="subtitle_category_countdown">%1$s · %2$s</string>
+
+    <!-- RadarScreen & BillsScreen -->
+    <string name="empty_radar_title">此时间窗口内无续费项目</string>
+    <string name="empty_radar_body">添加定期订阅或免费试用，即可完全离线追踪即将发生的扣款。</string>
+    <string name="action_add_subscription">添加订阅</string>
+    <string name="bills_search_label">搜索订阅名称或备注</string>
+    <string name="bills_quick_pick_title">快速模板</string>
+    <string name="empty_bills_title">没有匹配的订阅</string>
+    <string name="empty_bills_body">请尝试清除筛选条件，或添加新的订阅/免费试用。</string>
+
+    <!-- ProLabScreen & ProLabTools -->
+    <string name="pro_banner_active">PRO 方案已激活</string>
+    <string name="pro_banner_free">免费方案 · 可升级 PRO</string>
+    <string name="pro_banner_desc_active">已解锁假设模拟器、涨价追踪器、席位分摊与 AES-256 加密保险库。</string>
+    <string name="pro_banner_desc_free">解锁假设模拟器、涨价追踪器、席位分摊与加密保险库。</string>
+    <string name="action_view_pro">查看 Pro</string>
+    <string name="action_manage_plan">管理方案</string>
+    <string name="pro_teaser_title">SubRadar Pro 智能实验室</string>
+    <string name="pro_teaser_summary">将符合条件的订阅转为年付预计每年可省：%1$s/年。%2$d 个服务已有涨价记录。</string>
+    <string name="pro_teaser_features">SubRadar Pro 包含：\n• 年付切换与退订假设节省模拟器\n• 累计涨价幅度与通胀追踪器\n• 家庭/合租共享方案席位分摊\n• AES-256-GCM 加密保险库 + 年度 PDF/CSV 报告</string>
+    <string name="action_explore_pro_plans">了解 Pro 方案</string>
+    <string name="sim_section_title">年度省钱假设模拟</string>
+    <string name="action_reset">重置</string>
+    <string name="sim_annual_saved">每年可省 %1$s</string>
+    <string name="sim_projected_burn">模拟后年支出：%1$s（原为 %2$s · -%3$s%%）</string>
+    <string name="sim_assumed_discount">预设年付折扣：%1$d%%</string>
+    <string name="sim_simulate_cancel">模拟退订</string>
+    <string name="sim_annual_switch">转年付 (-%1$s)</string>
+    <string name="hike_section_title">累计涨价追踪器</string>
+    <string name="hike_empty_state">暂无追踪记录。编辑订阅价格时将自动记录涨价历史。</string>
+    <string name="hike_zero_change" formatted="false">0% 无变动</string>
+    <string name="hike_baseline_current">初始 %1$s -&gt; 当前 %2$s（已记录 %3$d 次涨价）</string>
+    <string name="seats_empty_state">请先添加一个订阅，再进行家庭或合租席位分摊。</string>
+    <string name="seats_section_title">方案费用分摊</string>
+    <string name="seats_total_and_owner">总计：%1$s/月 · 你的份额（%2$d 席）：%3$s/月</string>
+    <string name="seats_unsettled_owed">本周期他人尚欠你的金额：%1$s</string>
+    <string name="seats_member_summary">%1$d 席 · %2$s%% · %3$s/周期</string>
+    <string name="seats_status_settled">已结清</string>
+    <string name="seats_status_owed">待结算</string>
+    <string name="action_remove">移除</string>
+    <string name="seats_member_name_label">成员姓名</string>
+    <string name="seats_count_label">席位数</string>
+    <string name="action_add">添加</string>
+    <string name="reports_section_title">%1$d 年度税务与支出报告</string>
+    <string name="reports_summary">预计年支出：%1$s · 已记录付款（%2$d 笔）：%3$s</string>
+    <string name="action_export_csv">导出 CSV</string>
+    <string name="share_annual_csv_title">导出年度 CSV</string>
+    <string name="action_export_pdf">导出 PDF</string>
+    <string name="share_annual_pdf_title">导出年度 PDF</string>
+    <string name="vault_section_title">AES-256-GCM 加密保险库</string>
+    <string name="vault_password_label">保险库密码（至少 6 位）</string>
+    <string name="action_encrypt_share_vault">加密并分享保险库</string>
+    <string name="share_encrypted_vault_title">保存加密保险库</string>
+    <string name="action_load_preview">加载预览</string>
+    <string name="vault_restore_json_label">粘贴加密保险库 JSON 以恢复</string>
+    <string name="action_decrypt_restore_vault">解密并恢复保险库</string>
+
+    <!-- AddEditSubscriptionSheet & SubscriptionDetailSheet -->
+    <string name="sheet_add_sub_title">添加订阅或试用</string>
+    <string name="sheet_edit_sub_title">编辑订阅</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_save">保存</string>
+    <string name="editor_quick_pick_presets">快速预设</string>
+    <string name="editor_service_name">服务名称</string>
+    <string name="editor_amount_label">金额 (%1$s)</string>
+    <string name="editor_annual_price_opt">年付价（选填）</string>
+    <string name="editor_currency_header">币种</string>
+    <string name="editor_category_header">分类</string>
+    <string name="editor_free_trial_tracker">免费试用追踪</string>
+    <string name="editor_free_trial_desc">在正式扣款前高亮显示试用倒计时</string>
+    <string name="editor_trial_days_label">试用将在 N 天后结束</string>
+    <string name="editor_next_renewal_days_label">下次续费在 N 天后</string>
+    <string name="editor_billing_cycle_header">计费周期</string>
+    <string name="editor_custom_interval_label">每隔 N 天重复</string>
+    <string name="editor_alert_lead_time">提前提醒：提前 %1$d 天</string>
+    <string name="editor_days_chip">%1$d天</string>
+    <string name="editor_household_seats">共享席位数：%1$d</string>
+    <string name="editor_notes_label">备注</string>
+    <string name="editor_checklist_step_label">退订步骤（选填）</string>
+    <string name="cd_remove_checklist_step">删除退订步骤</string>
+    <string name="detail_subtitle">%1$s · %2$s · 到期日 %3$s</string>
+    <string name="detail_cycle_charge">单周期费用</string>
+    <string name="detail_normalized_monthly">折合每月</string>
+    <string name="action_convert_mark_paid">转正并记为已付</string>
+    <string name="action_mark_paid">标记已付</string>
+    <string name="action_snooze_24h">推迟 24 小时</string>
+    <string name="action_resume">恢复</string>
+    <string name="action_pause">暂停</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_delete">删除</string>
+    <string name="detail_payment_log">付款记录</string>
+    <string name="detail_cancellation_checklist">退订检查清单</string>
+    <string name="detail_price_hike_history">涨价历史</string>
+    <string name="detail_hike_total_pill">累计 +%1$s%%</string>
+    <string name="action_unlock_pro">解锁 Pro</string>
+    <string name="detail_hike_tease">已记录 %1$d 次历史调价。升级 Pro 可查看完整时间线。</string>
+
+    <!-- AuthScreen -->
+    <string name="auth_title">SubRadar 云同步</string>
+    <string name="auth_continue_offline_full">不登录直接继续（离线模式）</string>
+    <string name="auth_hero_tag">可选云同步</string>
+    <string name="auth_hero_title">只同步账本，绝不连银行</string>
+    <string name="auth_hero_body" formatted="false">跨设备备份您的订阅、付款记录与偏好设置。SubRadar 始终坚持 100% 离线优先运行。</string>
+    <string name="auth_pill_zero_bank">零银行账号绑定</string>
+    <string name="auth_pill_isolated_vault">独立隔离云保险库</string>
+    <string name="auth_foss_title" formatted="false">100% 离线开源版本 (FOSS)</string>
+    <string name="auth_foss_body">此开源版本不含云账号、不含任何追踪器，也无网络权限。请使用 Pro 实验室中的 CSV 导出或 AES-256-GCM 加密保险库。</string>
+    <string name="action_continue_offline">离线继续</string>
+    <string name="auth_forgot_password">忘记密码？</string>
+    <string name="auth_create_account">创建账号</string>
+    <string name="auth_sign_in">登录</string>
+    <string name="auth_continue_google">使用 Google 继续</string>
+    <string name="auth_or_email">或使用邮箱</string>
+    <string name="auth_display_name_opt">显示名称（选填）</string>
+    <string name="auth_email_label">电子邮箱</string>
+    <string name="auth_password_label">密码</string>
+    <string name="cd_hide_password">隐藏密码</string>
+    <string name="cd_show_password">显示密码</string>
+    <string name="auth_reset_password_title">重置密码</string>
+    <string name="auth_reset_password_body">输入您的电子邮箱，我们将发送密码重置链接。</string>
+    <string name="auth_send_reset_link">发送重置链接</string>
+    <string name="auth_err_invalid_email">请输入有效的电子邮箱地址。</string>
+    <string name="auth_err_empty_password">请输入密码。</string>
+    <string name="auth_err_short_password">密码长度至少为 6 个字符。</string>
+
+    <!-- SubscriptionScreen -->
+    <string name="plans_screen_title">SubRadar 方案</string>
+    <string name="plan_monthly_title">月度 Pro</string>
+    <string name="plan_monthly_price">$2.99 / 月</string>
+    <string name="plan_monthly_subtitle">灵活按月订阅，随时可取消</string>
+    <string name="plan_yearly_title">年度 Pro</string>
+    <string name="plan_yearly_price">$19.99 / 年</string>
+    <string name="plan_yearly_subtitle">折合每月 $1.67</string>
+    <string name="plan_yearly_badge" formatted="false">省 44%</string>
+    <string name="plan_lifetime_title">终身保险库</string>
+    <string name="plan_lifetime_price">$39.99 买断</string>
+    <string name="plan_lifetime_subtitle">一次付费，永久拥有 Pro 工具</string>
+    <string name="plan_lifetime_badge">一次性买断</string>
+    <string name="plans_current_label">当前方案</string>
+    <string name="plans_badge_pro_active">PRO 已生效</string>
+    <string name="plans_badge_free_plan">免费方案</string>
+    <string name="plans_desc_pro">您已拥有假设省钱模拟器、涨价通胀追踪器、席位分摊及 AES-256-GCM 加密保险库的完整权限。</string>
+    <string name="plans_desc_free">核心订阅雷达、试用预警、30天日历及离线汇率转换器永久免费。</string>
+    <string name="plans_comparison_title">免费版 vs PRO 对比</string>
+    <string name="plans_free_group_title">永久免费（离线核心功能）</string>
+    <string name="plans_free_feat_1">无限量订阅、账单与免费试用记录</string>
+    <string name="plans_free_feat_2">月度与年度支出指标 + 分类占比条</string>
+    <string name="plans_free_feat_3">30天动态续费日历 &amp; 左滑/右滑记录付款</string>
+    <string name="plans_free_feat_4">多币种离线汇率换算 + CSV 导出</string>
+    <string name="plans_free_feat_5">桌面 Glance 小组件、应用快捷方式与通知快捷操作</string>
+    <string name="plans_pro_group_title">SubRadar Pro 智能实验室</string>
+    <string name="plans_pro_feat_1">年付切换与退订假设节省模拟器</string>
+    <string name="plans_pro_feat_2" formatted="false">涨价历史与累计通胀百分比追踪器</string>
+    <string name="plans_pro_feat_3">家庭与共享方案席位分摊管理</string>
+    <string name="plans_pro_feat_4">AES-256-GCM 加密保险库 + 年度 PDF 报告</string>
+    <string name="plans_choose_title">选择您的方案</string>
+    <string name="plans_cta_active">Pro 已激活 · %1$s</string>
+    <string name="plans_cta_continue">继续选择 %1$s</string>
+    <string name="plans_restore_purchases">恢复购买</string>
+    <string name="plans_manage_on_play">在 Play 商店管理</string>
+    <string name="legal_terms_title">服务条款</string>
+    <string name="legal_privacy_title">隐私政策</string>
+    <string name="legal_licenses_title">开源许可</string>
+    <string name="plans_coming_soon_title">SubRadar Pro (%1$s)</string>
+    <string name="plans_coming_soon_body">Google Play 购买功能将在应用商店正式上线后启用。您现在即可使用 Pro 预览体验全部 Pro 智能实验室功能。</string>
+    <string name="plans_preview_pro_now">立即体验 Pro 预览</string>
+    <string name="action_close">关闭</string>
+
+    <!-- Settings & Dialogs -->
+    <string name="settings_language_title">应用语言</string>
+    <string name="settings_language_change">更改</string>
+    <string name="settings_language_dialog_title">选择应用语言</string>
+    <string name="language_system_default">跟随系统</string>
+    <string name="settings_foss_card_title" formatted="false">100% 离线账本 · FOSS</string>
+    <string name="settings_foss_card_body">零云账号、零追踪器、零网络权限。可通过 CSV 导出或 AES-256-GCM 加密保险库进行本地备份。</string>
+    <string name="settings_open_local_vault">打开本地备份与保险库</string>
+    <string name="settings_account_card_title">账号与云端备份</string>
+    <string name="settings_account_card_body">可选登录以在多台设备间备份您的订阅与偏好设置。</string>
+    <string name="settings_sign_in_create">登录 / 创建账号</string>
+    <string name="settings_syncing">同步中...</string>
+    <string name="settings_sync_now">立即同步</string>
+    <string name="settings_log_out">退出登录</string>
+    <string name="settings_delete_account">删除账号</string>
+    <string name="settings_last_synced">上次同步 %1$s</string>
+    <string name="settings_not_synced">尚未同步</string>
+    <string name="settings_plan_title">订阅与方案</string>
+    <string name="settings_plan_badge_pro">PRO 方案</string>
+    <string name="settings_plan_badge_free">免费方案</string>
+    <string name="settings_plan_desc_pro">Pro 实验室工具、席位分摊与 AES-256 加密保险库已解锁。</string>
+    <string name="settings_plan_desc_free">核心追踪、试用提醒和汇率转换器已开启。探索 Pro 方案。</string>
+    <string name="settings_manage_plan_compare">管理方案与功能对比</string>
+    <string name="settings_fx_title">基准币种与离线汇率</string>
+    <string name="settings_fx_reset">重置汇率</string>
+    <string name="settings_fx_hint">点击下方任意汇率以编辑其离线美元换算报价：</string>
+    <string name="settings_alerts_title">提醒、小组件与快捷方式</string>
+    <string name="settings_pre_renewal_notifs">续费前提前通知</string>
+    <string name="settings_alert_lead_time">提前提醒天数</string>
+    <string name="settings_run_alert_check">立即检查续费提醒</string>
+    <string name="settings_appearance_title">外观与触感反馈</string>
+    <string name="settings_dynamic_color">Material You 动态取色</string>
+    <string name="settings_haptics_swipe">滑动时开启触觉反馈</string>
+    <string name="settings_data_privacy_title">数据与隐私</string>
+    <string name="settings_tracked_summary">已追踪 %1$d 条记录 · %2$s</string>
+    <string name="settings_clear_cache">清理缓存</string>
+    <string name="settings_reset_demo">恢复演示数据</string>
+    <string name="settings_clear_all_subs">清空所有订阅</string>
+    <string name="settings_about_title">关于与支持</string>
+    <string name="settings_rate_app">给应用评分</string>
+    <string name="settings_share_app">分享应用</string>
+    <string name="settings_send_feedback">发送反馈</string>
+    <string name="settings_version_line">SubRadar v%1$s (%2$d) · %3$s</string>
+    <string name="settings_dev_preview_title">开发者与预览选项</string>
+    <string name="cd_collapse_preview">收起预览选项</string>
+    <string name="cd_expand_preview">展开预览选项</string>
+    <string name="settings_pro_feature_preview">Pro 功能预览</string>
+    <string name="settings_pro_preview_unlocked">PRO 预览已解锁</string>
+    <string name="settings_free_tier_active">免费版运行中</string>
+    <string name="settings_dev_preview_desc">在本地测试省钱模拟器、涨价追踪器、席位分摊与 AES-256 保险库。</string>
+    <string name="share_subscriptions_csv_title">导出订阅 CSV</string>
+    <string name="share_app_text">使用 SubRadar 离线追踪订阅与免费试用：%1$s</string>
+    <string name="share_app_chooser">分享 SubRadar</string>
+    <string name="feedback_email_subject">SubRadar v%1$s (%2$s) 反馈</string>
+
+    <string name="dialog_clear_subs_title">清空所有订阅？</string>
+    <string name="dialog_clear_subs_body">这将清除本设备上所有的订阅、价格历史、付款记录和席位分摊数据。</string>
+    <string name="dialog_clear_subs_confirm">全部清空</string>
+    <string name="dialog_reset_demo_title">恢复演示数据？</string>
+    <string name="dialog_reset_demo_body">这将使用初始示例目录替换您当前的订阅数据。</string>
+    <string name="dialog_reset_demo_confirm">恢复演示</string>
+    <string name="dialog_clear_cache_title">清理导出缓存？</string>
+    <string name="dialog_clear_cache_body">清除应用缓存中存放的临时 CSV、PDF 和保险库文件。</string>
+    <string name="dialog_logout_title">退出云同步登录？</string>
+    <string name="dialog_logout_body">您的订阅、付款记录和偏好设置仍将安全保存在本设备上。重新登录前，云端备份将暂停。</string>
+    <string name="dialog_delete_step1_title">删除云端账号？</string>
+    <string name="dialog_delete_step1_body">这将永久删除您的 SubRadar 云端账号（%1$s）及云端的所有同步备份。除非您单独清理，否则本地离线订阅仍会保留。</string>
+    <string name="dialog_delete_current_user">当前用户</string>
+    <string name="action_continue">继续</string>
+    <string name="dialog_delete_step2_title">最终确认</string>
+    <string name="dialog_delete_step2_body">确定要永久删除您的云端账号和同步备份吗？此操作无法撤销。</string>
+    <string name="dialog_delete_deleting">正在删除...</string>
+    <string name="dialog_delete_permanently">永久删除</string>
+    <string name="dialog_keep_account">保留账号</string>
+    <string name="dialog_reauth_title">验证您的登录身份</string>
+    <string name="dialog_reauth_enter_password">请输入密码以确认删除。</string>
+    <string name="dialog_reauth_verifying">正在验证...</string>
+    <string name="dialog_reauth_google">使用 Google 验证</string>
+    <string name="dialog_reauth_verify_delete">验证并删除</string>
+    <string name="dialog_reauth_account_line">账号：%1$s</string>
+    <string name="dialog_reauth_confirm_password">确认密码</string>
+    <string name="cd_toggle_password_visibility">切换密码可见性</string>
+    <string name="dialog_fx_title">编辑 %1$s 离线汇率</string>
+    <string name="dialog_fx_body">1.00 美元 (USD) 折合 %1$s 数量：</string>
+    <string name="dialog_fx_save">保存汇率</string>
+
+    <string name="legal_privacy_body">SubRadar 将您的订阅、试用提醒、付款记录和家庭分摊数据全部本地存储在设备上。\n\n• 零银行登录：SubRadar 绝不索取银行凭据或邮箱读取权限。\n• FOSS 版本：不含任何分析统计、遥测或网络权限。\n• Google Play 云同步（可选）：仅当您选择使用 Google 或邮箱登录时，备份和偏好设置才会存储在 SubRadar 隔离的 Firebase 环境（sub-radar-c4yr3 / sub-radar）下。您可随时在“设置”中导出数据、退出登录或永久删除云账号。</string>
+    <string name="legal_terms_body">SubRadar 是一款基于 Apache License 2.0 协议提供的个人订阅与定期账单追踪工具。\n\n• 财务估算：支出汇总、汇率换算和省钱模拟均为基于您所配置金额和汇率的参考估算。\n• 您的数据您做主：请妥善保管本地备份以及 AES-256-GCM 加密保险库的密码。\n• 计费：可选的 Google Play 订阅将通过您的 Google Play 账号管理。</string>
+    <string name="legal_licenses_body">SubRadar 为开源软件（Apache License 2.0），基于以下项目构建：\n\n• Kotlin 与 kotlinx.coroutines / kotlinx.serialization (Apache 2.0)\n• Jetpack Compose、Material 3、Navigation 与 Glance (Apache 2.0)\n• AndroidX Room、DataStore 与 WorkManager (Apache 2.0)\n• 仅 Play 版：AndroidX Credentials 与 Firebase Android SDK (Apache 2.0)</string>
+
+    <!-- Widget, Notifications & PDF Export -->
+    <string name="widget_empty">未来 7 天内无续费或免费试用到期。</string>
+    <string name="widget_header_title">SUBRADAR · 7天雷达</string>
+    <string name="widget_burn_mo">%1$s/月</string>
+    <string name="widget_trial_alert_count">%1$d 个试用预警</string>
+    <string name="widget_due_today">今天</string>
+    <string name="widget_due_tomorrow">明天</string>
+    <string name="widget_due_in_days">%1$d 天后</string>
+    <string name="widget_trial_prefix">试用 · </string>
+    <string name="notif_due_today">今天</string>
+    <string name="notif_due_tomorrow">明天</string>
+    <string name="notif_due_in_days">%1$d 天后</string>
+    <string name="notif_trial_title">试用%1$s到期：%2$s</string>
+    <string name="notif_renewal_title">%1$s续费：%2$s</string>
+    <string name="notif_trial_body">若未取消将扣款 %1$s。点击查看退订清单。</string>
+    <string name="notif_renewal_body">计划扣款：%1$s。滑动或点击下方操作。</string>
+    <string name="notif_action_mark_paid">标记已付</string>
+    <string name="notif_action_snooze_24h">推迟 24 小时</string>
+    <string name="notif_action_cancel_checklist">退订清单</string>
+    <string name="notif_logged_from_notification">通过通知记录</string>
+    <string name="pdf_report_title">SubRadar 年度支出报告 (%1$d)</string>
+    <string name="pdf_generated_line">生成于 %1$s · 基准币种：%2$s</string>
+    <string name="pdf_projected_commitment">预计年度总支出：%1$s</string>
+    <string name="pdf_logged_payments">已记录付款 (%1$d 笔)：%2$s</string>
+    <string name="pdf_category_breakdown">分类明细</string>
+    <string name="pdf_category_row">%1$s — 预计 %2$s | 已付 %3$s (%4$d 笔)</string>
+    <string name="pdf_recent_payments">近期已记录付款</string>
+
+    <!-- ViewModel & ActionHandler Messages -->
+    <string name="msg_saved_sub">已保存 %1$s</string>
+    <string name="msg_logged_payment">已记录 %1$s 的付款</string>
+    <string name="msg_snoozed_24h">已将 %1$s 推迟 24 小时</string>
+    <string name="msg_status_marked">已将 %1$s 标记为%2$s</string>
+    <string name="msg_subscription_removed">已移除订阅</string>
+    <string name="msg_pro_preview_enabled">已开启 Pro 预览</string>
+    <string name="msg_switched_to_free">已切换至免费版</string>
+    <string name="msg_purchases_checked">已检查购买状态 — 当前方案：%1$s</string>
+    <string name="msg_tier_pro">Pro</string>
+    <string name="msg_tier_free">免费</string>
+    <string name="msg_fx_rates_reset">汇率已重置为离线默认值</string>
+    <string name="msg_alerts_evaluated">已检查 %1$d 条即将到期的续费/试用提醒</string>
+    <string name="msg_starter_restored">已恢复初始示例目录</string>
+    <string name="msg_all_subs_cleared">已清空所有订阅</string>
+    <string name="msg_cleared_cache_count">已清理 %1$d 个导出缓存文件</string>
+    <string name="msg_cache_already_clean">导出缓存已是空的</string>
+    <string name="msg_err_invalid_sub_draft">请输入有效的服务名称和正数金额。</string>
+    <string name="msg_err_empty_seat_member">请输入家庭成员姓名。</string>
+    <string name="msg_added_seat_member">已将 %1$s 添加到方案分摊</string>
+    <string name="msg_vault_created">已创建 AES-256-GCM 加密保险库</string>
+    <string name="msg_err_vault_encrypt">保险库加密失败</string>
+    <string name="msg_vault_restored">已从保险库恢复 %1$d 个订阅</string>
+    <string name="msg_err_vault_decrypt">密码错误或保险库数据无效</string>
+    <string name="msg_signed_in_as">已登录为 %1$s</string>
+    <string name="msg_welcome_back">欢迎回来，%1$s</string>
+    <string name="msg_account_created">已为 %1$s 创建账号</string>
+    <string name="msg_password_reset_sent">若账号存在，已发送密码重置邮件。</string>
+    <string name="msg_err_password_reset">无法发送密码重置邮件。</string>
+    <string name="msg_err_sign_in_to_sync">请先登录再同步账本到云端。</string>
+    <string name="msg_cloud_backup_synced">云端备份已同步</string>
+    <string name="msg_err_cloud_sync">暂时无法完成云同步。</string>
+    <string name="msg_signed_out">已退出登录。您的本地订阅仍安全保存在本设备上。</string>
+    <string name="msg_err_google_reauth">Google 验证失败。</string>
+    <string name="msg_err_password_reauth">密码验证失败。</string>
+    <string name="msg_err_auth_failed">无法完成身份验证。</string>
+    <string name="msg_cloud_account_deleted">云端账号已删除。您的本地账本仍保留离线状态。</string>
+</resources>

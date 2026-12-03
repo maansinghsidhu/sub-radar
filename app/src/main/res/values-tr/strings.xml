@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SubRadar</string>
+    <string name="widget_description">Önümüzdeki 7 günlük yenilemeler, ücretsiz deneme uyarıları ve aylık harcama.</string>
+    <string name="shortcut_add_trial_short">Deneme Ekle</string>
+    <string name="shortcut_add_trial_long">Ücretsiz Deneme Ekle</string>
+    <string name="shortcut_add_sub_short">Abone Ekle</string>
+    <string name="shortcut_add_sub_long">Abonelik Ekle</string>
+    <string name="notification_channel_name">Yenileme ve Deneme Uyarıları</string>
+    <string name="notification_channel_description">Yinelenen abonelikler veya ücretsiz denemeler yenilenmeden önce çevrimdışı hatırlatıcılar.</string>
+
+    <!-- AppRoot & Navigation -->
+    <string name="tier_badge_pro">PRO</string>
+    <string name="tier_badge_offline">ÇEVRİMDIŞI</string>
+    <string name="nav_radar">Radar</string>
+    <string name="nav_bills">Faturalar</string>
+    <string name="nav_pro_lab">Pro Lab</string>
+    <string name="nav_settings">Ayarlar</string>
+    <string name="cd_add_subscription_or_trial">Abonelik veya Ücretsiz Deneme Ekle</string>
+    <string name="cd_back">Geri</string>
+
+    <!-- BillingCycle -->
+    <string name="cycle_weekly">Haftalık</string>
+    <string name="cycle_biweekly">İki Haftalık</string>
+    <string name="cycle_monthly">Aylık</string>
+    <string name="cycle_quarterly">Üç Aylık</string>
+    <string name="cycle_yearly">Yıllık</string>
+    <string name="cycle_custom_days">Özel Gün</string>
+    <string name="cycle_short_weekly">/hf</string>
+    <string name="cycle_short_biweekly">/2hf</string>
+    <string name="cycle_short_monthly">/ay</string>
+    <string name="cycle_short_quarterly">/3ay</string>
+    <string name="cycle_short_yearly">/yıl</string>
+    <string name="cycle_short_custom_days">/özel</string>
+
+    <!-- SubscriptionCategory -->
+    <string name="category_streaming">Yayın ve Medya</string>
+    <string name="category_cloud_ai">Bulut ve Yapay Zeka</string>
+    <string name="category_productivity">Üretkenlik</string>
+    <string name="category_gaming">Oyun</string>
+    <string name="category_utilities_bills">Hizmetler ve Faturalar</string>
+    <string name="category_fitness_health">Fitness ve Sağlık</string>
+    <string name="category_news_learning">Haber ve Eğitim</string>
+    <string name="category_finance_other">Finans ve Diğer</string>
+    <string name="category_short_streaming">Yayın</string>
+    <string name="category_short_cloud_ai">Bulut</string>
+    <string name="category_short_productivity">Üretkenlik</string>
+    <string name="category_short_gaming">Oyun</string>
+    <string name="category_short_utilities_bills">Hizmetler</string>
+    <string name="category_short_fitness_health">Fitness</string>
+    <string name="category_short_news_learning">Haber</string>
+    <string name="category_short_finance_other">Finans</string>
+
+    <!-- SubscriptionStatus -->
+    <string name="status_active">Aktif</string>
+    <string name="status_free_trial">Ücretsiz Deneme</string>
+    <string name="status_paused">Duraklatıldı</string>
+    <string name="status_cancelled">İptal Edildi</string>
+
+    <!-- DarkModePreference -->
+    <string name="dark_mode_system">Sistem</string>
+    <string name="dark_mode_light">Açık</string>
+    <string name="dark_mode_dark">Koyu</string>
+
+    <!-- AuthProvider & CloudSyncStatus -->
+    <string name="auth_provider_none">Çevrimdışı</string>
+    <string name="auth_provider_local_preview">Yerel Önizleme</string>
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_email">E-posta</string>
+    <string name="sync_status_idle">Hazır</string>
+    <string name="sync_status_syncing">Eşitleniyor</string>
+    <string name="sync_status_synced">Eşitlendi</string>
+    <string name="sync_status_error">Dikkat Gerekiyor</string>
+    <string name="sync_status_offline_only">Yalnızca Çevrimdışı</string>
+
+    <!-- ProLabTab, BillsStatusFilter, RadarWindowFilter -->
+    <string name="pro_tab_simulator">Simülatör</string>
+    <string name="pro_tab_inflation">Fiyat Artışları</string>
+    <string name="pro_tab_seats">Kişi Paylaşımı</string>
+    <string name="pro_tab_reports">Raporlar ve Kasa</string>
+    <string name="bills_filter_all">Tümü</string>
+    <string name="bills_filter_active">Aktif</string>
+    <string name="bills_filter_trials">Denemeler</string>
+    <string name="bills_filter_paused">Duraklatıldı</string>
+    <string name="bills_filter_cancelled">İptal</string>
+    <string name="radar_filter_all_upcoming">Tüm Yaklaşanlar</string>
+    <string name="radar_filter_trials_only">Ücretsiz Denemeler</string>
+    <string name="radar_filter_seven_days">Önümüzdeki 7 Gün</string>
+
+    <!-- RadarVisuals -->
+    <string name="burn_active_paid_count">%1$d aktif ücretli</string>
+    <string name="burn_trials_pending">%1$d deneme (+%2$s/ay bekliyor)</string>
+    <string name="burn_header_annual">YILLIK TAAHHÜT</string>
+    <string name="burn_header_monthly">AYLIK HARCAMA DEFTERİ</string>
+    <string name="burn_toggle_annual">YILLIK · DEĞİŞTİR</string>
+    <string name="burn_toggle_monthly">AYLIK · DEĞİŞTİR</string>
+    <string name="category_legend_item">%1$s %2$d%%</string>
+    <string name="radar_strip_title">30 GÜNLÜK YENİLEME ŞERİDİ</string>
+    <string name="radar_strip_filtered">FİLTRE: %1$s (TEMİZLE)</string>
+    <string name="calendar_today">BUGÜN</string>
+    <string name="cd_mark_paid">Ödendi İşaretle</string>
+    <string name="swipe_to_log_payment">ÖDEMEYİ KAYDETMEK İÇİN KAYDIRIN</string>
+    <string name="approx_monthly_base">≈ %1$s/ay</string>
+    <string name="pill_trial_today">DENEME BUGÜN</string>
+    <string name="pill_trial_days_left">DENEME · %1$dG KALDI</string>
+    <string name="pill_seats_count">%1$d KİŞİ</string>
+    <string name="pill_hike_percent">+%1$d%% ARTIŞ</string>
+    <string name="cd_snooze_24h">24 saat ertele</string>
+    <string name="action_snooze">Ertele</string>
+    <string name="cd_log_payment">Ödeme Kaydet</string>
+    <string name="action_paid">Ödendi</string>
+    <string name="cd_urgent_trial">Acil ücretsiz deneme bitişi</string>
+    <string name="urgent_trial_banner_title">%1$d DENEME YAKINDA BİTİYOR</string>
+    <string name="urgent_trial_banner_body">%1$s %2$d gün içinde ücretliye dönecek — iptal listesi için dokunun</string>
+    <string name="due_overdue">%1$dg gecikti (%2$s)</string>
+    <string name="due_today">Bugün ödenecek (%1$s)</string>
+    <string name="due_tomorrow">Yarın ödenecek (%1$s)</string>
+    <string name="due_in_days">%1$dg içinde (%2$s)</string>
+    <string name="subtitle_category_countdown">%1$s · %2$s</string>
+
+    <!-- RadarScreen & BillsScreen -->
+    <string name="empty_radar_title">Bu pencerede yenileme yok</string>
+    <string name="empty_radar_body">Yaklaşan ödemeleri çevrimdışı takip etmek için bir abonelik veya ücretsiz deneme ekleyin.</string>
+    <string name="action_add_subscription">Abonelik Ekle</string>
+    <string name="bills_search_label">Abonelik veya not ara</string>
+    <string name="bills_quick_pick_title">HIZLI ŞABLONLAR</string>
+    <string name="empty_bills_title">Eşleşen abonelik yok</string>
+    <string name="empty_bills_body">Filtreleri temizlemeyi deneyin veya yeni bir abonelik ya da ücretsiz deneme ekleyin.</string>
+
+    <!-- ProLabScreen & ProLabTools -->
+    <string name="pro_banner_active">PRO PLAN AKTİF</string>
+    <string name="pro_banner_free">ÜCRETSİZ PLAN · PRO MEVCUT</string>
+    <string name="pro_banner_desc_active">Tasarruf Simülatörü, Enflasyon Takipçisi, Kişi Paylaşımı ve AES-256 Kasa açık.</string>
+    <string name="pro_banner_desc_free">Tasarruf Simülatörü, Enflasyon Takipçisi, Kişi Paylaşımı ve Şifreli Kasayı açın.</string>
+    <string name="action_view_pro">Pro\'yu Gör</string>
+    <string name="action_manage_plan">Planı Yönet</string>
+    <string name="pro_teaser_title">SubRadar Pro Akıllı Laboratuvar</string>
+    <string name="pro_teaser_summary">Uygun planları değiştirerek tahmini yıllık tasarruf: %1$s/yıl. %2$d hizmette fiyat artışı kaydedildi.</string>
+    <string name="pro_teaser_features">SubRadar Pro içeriği:\n• Yıllık Faturalandırma ve İptal Tasarruf Simülatörü\n• Kümülatif Fiyat Artışı Enflasyon Takipçisi\n• Aile ve Ortak Plan Kişi Paylaşımı\n• AES-256-GCM Şifreli Kasa + Yıllık PDF/CSV Raporları</string>
+    <string name="action_explore_pro_plans">Pro Planlarını İncele</string>
+    <string name="sim_section_title">YILLIK TASARRUF SİMÜLASYONU</string>
+    <string name="action_reset">Sıfırla</string>
+    <string name="sim_annual_saved">Yılda %1$s tasarruf</string>
+    <string name="sim_projected_burn">Öngörülen yıllık harcama: %1$s (önceki %2$s · -%3$s%%)</string>
+    <string name="sim_assumed_discount">Varsayılan yıllık indirim: %1$d%%</string>
+    <string name="sim_simulate_cancel">İptali simüle et</string>
+    <string name="sim_annual_switch">Yıllık (-%1$s)</string>
+    <string name="hike_section_title">KÜMÜLATİF FİYAT ARTIŞI TAKİPÇİSİ</string>
+    <string name="hike_empty_state">Henüz izlenen abonelik yok. Bir planı düzenlediğinizde fiyat değişiklikleri otomatik kaydedilir.</string>
+    <string name="hike_zero_change" formatted="false">0% DEĞİŞİM</string>
+    <string name="hike_baseline_current">Başlangıç %1$s -&gt; Güncel %2$s (%3$d artış kaydedildi)</string>
+    <string name="seats_empty_state">Aile veya ortak plan kişilerini bölmek için önce bir abonelik ekleyin.</string>
+    <string name="seats_section_title">PLAN MALİYET PAYLAŞIMI</string>
+    <string name="seats_total_and_owner">Toplam: %1$s/ay · Payınız (%2$d kişi): %3$s/ay</string>
+    <string name="seats_unsettled_owed">Size ödenmesi gereken kalan dönem tutarı: %1$s</string>
+    <string name="seats_member_summary">%1$d kişi · %2$s%% · %3$s/dönem</string>
+    <string name="seats_status_settled">Ödendi</string>
+    <string name="seats_status_owed">Borçlu</string>
+    <string name="action_remove">Kaldır</string>
+    <string name="seats_member_name_label">Üye Adı</string>
+    <string name="seats_count_label">Kişi</string>
+    <string name="action_add">Ekle</string>
+    <string name="reports_section_title">%1$d VERGİ VE HARCAMA RAPORU</string>
+    <string name="reports_summary">Öngörülen Yıllık: %1$s · Kaydedilen Ödemeler (%2$d): %3$s</string>
+    <string name="action_export_csv">CSV Dışa Aktar</string>
+    <string name="share_annual_csv_title">Yıllık CSV Dışa Aktar</string>
+    <string name="action_export_pdf">PDF Dışa Aktar</string>
+    <string name="share_annual_pdf_title">Yıllık PDF Dışa Aktar</string>
+    <string name="vault_section_title">AES-256-GCM ŞİFRELİ KASA</string>
+    <string name="vault_password_label">Kasa Parolası (en az 6 karakter)</string>
+    <string name="action_encrypt_share_vault">Şifrele ve Kasayı Paylaş</string>
+    <string name="share_encrypted_vault_title">Şifreli Kasayı Kaydet</string>
+    <string name="action_load_preview">Önizleme Yükle</string>
+    <string name="vault_restore_json_label">Geri yüklemek için Şifreli Kasa JSON\'unu yapıştırın</string>
+    <string name="action_decrypt_restore_vault">Şifreyi Çöz ve Geri Yükle</string>
+
+    <!-- AddEditSubscriptionSheet & SubscriptionDetailSheet -->
+    <string name="sheet_add_sub_title">Abonelik veya Deneme Ekle</string>
+    <string name="sheet_edit_sub_title">Aboneliği Düzenle</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_save">Kaydet</string>
+    <string name="editor_quick_pick_presets">HIZLI ÖN AYARLAR</string>
+    <string name="editor_service_name">Hizmet Adı</string>
+    <string name="editor_amount_label">Tutar (%1$s)</string>
+    <string name="editor_annual_price_opt">Yıllık Fiyat (İsteğe bağlı)</string>
+    <string name="editor_currency_header">PARA BİRİMİ</string>
+    <string name="editor_category_header">KATEGORİ</string>
+    <string name="editor_free_trial_tracker">Ücretsiz Deneme Takipçisi</string>
+    <string name="editor_free_trial_desc">Faturalandırma başlamadan önce geri sayımı vurgular</string>
+    <string name="editor_trial_days_label">Deneme N gün içinde bitiyor</string>
+    <string name="editor_next_renewal_days_label">Sonraki yenileme N gün içinde</string>
+    <string name="editor_billing_cycle_header">FATURA DÖNGÜSÜ</string>
+    <string name="editor_custom_interval_label">Her N günde bir tekrarla</string>
+    <string name="editor_alert_lead_time">Uyarı süresi: %1$dg önce</string>
+    <string name="editor_days_chip">%1$dg</string>
+    <string name="editor_household_seats">Ortak kişi sayısı: %1$d</string>
+    <string name="editor_notes_label">Notlar</string>
+    <string name="editor_checklist_step_label">İptal adımı (isteğe bağlı)</string>
+    <string name="cd_remove_checklist_step">Adımı kaldır</string>
+    <string name="detail_subtitle">%1$s · %2$s · Tarih %3$s</string>
+    <string name="detail_cycle_charge">DÖNEM TUTARI</string>
+    <string name="detail_normalized_monthly">AYLIK KARŞILIK</string>
+    <string name="action_convert_mark_paid">Dönüştür ve Ödendi İşaretle</string>
+    <string name="action_mark_paid">Ödendi İşaretle</string>
+    <string name="action_snooze_24h">24s Ertele</string>
+    <string name="action_resume">Sürdür</string>
+    <string name="action_pause">Duraklat</string>
+    <string name="action_edit">Düzenle</string>
+    <string name="action_delete">Sil</string>
+    <string name="detail_payment_log">ÖDEME GEÇMİŞİ</string>
+    <string name="detail_cancellation_checklist">İPTAL KONTROL LİSTESİ</string>
+    <string name="detail_price_hike_history">FİYAT ARTIŞ GEÇMİŞİ</string>
+    <string name="detail_hike_total_pill">TOPLAM +%1$s%%</string>
+    <string name="action_unlock_pro">Pro\'yu Aç</string>
+    <string name="detail_hike_tease">%1$d fiyat değişikliği kaydedildi. Tüm zaman çizelgesini görmek için Pro\'ya yükseltin.</string>
+
+    <!-- AuthScreen -->
+    <string name="auth_title">SubRadar Bulut</string>
+    <string name="auth_continue_offline_full">Hesap Olmadan Devam Et (Çevrimdışı Mod)</string>
+    <string name="auth_hero_tag">İSTEĞE BAĞLI BULUT EŞİTLEME</string>
+    <string name="auth_hero_title">Defterinizi eşitleyin, bankanızı değil</string>
+    <string name="auth_hero_body" formatted="false">Abonelikleri, ödeme geçmişini ve tercihleri cihazlar arasında yedekleyin. SubRadar her zaman %100 çevrimdışı öncelikli çalışır.</string>
+    <string name="auth_pill_zero_bank">BANKA GİRİŞİ YOK</string>
+    <string name="auth_pill_isolated_vault">İZOLASYONLU BULUT KASASI</string>
+    <string name="auth_foss_title" formatted="false">%100 ÇEVRİMDIŞI FOSS SÜRÜMÜ</string>
+    <string name="auth_foss_body">Bu açık kaynak sürümde bulut hesabı, izleyici ve internet izni yoktur. Taşınabilir yedekler için CSV Dışa Aktarma veya Pro Lab\'daki AES-256-GCM Kasayı kullanın.</string>
+    <string name="action_continue_offline">Çevrimdışı Devam Et</string>
+    <string name="auth_forgot_password">Parolanızı mı unuttunuz?</string>
+    <string name="auth_create_account">Hesap Oluştur</string>
+    <string name="auth_sign_in">Giriş Yap</string>
+    <string name="auth_continue_google">Google ile Devam Et</string>
+    <string name="auth_or_email">VEYA E-POSTA KULLANIN</string>
+    <string name="auth_display_name_opt">Görünen Ad (İsteğe bağlı)</string>
+    <string name="auth_email_label">E-posta Adresi</string>
+    <string name="auth_password_label">Parola</string>
+    <string name="cd_hide_password">Parolayı gizle</string>
+    <string name="cd_show_password">Parolayı göster</string>
+    <string name="auth_reset_password_title">Parolayı Sıfırla</string>
+    <string name="auth_reset_password_body">E-posta adresinizi girin, size parola sıfırlama bağlantısı gönderelim.</string>
+    <string name="auth_send_reset_link">Sıfırlama Bağlantısı Gönder</string>
+    <string name="auth_err_invalid_email">Lütfen geçerli bir e-posta adresi girin.</string>
+    <string name="auth_err_empty_password">Lütfen parolanızı girin.</string>
+    <string name="auth_err_short_password">Parola en az 6 karakter olmalıdır.</string>
+
+    <!-- SubscriptionScreen -->
+    <string name="plans_screen_title">SubRadar Planları</string>
+    <string name="plan_monthly_title">Aylık Pro</string>
+    <string name="plan_monthly_price">$2.99 / ay</string>
+    <string name="plan_monthly_subtitle">Esnek aylık erişim, istediğiniz zaman iptal edin</string>
+    <string name="plan_yearly_title">Yıllık Pro</string>
+    <string name="plan_yearly_price">$19.99 / yıl</string>
+    <string name="plan_yearly_subtitle">Aylık $1.67 karşılığı</string>
+    <string name="plan_yearly_badge" formatted="false">%44 TASARRUF</string>
+    <string name="plan_lifetime_title">Ömür Boyu Kasa</string>
+    <string name="plan_lifetime_price">$39.99 tek seferlik</string>
+    <string name="plan_lifetime_subtitle">Bir kez ödeyin, Pro araçlarına sonsuza dek sahip olun</string>
+    <string name="plan_lifetime_badge">TEK SEFERLİK</string>
+    <string name="plans_current_label">MEVCUT PLAN</string>
+    <string name="plans_badge_pro_active">PRO AKTİF</string>
+    <string name="plans_badge_free_plan">ÜCRETSİZ PLAN</string>
+    <string name="plans_desc_pro">Tasarruf Simülatörü, Fiyat Artışı Takipçisi, Kişi Paylaşımı ve AES-256-GCM Şifreli Kasaya tam erişiminiz var.</string>
+    <string name="plans_desc_free">Temel abonelik radarı, deneme uyarıları, 30 günlük takvim ve FX dönüştürücü sonsuza dek ücretsizdir.</string>
+    <string name="plans_comparison_title">ÜCRETSİZ VE PRO KARŞILAŞTIRMASI</string>
+    <string name="plans_free_group_title">Sonsuza Dek Ücretsiz (Çevrimdışı Çekirdek)</string>
+    <string name="plans_free_feat_1">Sınırsız abonelik, fatura ve ücretsiz deneme</string>
+    <string name="plans_free_feat_2">Aylık ve yıllık harcama göstergeleri + kategori çubuğu</string>
+    <string name="plans_free_feat_3">30 günlük yenileme takvimi ve kaydırarak ödeme</string>
+    <string name="plans_free_feat_4">Çoklu para birimi FX dönüştürücü + CSV dışa aktarma</string>
+    <string name="plans_free_feat_5">Glance Ana Ekran Widget\'ı, Uygulama Kısayolları ve bildirim eylemleri</string>
+    <string name="plans_pro_group_title">SubRadar Pro Akıllı Laboratuvar</string>
+    <string name="plans_pro_feat_1">Yıllık Faturalandırma ve İptal Tasarruf Simülatörü</string>
+    <string name="plans_pro_feat_2" formatted="false">Fiyat Artışı Geçmişi ve Kümülatif Enflasyon % Takipçisi</string>
+    <string name="plans_pro_feat_3">Aile ve Ortak Plan Kişi Paylaşımı</string>
+    <string name="plans_pro_feat_4">AES-256-GCM Şifreli Kasa + Yıllık PDF Raporları</string>
+    <string name="plans_choose_title">PLANINIZI SEÇİN</string>
+    <string name="plans_cta_active">Pro Aktif · %1$s</string>
+    <string name="plans_cta_continue">%1$s ile Devam Et</string>
+    <string name="plans_restore_purchases">Satın Alımları Geri Yükle</string>
+    <string name="plans_manage_on_play">Play\'de Yönet</string>
+    <string name="legal_terms_title">Hizmet Koşulları</string>
+    <string name="legal_privacy_title">Gizlilik Politikası</string>
+    <string name="legal_licenses_title">Açık Kaynak Lisansları</string>
+    <string name="plans_coming_soon_title">SubRadar Pro (%1$s)</string>
+    <string name="plans_coming_soon_body">Google Play satın alımları mağaza lansmanında etkinleştirilecektir. Pro Önizleme ile tüm Pro özelliklerini hemen deneyebilirsiniz.</string>
+    <string name="plans_preview_pro_now">Pro\'yu Şimdi Önizle</string>
+    <string name="action_close">Kapat</string>
+
+    <!-- Settings & Dialogs -->
+    <string name="settings_language_title">Uygulama Dili</string>
+    <string name="settings_language_change">Değiştir</string>
+    <string name="settings_language_dialog_title">Uygulama Dilini Seçin</string>
+    <string name="language_system_default">Sistem Varsayılanı</string>
+    <string name="settings_foss_card_title" formatted="false">%100 ÇEVRİMDIŞI DEFTER · FOSS</string>
+    <string name="settings_foss_card_body">Bulut hesabı, izleyici ve ağ izni yok. CSV Dışa Aktarma veya AES-256-GCM Şifreli Kasa ile yerel yedek alın.</string>
+    <string name="settings_open_local_vault">Yerel Yedek ve Kasayı Aç</string>
+    <string name="settings_account_card_title">HESAP VE BULUT YEDEKLEME</string>
+    <string name="settings_account_card_body">Aboneliklerinizi ve tercihlerinizi cihazlar arasında yedeklemek için isteğe bağlı giriş yapın.</string>
+    <string name="settings_sign_in_create">Giriş Yap / Hesap Oluştur</string>
+    <string name="settings_syncing">Eşitleniyor...</string>
+    <string name="settings_sync_now">Şimdi Eşitle</string>
+    <string name="settings_log_out">Çıkış Yap</string>
+    <string name="settings_delete_account">Hesabı Sil</string>
+    <string name="settings_last_synced">Son eşitleme %1$s</string>
+    <string name="settings_not_synced">Henüz eşitlenmedi</string>
+    <string name="settings_plan_title">ABONELİK VE PLAN</string>
+    <string name="settings_plan_badge_pro">PRO PLAN</string>
+    <string name="settings_plan_badge_free">ÜCRETSİZ PLAN</string>
+    <string name="settings_plan_desc_pro">Pro Lab araçları, Kişi Paylaşımı ve AES-256 Şifreli Kasa açık.</string>
+    <string name="settings_plan_desc_free">Temel takip, deneme uyarıları ve FX dönüştürücü etkin. Pro planları keşfedin.</string>
+    <string name="settings_manage_plan_compare">Planı Yönet ve Özellikleri Karşılaştır</string>
+    <string name="settings_fx_title">ANA PARA BİRİMİ VE ÇEVRİMDIŞI KUR</string>
+    <string name="settings_fx_reset">Kurları Sıfırla</string>
+    <string name="settings_fx_hint">Çevrimdışı USD kurunu düzenlemek için aşağıdaki bir orana dokunun:</string>
+    <string name="settings_alerts_title">UYARILAR, WİDGET VE KISAYOLLAR</string>
+    <string name="settings_pre_renewal_notifs">Yenileme öncesi bildirimler</string>
+    <string name="settings_alert_lead_time">Uyarı süresi</string>
+    <string name="settings_run_alert_check">Yenileme Uyarılarını Şimdi Kontrol Et</string>
+    <string name="settings_appearance_title">GÖRÜNÜM VE DOKUNSAL GERİ BİLDİRİM</string>
+    <string name="settings_dynamic_color">Material You dinamik renk</string>
+    <string name="settings_haptics_swipe">Kaydırmada dokunsal titreşim</string>
+    <string name="settings_data_privacy_title">VERİ VE GİZLİLİK</string>
+    <string name="settings_tracked_summary">%1$d izlenen kayıt · %2$s</string>
+    <string name="settings_clear_cache">Önbelleği Temizle</string>
+    <string name="settings_reset_demo">Demoyu Sıfırla</string>
+    <string name="settings_clear_all_subs">Tüm Abonelikleri Temizle</string>
+    <string name="settings_about_title">HAKKINDA VE DESTEK</string>
+    <string name="settings_rate_app">Uygulamayı Puanla</string>
+    <string name="settings_share_app">Uygulamayı Paylaş</string>
+    <string name="settings_send_feedback">Geri Bildirim Gönder</string>
+    <string name="settings_version_line">SubRadar v%1$s (%2$d) · %3$s</string>
+    <string name="settings_dev_preview_title">GELİŞTİRİCİ VE ÖNİZLEME SEÇENEKLERİ</string>
+    <string name="cd_collapse_preview">Önizleme seçeneklerini daralt</string>
+    <string name="cd_expand_preview">Önizleme seçeneklerini genişlet</string>
+    <string name="settings_pro_feature_preview">Pro Özellik Önizlemesi</string>
+    <string name="settings_pro_preview_unlocked">PRO ÖNİZLEME AÇIK</string>
+    <string name="settings_free_tier_active">ÜCRETSİZ KATMAN AKTİF</string>
+    <string name="settings_dev_preview_desc">Tasarruf Simülatörü, Fiyat Artış Takibi, Kişi Paylaşımı ve AES-256 Kasayı yerel olarak test edin.</string>
+    <string name="share_subscriptions_csv_title">Abonelikleri CSV Olarak Dışa Aktar</string>
+    <string name="share_app_text">SubRadar ile abonelikleri ve ücretsiz denemeleri çevrimdışı takip edin: %1$s</string>
+    <string name="share_app_chooser">SubRadar\'ı Paylaş</string>
+    <string name="feedback_email_subject">SubRadar v%1$s (%2$s) Geri Bildirimi</string>
+
+    <string name="dialog_clear_subs_title">Tüm Abonelikler Temizlensin mi?</string>
+    <string name="dialog_clear_subs_body">Bu işlem cihazınızdaki tüm abonelikleri, fiyat geçmişini, ödeme kayıtlarını ve kişi paylaşımlarını siler.</string>
+    <string name="dialog_clear_subs_confirm">Tümünü Temizle</string>
+    <string name="dialog_reset_demo_title">Demo Kataloğu Geri Yüklensin mi?</string>
+    <string name="dialog_reset_demo_body">Mevcut aboneliklerinizi başlangıç örnek kataloğuyla değiştirir.</string>
+    <string name="dialog_reset_demo_confirm">Demoyu Sıfırla</string>
+    <string name="dialog_clear_cache_title">Dışa Aktarma Önbelleği Temizlensin mi?</string>
+    <string name="dialog_clear_cache_body">Uygulama önbelleğinde saklanan geçici CSV, PDF ve kasa dosyalarını siler.</string>
+    <string name="dialog_logout_title">Bulut Eşitlemeden Çıkış Yapılsın mı?</string>
+    <string name="dialog_logout_body">Abonelikleriniz, ödeme kayıtlarınız ve tercihleriniz bu cihazda güvende kalır. Tekrar giriş yapana kadar bulut yedekleme duraklatılır.</string>
+    <string name="dialog_delete_step1_title">Bulut Hesabı Silinsin mi?</string>
+    <string name="dialog_delete_step1_body">Bu işlem SubRadar bulut hesabınızı (%1$s) ve buluttaki tüm eşitlenmiş yedekleri kalıcı olarak siler. Ayrı olarak temizlemedikçe yerel abonelikleriniz çevrimdışı kalır.</string>
+    <string name="dialog_delete_current_user">mevcut kullanıcı</string>
+    <string name="action_continue">Devam Et</string>
+    <string name="dialog_delete_step2_title">Son Onay</string>
+    <string name="dialog_delete_step2_body">Bulut hesabınızı ve eşitlenmiş yedeklerinizi kalıcı olarak silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</string>
+    <string name="dialog_delete_deleting">Siliniyor...</string>
+    <string name="dialog_delete_permanently">Kalıcı Olarak Sil</string>
+    <string name="dialog_keep_account">Hesabı Koru</string>
+    <string name="dialog_reauth_title">Girişinizi Doğrulayın</string>
+    <string name="dialog_reauth_enter_password">Silme işlemini onaylamak için parolanızı girin.</string>
+    <string name="dialog_reauth_verifying">Doğrulanıyor...</string>
+    <string name="dialog_reauth_google">Google ile Doğrula</string>
+    <string name="dialog_reauth_verify_delete">Doğrula ve Sil</string>
+    <string name="dialog_reauth_account_line">Hesap: %1$s</string>
+    <string name="dialog_reauth_confirm_password">Parolayı Onayla</string>
+    <string name="cd_toggle_password_visibility">Parola görünürlüğünü aç/kapat</string>
+    <string name="dialog_fx_title">%1$s Çevrimdışı Kurunu Düzenle</string>
+    <string name="dialog_fx_body">1.00 USD başına %1$s birimi:</string>
+    <string name="dialog_fx_save">Kuru Kaydet</string>
+
+    <string name="legal_privacy_body">SubRadar aboneliklerinizi, deneme uyarılarınızı, ödeme kayıtlarınızı ve aile paylaşımlarınızı cihazınızda yerel olarak saklar.\n\n• Banka Girişi Yok: SubRadar asla banka bilgisi veya e-posta erişimi istemez.\n• FOSS Sürümü: Analiz yok, telemetri yok ve internet izni yok.\n• Google Play Bulut Eşitleme (İsteğe Bağlı): Yalnızca Google veya E-posta ile giriş yapmayı seçerseniz yedekleriniz SubRadar\'ın izole Firebase alanında (sub-radar-c4yr3 / sub-radar) saklanır. Ayarlar\'dan istediğiniz zaman veri dışa aktarabilir, çıkış yapabilir veya hesabınızı silebilirsiniz.</string>
+    <string name="legal_terms_body">SubRadar, Apache License 2.0 kapsamında sunulan kişisel bir abonelik ve fatura takip aracıdır.\n\n• Finansal Tahminler: Harcama toplamları, kur dönüşümleri ve tasarruf simülasyonları girdiğiniz tutar ve kurlara dayalı bilgilendirme amaçlı tahminlerdir.\n• Verileriniz, Kontrolünüz: AES-256-GCM şifreli kasa dosyalarının yerel yedeklerini ve parolalarını saklamak sizin sorumluluğunuzdadır.\n• Faturalandırma: İsteğe bağlı Google Play abonelikleri Google Play hesabınız üzerinden yönetilir.</string>
+    <string name="legal_licenses_body">SubRadar açık kaynaklı bir yazılımdır (Apache License 2.0):\n\n• Kotlin ve kotlinx.coroutines / kotlinx.serialization (Apache 2.0)\n• Jetpack Compose, Material 3, Navigation ve Glance (Apache 2.0)\n• AndroidX Room, DataStore ve WorkManager (Apache 2.0)\n• Yalnızca Play Sürümü: AndroidX Credentials ve Firebase Android SDK (Apache 2.0)</string>
+
+    <!-- Widget, Notifications & PDF Export -->
+    <string name="widget_empty">Önümüzdeki 7 gün içinde yenileme veya deneme bitişi yok.</string>
+    <string name="widget_header_title">SUBRADAR · 7 GÜNLÜK RADAR</string>
+    <string name="widget_burn_mo">%1$s/ay</string>
+    <string name="widget_trial_alert_count">%1$d DENEME UYARISI</string>
+    <string name="widget_due_today">Bugün</string>
+    <string name="widget_due_tomorrow">Yarın</string>
+    <string name="widget_due_in_days">%1$d gün içinde</string>
+    <string name="widget_trial_prefix">DENEME · </string>
+    <string name="notif_due_today">bugün</string>
+    <string name="notif_due_tomorrow">yarın</string>
+    <string name="notif_due_in_days">%1$dg içinde</string>
+    <string name="notif_trial_title">Deneme %1$s bitiyor: %2$s</string>
+    <string name="notif_renewal_title">Yenileme %1$s: %2$s</string>
+    <string name="notif_trial_body">İptal edilmezse %1$s tutarına döner. Liste için dokunun.</string>
+    <string name="notif_renewal_body">Planlanan tutar: %1$s. Aşağıdan kaydırın veya işlem seçin.</string>
+    <string name="notif_action_mark_paid">Ödendi</string>
+    <string name="notif_action_snooze_24h">24s Ertele</string>
+    <string name="notif_action_cancel_checklist">İptal Listesi</string>
+    <string name="notif_logged_from_notification">Bildirimden kaydedildi</string>
+    <string name="pdf_report_title">SubRadar Yıllık Harcama Raporu (%1$d)</string>
+    <string name="pdf_generated_line">Oluşturulma: %1$s · Baz: %2$s</string>
+    <string name="pdf_projected_commitment">Öngörülen Yıllık Taahhüt: %1$s</string>
+    <string name="pdf_logged_payments">Kaydedilen Ödemeler (%1$d): %2$s</string>
+    <string name="pdf_category_breakdown">Kategori Dağılımı</string>
+    <string name="pdf_category_row">%1$s — Öngörülen %2$s | Ödenen %3$s (%4$d)</string>
+    <string name="pdf_recent_payments">Son Kaydedilen Ödemeler</string>
+
+    <!-- ViewModel & ActionHandler Messages -->
+    <string name="msg_saved_sub">%1$s kaydedildi</string>
+    <string name="msg_logged_payment">%1$s için ödeme kaydedildi</string>
+    <string name="msg_snoozed_24h">%1$s 24 saat ertelendi</string>
+    <string name="msg_status_marked">%1$s durumu %2$s olarak işaretlendi</string>
+    <string name="msg_subscription_removed">Abonelik kaldırıldı</string>
+    <string name="msg_pro_preview_enabled">Pro Önizleme etkinleştirildi</string>
+    <string name="msg_switched_to_free">Ücretsiz katmana geçildi</string>
+    <string name="msg_purchases_checked">Satın alımlar kontrol edildi — mevcut plan: %1$s</string>
+    <string name="msg_tier_pro">Pro</string>
+    <string name="msg_tier_free">Ücretsiz</string>
+    <string name="msg_fx_rates_reset">FX kurları çevrimdışı varsayılanlara sıfırlandı</string>
+    <string name="msg_alerts_evaluated">%1$d yaklaşan yenileme/deneme uyarısı değerlendirildi</string>
+    <string name="msg_starter_restored">Başlangıç kataloğu geri yüklendi</string>
+    <string name="msg_all_subs_cleared">Tüm abonelikler temizlendi</string>
+    <string name="msg_cleared_cache_count">%1$d önbellek dışa aktarma dosyası silindi</string>
+    <string name="msg_cache_already_clean">Dışa aktarma önbelleği zaten temiz</string>
+    <string name="msg_err_invalid_sub_draft">Geçerli bir hizmet adı ve pozitif bir tutar girin.</string>
+    <string name="msg_err_empty_seat_member">Hane üyesi adını girin.</string>
+    <string name="msg_added_seat_member">%1$s plan paylaşımına eklendi</string>
+    <string name="msg_vault_created">Şifreli AES-256-GCM kasa oluşturuldu</string>
+    <string name="msg_err_vault_encrypt">Kasa şifrelenemedi</string>
+    <string name="msg_vault_restored">Kasadan %1$d abonelik geri yüklendi</string>
+    <string name="msg_err_vault_decrypt">Geçersiz parola veya kasa</string>
+    <string name="msg_signed_in_as">%1$s olarak giriş yapıldı</string>
+    <string name="msg_welcome_back">Tekrar hoş geldiniz, %1$s</string>
+    <string name="msg_account_created">%1$s için hesap oluşturuldu</string>
+    <string name="msg_password_reset_sent">Hesap mevcutsa parola sıfırlama e-postası gönderildi.</string>
+    <string name="msg_err_password_reset">Sıfırlama e-postası gönderilemedi.</string>
+    <string name="msg_err_sign_in_to_sync">Buluta eşitlemek için önce giriş yapın.</string>
+    <string name="msg_cloud_backup_synced">Bulut yedeği eşitlendi</string>
+    <string name="msg_err_cloud_sync">Bulut eşitleme şu anda tamamlanamadı.</string>
+    <string name="msg_signed_out">Çıkış yapıldı. Yerel abonelikleriniz bu cihazda güvende kalır.</string>
+    <string name="msg_err_google_reauth">Google doğrulaması başarısız oldu.</string>
+    <string name="msg_err_password_reauth">Parola doğrulaması başarısız oldu.</string>
+    <string name="msg_err_auth_failed">Kimlik doğrulama tamamlanamadı.</string>
+    <string name="msg_cloud_account_deleted">Bulut hesabı silindi. Yerel defteriniz çevrimdışı kalır.</string>
+</resources>

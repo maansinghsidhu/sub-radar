@@ -2,10 +2,17 @@ package io.appfactory.subradar.ui.screens.settings
 
 import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -18,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,14 +33,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import io.appfactory.subradar.R
 import io.appfactory.subradar.domain.model.FxRateEntry
 import io.appfactory.subradar.platform.AccountState
+import io.appfactory.subradar.platform.AppLocaleManager
 import io.appfactory.subradar.platform.AuthProvider
 import io.appfactory.subradar.ui.state.PendingReauthChallenge
 import io.appfactory.subradar.ui.state.SubRadarAction
@@ -44,10 +58,10 @@ internal enum class PendingDestructiveAction {
     CLEAR_CACHE,
 }
 
-enum class LegalDocType(val title: String) {
-    PRIVACY("Privacy Policy"),
-    TERMS("Terms of Service"),
-    LICENSES("Open-Source Licenses"),
+enum class LegalDocType(val title: String, @StringRes val titleRes: Int, @StringRes val bodyRes: Int) {
+    PRIVACY("Privacy Policy", R.string.legal_privacy_title, R.string.legal_privacy_body),
+    TERMS("Terms of Service", R.string.legal_terms_title, R.string.legal_terms_body),
+    LICENSES("Open-Source Licenses", R.string.legal_licenses_title, R.string.legal_licenses_body),
 }
 
 @Suppress("LongParameterList")
@@ -60,6 +74,7 @@ internal fun SettingsDialogsHost(
     deleteStep: Int,
     pendingDestructive: PendingDestructiveAction?,
     activeLegalDoc: LegalDocType?,
+    showLanguageDialog: Boolean,
     onDismissFx: () -> Unit,
     onSaveFx: (String, Double) -> Unit,
     onDismissLogout: () -> Unit,
@@ -69,6 +84,7 @@ internal fun SettingsDialogsHost(
     onDismissDestructive: () -> Unit,
     onConfirmDestructive: (PendingDestructiveAction) -> Unit,
     onDismissLegal: () -> Unit,
+    onDismissLanguage: () -> Unit,
     onAction: (SubRadarAction) -> Unit,
 ) {
     val activity = context as? Activity
@@ -108,6 +124,9 @@ internal fun SettingsDialogsHost(
     activeLegalDoc?.let { doc ->
         LegalDocumentDialog(docType = doc, onDismiss = onDismissLegal)
     }
+    if (showLanguageDialog) {
+        LanguagePickerDialog(onDismiss = onDismissLanguage)
+    }
 }
 
 @Composable
@@ -120,21 +139,21 @@ private fun DestructiveActionDialogRouter(
         when (action) {
             PendingDestructiveAction.CLEAR_SUBSCRIPTIONS ->
                 Triple(
-                    "Clear All Subscriptions?",
-                    "This removes all subscriptions, price history, payment logs, and seat splits on this device.",
-                    "Clear All",
+                    stringResource(R.string.dialog_clear_subs_title),
+                    stringResource(R.string.dialog_clear_subs_body),
+                    stringResource(R.string.dialog_clear_subs_confirm),
                 )
             PendingDestructiveAction.RESET_DEMO ->
                 Triple(
-                    "Restore Demo Catalog?",
-                    "This replaces your current subscriptions with the starter sample catalog.",
-                    "Reset Demo",
+                    stringResource(R.string.dialog_reset_demo_title),
+                    stringResource(R.string.dialog_reset_demo_body),
+                    stringResource(R.string.dialog_reset_demo_confirm),
                 )
             PendingDestructiveAction.CLEAR_CACHE ->
                 Triple(
-                    "Clear Export Cache?",
-                    "Removes temporary CSV, PDF, and vault files stored in app cache.",
-                    "Clear Cache",
+                    stringResource(R.string.dialog_clear_cache_title),
+                    stringResource(R.string.dialog_clear_cache_body),
+                    stringResource(R.string.settings_clear_cache),
                 )
         }
     ConfirmDestructiveActionDialog(
@@ -152,12 +171,10 @@ fun LogoutConfirmDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("dialog_logout_confirm"),
-        title = { Text("Log Out of Cloud Sync?") },
+        title = { Text(stringResource(R.string.dialog_logout_title)) },
         text = {
             Text(
-                text =
-                "Your subscriptions, payment logs, and preferences stay safely on this device. " +
-                    "Cloud backup will pause until you sign back in.",
+                text = stringResource(R.string.dialog_logout_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -166,27 +183,25 @@ fun LogoutConfirmDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
                 onClick = onConfirm,
                 modifier = Modifier.testTag("btn_confirm_logout"),
             ) {
-                Text("Log Out")
+                Text(stringResource(R.string.settings_log_out))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
 
 @Composable
 fun DeleteAccountStep1Dialog(email: String, onDismiss: () -> Unit, onContinue: () -> Unit) {
+    val accountLabel = email.ifBlank { stringResource(R.string.dialog_delete_current_user) }
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("dialog_delete_step1"),
-        title = { Text("Delete Cloud Account?") },
+        title = { Text(stringResource(R.string.dialog_delete_step1_title)) },
         text = {
             Text(
-                text =
-                "This will permanently delete your SubRadar cloud account (${email.ifBlank { "current user" }}) " +
-                    "and all synced backups in the cloud. Your local on-device subscriptions remain offline " +
-                    "unless you clear them separately.",
+                text = stringResource(R.string.dialog_delete_step1_body, accountLabel),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -196,11 +211,11 @@ fun DeleteAccountStep1Dialog(email: String, onDismiss: () -> Unit, onContinue: (
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.testTag("btn_delete_step1_continue"),
             ) {
-                Text("Continue")
+                Text(stringResource(R.string.action_continue))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -210,12 +225,10 @@ fun DeleteAccountStep2Dialog(isBusy: Boolean, onDismiss: () -> Unit, onConfirmDe
     AlertDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
         modifier = Modifier.testTag("dialog_delete_step2"),
-        title = { Text("Final Confirmation") },
+        title = { Text(stringResource(R.string.dialog_delete_step2_title)) },
         text = {
             Text(
-                text =
-                "Are you sure you want to permanently delete your cloud account and synced backups? " +
-                    "This action cannot be undone.",
+                text = stringResource(R.string.dialog_delete_step2_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
@@ -226,11 +239,19 @@ fun DeleteAccountStep2Dialog(isBusy: Boolean, onDismiss: () -> Unit, onConfirmDe
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.testTag("btn_confirm_delete_account"),
             ) {
-                Text(if (isBusy) "Deleting..." else "Delete Permanently")
+                Text(
+                    if (isBusy) {
+                        stringResource(R.string.dialog_delete_deleting)
+                    } else {
+                        stringResource(R.string.dialog_delete_permanently)
+                    },
+                )
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isBusy) { Text("Keep Account") }
+            TextButton(onClick = onDismiss, enabled = !isBusy) {
+                Text(stringResource(R.string.dialog_keep_account))
+            }
         },
     )
 }
@@ -244,6 +265,7 @@ fun ReauthenticateForDeleteDialog(
     onReauthGoogle: () -> Unit,
     onReauthEmail: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     var password by rememberSaveable { mutableStateOf("") }
     var showPassword by rememberSaveable { mutableStateOf(false) }
     var validationError by rememberSaveable { mutableStateOf<String?>(null) }
@@ -252,7 +274,7 @@ fun ReauthenticateForDeleteDialog(
     AlertDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
         modifier = Modifier.testTag("dialog_reauth_delete"),
-        title = { Text("Verify Your Sign-In") },
+        title = { Text(stringResource(R.string.dialog_reauth_title)) },
         text = {
             ReauthDialogBody(
                 challenge = challenge,
@@ -276,7 +298,7 @@ fun ReauthenticateForDeleteDialog(
                     if (isGoogle) {
                         onReauthGoogle()
                     } else if (password.isBlank()) {
-                        validationError = "Enter your password to confirm deletion."
+                        validationError = context.getString(R.string.dialog_reauth_enter_password)
                     } else {
                         onReauthEmail(password)
                     }
@@ -284,15 +306,15 @@ fun ReauthenticateForDeleteDialog(
             ) {
                 Text(
                     when {
-                        isBusy -> "Verifying..."
-                        isGoogle -> "Verify with Google"
-                        else -> "Verify & Delete"
+                        isBusy -> stringResource(R.string.dialog_reauth_verifying)
+                        isGoogle -> stringResource(R.string.dialog_reauth_google)
+                        else -> stringResource(R.string.dialog_reauth_verify_delete)
                     },
                 )
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isBusy) { Text("Cancel") }
+            TextButton(onClick = onDismiss, enabled = !isBusy) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -312,7 +334,7 @@ private fun ReauthDialogBody(
         if (!isGoogle) {
             if (challenge.email.isNotBlank()) {
                 Text(
-                    text = "Account: ${challenge.email}",
+                    text = stringResource(R.string.dialog_reauth_account_line, challenge.email),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -320,7 +342,7 @@ private fun ReauthDialogBody(
             OutlinedTextField(
                 value = password,
                 onValueChange = onPasswordChange,
-                label = { Text("Confirm Password") },
+                label = { Text(stringResource(R.string.dialog_reauth_confirm_password)) },
                 singleLine = true,
                 visualTransformation =
                 if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
@@ -329,7 +351,7 @@ private fun ReauthDialogBody(
                         Icon(
                             imageVector =
                             if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                            contentDescription = "Toggle password visibility",
+                            contentDescription = stringResource(R.string.cd_toggle_password_visibility),
                         )
                     }
                 },
@@ -370,7 +392,7 @@ fun ConfirmDestructiveActionDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -380,10 +402,13 @@ fun EditFxRateDialog(entry: FxRateEntry, onDismiss: () -> Unit, onSave: (Double)
     var rateText by rememberSaveable(entry.currencyCode) { mutableStateOf(entry.unitsPerUsd.toString()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit ${entry.currencyCode} Offline Rate") },
+        title = { Text(stringResource(R.string.dialog_fx_title, entry.currencyCode)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Units of ${entry.displayName} per 1.00 USD:", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(R.string.dialog_fx_body, entry.displayName),
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 OutlinedTextField(
                     value = rateText,
                     onValueChange = { rateText = it },
@@ -399,54 +424,81 @@ fun EditFxRateDialog(entry: FxRateEntry, onDismiss: () -> Unit, onSave: (Double)
                     if (parsed != null && parsed.isFinite() && parsed > 0.0) onSave(parsed)
                 },
             ) {
-                Text("Save Rate")
+                Text(stringResource(R.string.dialog_fx_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
 
 @Composable
 fun LegalDocumentDialog(docType: LegalDocType, onDismiss: () -> Unit) {
-    val bodyText =
-        when (docType) {
-            LegalDocType.PRIVACY ->
-                "SubRadar stores your subscriptions, trial alerts, payment logs, and household splits locally " +
-                    "on your device in an encrypted-capable SQLite ledger.\n\n" +
-                    "• Zero Bank Logins: SubRadar never asks for banking credentials or email scraping access.\n" +
-                    "• FOSS Edition: Contains zero analytics, zero telemetry, and zero internet permission.\n" +
-                    "• Google Play Cloud Sync (Optional): Only if you choose to sign in with Google or Email, " +
-                    "your ledger backup and preferences are stored under your private user ID inside SubRadar's " +
-                    "isolated Firebase tenant (sub-radar-c4yr3) and named Firestore database (sub-radar). " +
-                    "You can export your data, log out, or permanently delete your cloud account at any time " +
-                    "from Settings."
-            LegalDocType.TERMS ->
-                "SubRadar is a personal subscription and recurring bill tracking tool provided under the " +
-                    "Apache License 2.0.\n\n" +
-                    "• Financial Estimates: Burn-rate totals, FX conversions, and savings simulations are " +
-                    "informational estimates based on the amounts and offline exchange rates you configure.\n" +
-                    "• Your Data, Your Control: You are responsible for keeping local backups or passwords for " +
-                    "AES-256-GCM encrypted vault files.\n" +
-                    "• Billing: Optional Google Play subscriptions are managed through your Google Play account."
-            LegalDocType.LICENSES ->
-                "SubRadar is open-source software (Apache License 2.0) built with:\n\n" +
-                    "• Kotlin & kotlinx.coroutines / kotlinx.serialization (Apache 2.0)\n" +
-                    "• Jetpack Compose, Material 3, Navigation & Glance (Apache 2.0)\n" +
-                    "• AndroidX Room, DataStore & WorkManager (Apache 2.0)\n" +
-                    "• Play Edition only: AndroidX Credentials & Firebase Android SDK (Apache 2.0)"
-        }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(docType.title) },
+        title = { Text(stringResource(docType.titleRes)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                Text(bodyText, style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(docType.bodyRes), style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = {
-            Button(onClick = onDismiss) { Text("Close") }
+            Button(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
         },
     )
+}
+
+@Composable
+private fun LanguagePickerDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val currentTag = AppLocaleManager.getSelectedLocaleTag(context)
+    val options =
+        listOf(AppLocaleManager.SYSTEM_DEFAULT_TAG to stringResource(R.string.language_system_default)) +
+            AppLocaleManager.supportedLocales.map { it.languageTag to it.nativeName }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = Modifier.testTag("dialog_language_picker"),
+        title = { Text(stringResource(R.string.settings_language_dialog_title)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                for ((tag, label) in options) {
+                    val selected = currentTag.equals(tag, ignoreCase = true)
+                    Row(
+                        modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    onDismiss()
+                                    context.findActivity()?.let { activity ->
+                                        AppLocaleManager.setApplicationLocale(activity, tag)
+                                    }
+                                },
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = selected, onClick = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

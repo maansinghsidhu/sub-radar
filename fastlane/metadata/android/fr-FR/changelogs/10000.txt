@@ -1,0 +1,6 @@
+Sortie initiale v1.0.0 de SubRadar :
+• Radar hors ligne d'abonnements, factures récurrentes et essais gratuits sans accès bancaire
+• Indicateurs mensuels/annuels, barre par catégorie et frise calendrier de 30 jours
+• Convertisseur multidevise avec taux de change modifiables hors ligne
+• Widget Glance 7 jours, actions rapides sur notifications et raccourcis
+• Aperçu Pro local : Simulateur d'économies, suivi des hausses, partage de places et coffre AES-256-GCM

@@ -3,6 +3,7 @@ package io.appfactory.subradar.ui.screens.subscription
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,10 +42,12 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.subradar.R
 import io.appfactory.subradar.platform.AppTier
 import io.appfactory.subradar.ui.components.MetricPill
 import io.appfactory.subradar.ui.components.SwissLedgerCard
@@ -55,10 +58,30 @@ import io.appfactory.subradar.ui.state.SubRadarUiState
 import io.appfactory.subradar.ui.theme.LocalSubRadarAccents
 import io.appfactory.subradar.ui.theme.tabular
 
-private enum class BillingPlanOption(val title: String, val price: String, val subtitle: String, val badge: String?) {
-    MONTHLY("Monthly Pro", "$2.99 / month", "Flexible monthly access, cancel anytime", null),
-    YEARLY("Annual Pro", "$19.99 / year", "Equivalent to $1.67 / month", "SAVE 44%"),
-    LIFETIME("Lifetime Vault", "$39.99 once", "Pay once, keep Pro tools forever", "ONE-TIME"),
+private enum class BillingPlanOption(
+    @StringRes val titleRes: Int,
+    @StringRes val priceRes: Int,
+    @StringRes val subtitleRes: Int,
+    @StringRes val badgeRes: Int?,
+) {
+    MONTHLY(
+        R.string.plan_monthly_title,
+        R.string.plan_monthly_price,
+        R.string.plan_monthly_subtitle,
+        null,
+    ),
+    YEARLY(
+        R.string.plan_yearly_title,
+        R.string.plan_yearly_price,
+        R.string.plan_yearly_subtitle,
+        R.string.plan_yearly_badge,
+    ),
+    LIFETIME(
+        R.string.plan_lifetime_title,
+        R.string.plan_lifetime_price,
+        R.string.plan_lifetime_subtitle,
+        R.string.plan_lifetime_badge,
+    ),
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
@@ -74,10 +97,19 @@ fun SubscriptionScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Uni
         modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.testTag("subscription_screen"),
         topBar = {
             TopAppBar(
-                title = { Text("SubRadar Plans", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = {
+                    Text(
+                        stringResource(R.string.plans_screen_title),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = { onAction(SubRadarAction.OpenModalScreen(null)) }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = stringResource(R.string.cd_back),
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -111,7 +143,7 @@ fun SubscriptionScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Uni
 
     if (showPreviewUpgradeInfo) {
         UpgradeComingSoonDialog(
-            planTitle = selectedPlan.title,
+            planTitle = stringResource(selectedPlan.titleRes),
             onDismiss = { showPreviewUpgradeInfo = false },
             onTryPreview = {
                 onAction(SubRadarAction.SetPreviewTier(AppTier.PRO))
@@ -172,9 +204,14 @@ private fun CurrentPlanStatusCard(appTier: AppTier) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("CURRENT PLAN", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.plans_current_label), style = MaterialTheme.typography.labelMedium)
                 MetricPill(
-                    text = if (isPro) "PRO ACTIVE" else "FREE PLAN",
+                    text =
+                    if (isPro) {
+                        stringResource(R.string.plans_badge_pro_active)
+                    } else {
+                        stringResource(R.string.plans_badge_free_plan)
+                    },
                     container = if (isPro) accents.mintContainer else MaterialTheme.colorScheme.primaryContainer,
                     content = if (isPro) accents.onMintContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -182,10 +219,9 @@ private fun CurrentPlanStatusCard(appTier: AppTier) {
             Text(
                 text =
                 if (isPro) {
-                    "You have full access to the What-If Savings Simulator, Price-Hike Inflation Tracker, " +
-                        "Household Seat Splitter, and AES-256-GCM Encrypted Vault."
+                    stringResource(R.string.plans_desc_pro)
                 } else {
-                    "Your core subscription radar, trial alerts, 30-day calendar, and FX normalizer are free forever."
+                    stringResource(R.string.plans_desc_free)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -199,28 +235,28 @@ private fun FeatureComparisonCard() {
     val accents = LocalSubRadarAccents.current
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("FREE VS PRO COMPARISON", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.plans_comparison_title), style = MaterialTheme.typography.labelMedium)
             ComparisonGroup(
-                title = "Free Forever (Offline Core)",
+                title = stringResource(R.string.plans_free_group_title),
                 items =
                 listOf(
-                    "Unlimited subscriptions, bills & free trials",
-                    "Monthly & annual burn-rate KPIs + category strip",
-                    "Kinetic 30-day renewal calendar & swipe-to-pay",
-                    "Multi-currency FX normalizer + CSV export",
-                    "Glance Home Widget, App Shortcuts & alert actions",
+                    stringResource(R.string.plans_free_feat_1),
+                    stringResource(R.string.plans_free_feat_2),
+                    stringResource(R.string.plans_free_feat_3),
+                    stringResource(R.string.plans_free_feat_4),
+                    stringResource(R.string.plans_free_feat_5),
                 ),
                 accentColor = MaterialTheme.colorScheme.primary,
             )
             HorizontalDivider()
             ComparisonGroup(
-                title = "SubRadar Pro Intelligence Lab",
+                title = stringResource(R.string.plans_pro_group_title),
                 items =
                 listOf(
-                    "What-If Annual Billing & Cancellation Simulator",
-                    "Price-Hike History & Cumulative Inflation % Tracker",
-                    "Household & Shared-Plan Seat Splitter",
-                    "AES-256-GCM Encrypted Vault + Annual PDF Reports",
+                    stringResource(R.string.plans_pro_feat_1),
+                    stringResource(R.string.plans_pro_feat_2),
+                    stringResource(R.string.plans_pro_feat_3),
+                    stringResource(R.string.plans_pro_feat_4),
                 ),
                 accentColor = accents.mint,
             )
@@ -251,7 +287,7 @@ private fun PricingOptionsCard(selectedPlan: BillingPlanOption, onSelectPlan: (B
     val accents = LocalSubRadarAccents.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = "CHOOSE YOUR PLAN",
+            text = stringResource(R.string.plans_choose_title),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -278,23 +314,23 @@ private fun PricingOptionsCard(selectedPlan: BillingPlanOption, onSelectPlan: (B
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Text(plan.title, style = MaterialTheme.typography.titleSmall)
-                            plan.badge?.let { badge ->
+                            Text(stringResource(plan.titleRes), style = MaterialTheme.typography.titleSmall)
+                            plan.badgeRes?.let { badgeRes ->
                                 MetricPill(
-                                    text = badge,
+                                    text = stringResource(badgeRes),
                                     container = accents.mintContainer,
                                     content = accents.onMintContainer,
                                 )
                             }
                         }
                         Text(
-                            text = plan.subtitle,
+                            text = stringResource(plan.subtitleRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Text(
-                        text = plan.price,
+                        text = stringResource(plan.priceRes),
                         style = MaterialTheme.typography.titleSmall.tabular(),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -313,13 +349,19 @@ private fun PlanActionsSection(
     onManagePlaySub: () -> Unit,
     onOpenLegal: (LegalDocType) -> Unit,
 ) {
+    val planTitle = stringResource(selectedPlan.titleRes)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
             onClick = onUpgrade,
             modifier = Modifier.fillMaxWidth().testTag("btn_upgrade_plan"),
         ) {
             Text(
-                text = if (isPro) "Pro Active · ${selectedPlan.title}" else "Continue with ${selectedPlan.title}",
+                text =
+                if (isPro) {
+                    stringResource(R.string.plans_cta_active, planTitle)
+                } else {
+                    stringResource(R.string.plans_cta_continue, planTitle)
+                },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -329,21 +371,29 @@ private fun PlanActionsSection(
                 onClick = onRestore,
                 modifier = Modifier.weight(1f).testTag("btn_restore_purchases"),
             ) {
-                Text("Restore Purchases", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(R.string.plans_restore_purchases),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             OutlinedButton(
                 onClick = onManagePlaySub,
                 modifier = Modifier.weight(1f).testTag("btn_play_manage_sub"),
             ) {
-                Text("Manage on Play", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    stringResource(R.string.plans_manage_on_play),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }) {
-                Text("Terms of Service", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.legal_terms_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }) {
-                Text("Privacy Policy", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.legal_privacy_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -353,23 +403,21 @@ private fun PlanActionsSection(
 private fun UpgradeComingSoonDialog(planTitle: String, onDismiss: () -> Unit, onTryPreview: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("SubRadar Pro ($planTitle)") },
+        title = { Text(stringResource(R.string.plans_coming_soon_title, planTitle)) },
         text = {
             Text(
-                text =
-                "Google Play purchases will be activated on store launch. " +
-                    "You can explore every Pro Intelligence Lab feature right now using Pro Preview.",
+                text = stringResource(R.string.plans_coming_soon_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
         confirmButton = {
             Button(onClick = onTryPreview) {
-                Text("Preview Pro Now")
+                Text(stringResource(R.string.plans_preview_pro_now))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(stringResource(R.string.action_close))
             }
         },
     )

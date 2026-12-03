@@ -1,0 +1,28 @@
+SubRadar es el gestor de suscripciones sin conexión centrado en la privacidad que no requiere acceso bancario. Lleva el control de tus recibos recurrentes, detecta pruebas gratuitas antes del primer cobro y analiza tu gasto mensual real de un vistazo, sin anuncios, sin rastreadores y sin cuentas obligatorias.
+
+Construido en Kotlin y Jetpack Compose como una alternativa moderna y abierta a Bobby para Android, SubRadar combina un diseño editorial suizo con precisión financiera local.
+
+¿POR QUÉ SUBRADAR?
+• Cero inicios bancarios ni rastreo: Nunca entregues tus credenciales bancarias ni el acceso a tu bandeja de correo.
+• Recordatorios de pruebas gratis sin anuncios: Visualiza insignias urgentes de cuenta atrás y alertas 1, 3 o 7 días antes de cada renovación.
+• Gestor táctil de facturas recurrentes offline: Desliza cualquier tarjeta para registrar un pago, posponer 24h o seguir tu lista de cancelación personalizada.
+• Franja de calendario de 30 días: Explora los cobros del próximo mes y filtra cualquier fecha con un toque.
+• Conversor multidivisa offline: Registra suscripciones en USD, EUR, GBP, CAD, AUD, JPY, INR, CHF y más con tasas editables sin internet.
+• Desglose por categorías y gasto real: Cambia al instante entre el gasto mensual normalizado y el compromiso anualizado.
+
+SUPERPODERES NATIVOS DE ANDROID
+• Widget Glance en pantalla de inicio: Consulta tu gasto mensual y las renovaciones de los próximos 7 días directamente desde el escritorio.
+• Acciones rápidas en notificaciones: Marca pagado, pospón 24h o abre tu lista de cancelación desde la alerta.
+• Accesos directos del lanzador: Mantén pulsado el icono para añadir una prueba gratuita o suscripción al instante.
+• Material You y Modo Oscuro: Temas claros y oscuros nítidos con color dinámico opcional.
+
+LABORATORIO PRO DE SUBRADAR
+• Simulador de ahorro anual What-If: Combina cancelaciones o cambios a facturación anual para calcular tu ahorro exacto.
+• Rastreador de subidas de precio: Registra cambios históricos y muestra el porcentaje acumulado de inflación por servicio.
+• Reparto de plazas familiares: Controla quién participa en planes compartidos y qué cuotas están pendientes.
+• Bóveda cifrada e informes anuales: Cifra copias con AES-256-GCM (PBKDF2) y exporta informes anuales en PDF y CSV.
+
+COMPROMISO DE PRIVACIDAD Y CÓDIGO ABIERTO
+• Cero anuncios, cero analíticas, cero telemetría.
+• La edición FOSS no incluye Google Play Services ni SDKs propietarios y funciona sin permiso de internet.
+• Tus finanzas permanecen exclusivamente en tu dispositivo, con copia en la nube opcional en Google Play.

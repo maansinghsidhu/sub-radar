@@ -25,7 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.appfactory.subradar.R
 import io.appfactory.subradar.data.seed.StarterCatalogData
 import io.appfactory.subradar.domain.model.SubscriptionCategory
 import io.appfactory.subradar.domain.model.SubscriptionStatus
@@ -50,7 +52,7 @@ fun BillsScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, modi
                 value = state.billsSearchQuery,
                 onValueChange = { onAction(SubRadarAction.UpdateBillsSearch(it)) },
                 modifier = Modifier.fillMaxWidth().testTag("bills_search_input"),
-                label = { Text("Search subscriptions or notes") },
+                label = { Text(stringResource(R.string.bills_search_label)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 singleLine = true,
             )
@@ -62,7 +64,7 @@ fun BillsScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, modi
                     FilterChip(
                         selected = state.billsStatusFilter == filter,
                         onClick = { onAction(SubRadarAction.SelectBillsStatusFilter(filter)) },
-                        label = { Text(filter.label) },
+                        label = { Text(stringResource(filter.labelRes)) },
                         modifier = Modifier.testTag("bills_status_${filter.name}"),
                     )
                 }
@@ -75,7 +77,7 @@ fun BillsScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, modi
                     FilterChip(
                         selected = state.billsCategoryFilter == category,
                         onClick = { onAction(SubRadarAction.SelectBillsCategoryFilter(category)) },
-                        label = { Text(category.label.substringBefore(" &")) },
+                        label = { Text(stringResource(category.shortLabelRes)) },
                     )
                 }
             }
@@ -116,7 +118,7 @@ fun BillsScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, modi
 private fun QuickPickTemplateBar(onAction: (SubRadarAction) -> Unit) {
     Column {
         Text(
-            text = "QUICK-PICK TEMPLATES",
+            text = stringResource(R.string.bills_quick_pick_title),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -140,17 +142,17 @@ private fun QuickPickTemplateBar(onAction: (SubRadarAction) -> Unit) {
 private fun EmptyBillsCard(onAdd: () -> Unit) {
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(20.dp)) {
-            Text("No matching subscriptions", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.empty_bills_title), style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Try clearing filters or add a new subscription or free trial.",
+                text = stringResource(R.string.empty_bills_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onAdd) {
-                    Text("Add Subscription")
+                    Text(stringResource(R.string.action_add_subscription))
                 }
             }
         }

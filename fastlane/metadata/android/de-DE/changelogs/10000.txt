@@ -1,0 +1,6 @@
+Erstes Release v1.0.0 von SubRadar:
+• Offline-Radar für Abos, wiederkehrende Rechnungen & Testphasen ohne Bank-Login
+• Monats- & Jahres-KPIs, Kategorieleiste & 30-Tage-Verlängerungskalender
+• Mehrwährungs-Umrechner mit editierbaren Offline-Wechselkursen
+• 7-Tage-Glance-Widget, Benachrichtigungsaktionen & Launcher-Shortcuts
+• Lokale Pro-Vorschau: Spar-Simulator, Preissteigerungs-Tracker, Platzaufteiler & AES-256-GCM-Tresor

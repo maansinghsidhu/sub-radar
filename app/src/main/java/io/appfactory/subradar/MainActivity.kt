@@ -1,5 +1,6 @@
 package io.appfactory.subradar
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,12 +9,17 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.appfactory.subradar.platform.AppLocaleManager
 import io.appfactory.subradar.platform.RenewalNotificationHelper
 import io.appfactory.subradar.ui.AppRoot
 
 class MainActivity : ComponentActivity() {
     private var launchAction by mutableStateOf<String?>(null)
     private var targetSubscriptionId by mutableStateOf<String?>(null)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

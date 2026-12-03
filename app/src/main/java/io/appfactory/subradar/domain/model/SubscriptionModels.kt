@@ -1,5 +1,7 @@
 package io.appfactory.subradar.domain.model
 
+import androidx.annotation.StringRes
+import io.appfactory.subradar.R
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -10,6 +12,31 @@ enum class BillingCycle(val label: String, val shortLabel: String) {
     QUARTERLY("Quarterly", "/qtr"),
     YEARLY("Yearly", "/yr"),
     CUSTOM_DAYS("Custom Days", "/cust"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                WEEKLY -> R.string.cycle_weekly
+                BIWEEKLY -> R.string.cycle_biweekly
+                MONTHLY -> R.string.cycle_monthly
+                QUARTERLY -> R.string.cycle_quarterly
+                YEARLY -> R.string.cycle_yearly
+                CUSTOM_DAYS -> R.string.cycle_custom_days
+            }
+
+    @get:StringRes
+    val shortLabelRes: Int
+        get() =
+            when (this) {
+                WEEKLY -> R.string.cycle_short_weekly
+                BIWEEKLY -> R.string.cycle_short_biweekly
+                MONTHLY -> R.string.cycle_short_monthly
+                QUARTERLY -> R.string.cycle_short_quarterly
+                YEARLY -> R.string.cycle_short_yearly
+                CUSTOM_DAYS -> R.string.cycle_short_custom_days
+            }
 }
 
 @Serializable
@@ -22,6 +49,35 @@ enum class SubscriptionCategory(val label: String, val accentHex: Long) {
     FITNESS_HEALTH("Fitness & Health", 0xFFEC4899),
     NEWS_LEARNING("News & Learning", 0xFF14B8A6),
     FINANCE_OTHER("Finance & Other", 0xFF64748B),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                STREAMING -> R.string.category_streaming
+                CLOUD_AI -> R.string.category_cloud_ai
+                PRODUCTIVITY -> R.string.category_productivity
+                GAMING -> R.string.category_gaming
+                UTILITIES_BILLS -> R.string.category_utilities_bills
+                FITNESS_HEALTH -> R.string.category_fitness_health
+                NEWS_LEARNING -> R.string.category_news_learning
+                FINANCE_OTHER -> R.string.category_finance_other
+            }
+
+    @get:StringRes
+    val shortLabelRes: Int
+        get() =
+            when (this) {
+                STREAMING -> R.string.category_short_streaming
+                CLOUD_AI -> R.string.category_short_cloud_ai
+                PRODUCTIVITY -> R.string.category_short_productivity
+                GAMING -> R.string.category_short_gaming
+                UTILITIES_BILLS -> R.string.category_short_utilities_bills
+                FITNESS_HEALTH -> R.string.category_short_fitness_health
+                NEWS_LEARNING -> R.string.category_short_news_learning
+                FINANCE_OTHER -> R.string.category_short_finance_other
+            }
 }
 
 @Serializable
@@ -30,6 +86,17 @@ enum class SubscriptionStatus(val label: String) {
     FREE_TRIAL("Free Trial"),
     PAUSED("Paused"),
     CANCELLED("Cancelled"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                ACTIVE -> R.string.status_active
+                FREE_TRIAL -> R.string.status_free_trial
+                PAUSED -> R.string.status_paused
+                CANCELLED -> R.string.status_cancelled
+            }
 }
 
 @Serializable
@@ -124,6 +191,16 @@ enum class DarkModePreference(val label: String) {
     SYSTEM("System"),
     LIGHT("Light"),
     DARK("Dark"),
+    ;
+
+    @get:StringRes
+    val labelRes: Int
+        get() =
+            when (this) {
+                SYSTEM -> R.string.dark_mode_system
+                LIGHT -> R.string.dark_mode_light
+                DARK -> R.string.dark_mode_dark
+            }
 }
 
 @Serializable

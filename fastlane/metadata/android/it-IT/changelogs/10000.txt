@@ -1,0 +1,6 @@
+Versione iniziale v1.0.0 di SubRadar:
+• Radar offline di abbonamenti, spese ricorrenti e prove gratuite senza login bancari
+• KPI di spesa mensile/annuale, barra categorie e fascia calendario a 30 giorni
+• Convertitore multivaluta con tassi di cambio offline modificabili
+• Widget Glance 7 giorni, azioni nelle notifiche e scorciatoie rapide
+• Anteprima Pro locale: Simulatore risparmio, tracker rincari, divisione posti e cassaforte AES-256-GCM

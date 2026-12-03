@@ -2,6 +2,8 @@
 
 **Zero-bank-login offline subscription, free-trial, and recurring bill radar with burn-rate analytics.**
 
+> **Languages:** English | [Español](docs/i18n/README.es.md) | [Português (Brasil)](docs/i18n/README.pt-BR.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [Italiano](docs/i18n/README.it.md) | [日本語](docs/i18n/README.ja.md) | [한국어](docs/i18n/README.ko.md) | [简体中文](docs/i18n/README.zh-CN.md) | [हिन्दी](docs/i18n/README.hi.md) | [Bahasa Indonesia](docs/i18n/README.id.md) | [Türkçe](docs/i18n/README.tr.md) | [العربية](docs/i18n/README.ar.md)
+
 SubRadar is an open-source, privacy-first Android subscription tracker and recurring bill manager engineered in Kotlin and Jetpack Compose with a crisp **Swiss Editorial Finance & Mint-Ink Ledger** interface. Track unlimited subscriptions, catch free trials before they convert, normalize foreign currencies offline, and inspect annual savings — all without connecting a bank account or uploading financial records.
 
 ---

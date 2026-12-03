@@ -1,0 +1,6 @@
+SubRadar v1.0.0 ilk sürümü:
+• Banka girişi olmadan çevrimdışı abonelik, yinelenen fatura ve ücretsiz deneme radarı
+• Aylık/yıllık harcama göstergeleri, kategori çubuğu ve 30 günlük yenileme takvimi
+• Düzenlenebilir çevrimdışı kurlarla çoklu para birimi dönüştürücü
+• 7 günlük Glance ana ekran widget'ı, bildirim eylemleri ve uygulama kısayolları
+• Yerel Pro önizleme: Tasarruf Simülatörü, Fiyat Artışı Takibi, Kişi Paylaşımı ve AES-256-GCM şifreli kasa

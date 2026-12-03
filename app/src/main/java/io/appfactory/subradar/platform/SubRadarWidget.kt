@@ -27,6 +27,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import io.appfactory.subradar.MainActivity
+import io.appfactory.subradar.R
 import io.appfactory.subradar.data.local.SubRadarDatabase
 import io.appfactory.subradar.data.local.toDomain
 import io.appfactory.subradar.data.preferences.UserPreferencesRepository
@@ -53,10 +54,11 @@ class SubRadarWidget : GlanceAppWidget() {
                 rates = rateMap,
                 today = LocalDate.now(),
             )
+        val localizedContext = AppLocaleManager.localizedContext(context)
         provideContent {
             GlanceTheme {
                 WidgetSurface(
-                    context = context,
+                    context = localizedContext,
                     summary = summary,
                     rates = rateMap,
                 )
@@ -78,23 +80,23 @@ private fun WidgetSurface(context: Context, summary: BurnRateSummary, rates: Map
             .clickable(actionStartActivity(openAppIntent))
             .padding(14.dp),
     ) {
-        WidgetHeader(summary = summary, rates = rates)
+        WidgetHeader(context = context, summary = summary, rates = rates)
         Spacer(modifier = GlanceModifier.height(8.dp))
         if (upcomingItems.isEmpty()) {
             Text(
-                text = "No renewals or trial expirations in the next 7 days.",
+                text = context.getString(R.string.widget_empty),
                 style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
             )
         } else {
             upcomingItems.forEach { item ->
-                WidgetUpcomingRow(item = item, rates = rates)
+                WidgetUpcomingRow(context = context, item = item, rates = rates)
             }
         }
     }
 }
 
 @Composable
-private fun WidgetHeader(summary: BurnRateSummary, rates: Map<String, FxRateEntry>) {
+private fun WidgetHeader(context: Context, summary: BurnRateSummary, rates: Map<String, FxRateEntry>) {
     val urgentCount = summary.urgentTrials.size
     val formattedBurn =
         CurrencyNormalizer.formatMoney(
@@ -108,7 +110,7 @@ private fun WidgetHeader(summary: BurnRateSummary, rates: Map<String, FxRateEntr
     ) {
         Column(modifier = GlanceModifier.defaultWeight()) {
             Text(
-                text = "SUBRADAR · 7-DAY RADAR",
+                text = context.getString(R.string.widget_header_title),
                 style =
                 TextStyle(
                     color = GlanceTheme.colors.onSurfaceVariant,
@@ -117,7 +119,7 @@ private fun WidgetHeader(summary: BurnRateSummary, rates: Map<String, FxRateEntr
                 ),
             )
             Text(
-                text = "$formattedBurn/mo",
+                text = context.getString(R.string.widget_burn_mo, formattedBurn),
                 style =
                 TextStyle(
                     color = GlanceTheme.colors.onSurface,
@@ -128,7 +130,7 @@ private fun WidgetHeader(summary: BurnRateSummary, rates: Map<String, FxRateEntr
         }
         if (urgentCount > 0) {
             Text(
-                text = "$urgentCount TRIAL ALERT",
+                text = context.getString(R.string.widget_trial_alert_count, urgentCount),
                 style =
                 TextStyle(
                     color = GlanceTheme.colors.error,
@@ -142,16 +144,17 @@ private fun WidgetHeader(summary: BurnRateSummary, rates: Map<String, FxRateEntr
 
 @Composable
 private fun WidgetUpcomingRow(
+    context: Context,
     item: io.appfactory.subradar.domain.model.UpcomingRenewalItem,
     rates: Map<String, FxRateEntry>,
 ) {
     val dueLabel =
         when {
-            item.daysRemaining <= 0L -> "Today"
-            item.daysRemaining == 1L -> "Tomorrow"
-            else -> "In ${item.daysRemaining}d"
+            item.daysRemaining <= 0L -> context.getString(R.string.widget_due_today)
+            item.daysRemaining == 1L -> context.getString(R.string.widget_due_tomorrow)
+            else -> context.getString(R.string.widget_due_in_days, item.daysRemaining.toInt())
         }
-    val tagPrefix = if (item.isFreeTrialExpiry) "TRIAL · " else ""
+    val tagPrefix = if (item.isFreeTrialExpiry) context.getString(R.string.widget_trial_prefix) else ""
     val itemColor = if (item.isUrgentTrial) GlanceTheme.colors.error else GlanceTheme.colors.onSurface
     Row(
         modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp),

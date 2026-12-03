@@ -1,0 +1,28 @@
+SubRadar est le gestionnaire d'abonnements hors ligne respectueux de la vie privée, sans aucune connexion bancaire requise. Suivez vos factures récurrentes, repérez les essais gratuits avant qu'ils ne deviennent payants et maîtrisez votre budget mensuel en un coup d'œil — sans publicité, sans traceurs et sans compte obligatoire.
+
+Conçu en Kotlin et Jetpack Compose comme une alternative open source moderne à Bobby sur Android, SubRadar allie une esthétique éditoriale suisse à une précision financière locale.
+
+POURQUOI SUBRADAR ?
+• Zéro identifiant bancaire : Ne confiez jamais vos accès bancaires ou votre messagerie.
+• Alertes d'essai gratuit sans pub : Repérez les comptes à rebours urgents et recevez des rappels 1, 3 ou 7 jours avant l'échéance.
+• Gestion tactile hors ligne : Glissez une carte pour enregistrer un paiement, reporter de 24h ou suivre votre liste de résiliation.
+• Frise de renouvellement sur 30 jours : Visualisez les prochains prélèvements et filtrez n'importe quelle date en un geste.
+• Convertisseur multidevise hors ligne : Suivez vos abonnements en USD, EUR, GBP, CAD, AUD, JPY, CHF et plus avec des taux modifiables hors ligne.
+• Répartition par catégorie : Basculez entre dépenses mensuelles normalisées et engagement annuel.
+
+ATOUTS NATIFS ANDROID
+• Widget Glance sur l'écran d'accueil : Consultez vos dépenses mensuelles et les 7 prochains jours de renouvellements.
+• Actions dans les notifications : Marquez payé, reportez de 24h ou ouvrez votre liste de résiliation en un clic.
+• Raccourcis d'application : Maintenez l'icône pour ajouter un essai gratuit ou un abonnement en quelques secondes.
+• Material You et Mode Sombre : Thèmes clair et sombre soignés avec couleurs dynamiques en option.
+
+LABORATOIRE PRO SUBRADAR
+• Simulateur d'économies annuelles What-If : Testez des résiliations ou passages à l'annuel pour calculer vos économies exactes.
+• Suivi des hausses de prix : Enregistre chaque hausse et affiche l'inflation cumulée par service.
+• Partage de places familiales : Suivez les places partagées et les remboursements du cycle en cours.
+• Coffre chiffré et rapports annuels : Chiffrez vos sauvegardes en AES-256-GCM (PBKDF2) et exportez vos bilans en PDF et CSV.
+
+PROMESSE DE CONFIDENTIALITÉ ET OPEN SOURCE
+• Zéro publicité, zéro analytique, zéro télémétrie.
+• L'édition FOSS ne contient aucun Google Play Services et n'exige aucune permission internet.
+• Vos données restent sur votre appareil, avec sauvegarde cloud optionnelle dans l'édition Google Play.

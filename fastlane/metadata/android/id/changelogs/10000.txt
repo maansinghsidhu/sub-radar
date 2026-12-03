@@ -1,0 +1,6 @@
+Rilis perdana v1.0.0 SubRadar:
+• Radar langganan, tagihan berulang & uji coba gratis offline tanpa login bank
+• KPI pengeluaran bulanan & tahunan, bilah kategori & kalender perpanjangan 30 hari
+• Normalisator multi-mata uang dengan kurs offline yang dapat diedit
+• Widget beranda Glance 7 hari, aksi cepat notifikasi & pintasan launcher
+• Pratinjau Pro lokal: Simulator Penghematan, Pelacak Kenaikan Harga, Pembagi Kursi & brankas terenkripsi AES-256-GCM

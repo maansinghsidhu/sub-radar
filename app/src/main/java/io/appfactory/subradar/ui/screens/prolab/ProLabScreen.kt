@@ -23,7 +23,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.appfactory.subradar.R
 import io.appfactory.subradar.domain.engine.CurrencyNormalizer
 import io.appfactory.subradar.platform.AppTier
 import io.appfactory.subradar.ui.components.MetricPill
@@ -55,7 +57,7 @@ fun ProLabScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, mod
                     FilterChip(
                         selected = state.activeProTab == tab,
                         onClick = { onAction(SubRadarAction.SelectProTab(tab)) },
-                        label = { Text(tab.label) },
+                        label = { Text(stringResource(tab.labelRes)) },
                         modifier = Modifier.testTag(tab.testTag),
                     )
                 }
@@ -110,7 +112,12 @@ private fun ProTierStatusBanner(isPro: Boolean, onAction: (SubRadarAction) -> Un
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 MetricPill(
-                    text = if (isPro) "PRO PLAN ACTIVE" else "FREE PLAN · PRO AVAILABLE",
+                    text =
+                    if (isPro) {
+                        stringResource(R.string.pro_banner_active)
+                    } else {
+                        stringResource(R.string.pro_banner_free)
+                    },
                     container = if (isPro) accents.mintContainer else MaterialTheme.colorScheme.primaryContainer,
                     content = if (isPro) accents.onMintContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -118,9 +125,9 @@ private fun ProTierStatusBanner(isPro: Boolean, onAction: (SubRadarAction) -> Un
                 Text(
                     text =
                     if (isPro) {
-                        "What-If Simulator, Inflation Tracker, Seat Splitter & AES-256 Vault unlocked."
+                        stringResource(R.string.pro_banner_desc_active)
                     } else {
-                        "Unlock What-If Simulator, Inflation Tracker, Seat Splitter & Encrypted Vault."
+                        stringResource(R.string.pro_banner_desc_free)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -131,14 +138,14 @@ private fun ProTierStatusBanner(isPro: Boolean, onAction: (SubRadarAction) -> Un
                     onClick = { onAction(SubRadarAction.OpenModalScreen(SubRadarModalScreen.SUBSCRIPTION_PLANS)) },
                     modifier = Modifier.testTag("btn_unlock_pro_preview"),
                 ) {
-                    Text("View Pro")
+                    Text(stringResource(R.string.action_view_pro))
                 }
             } else {
                 TextButton(
                     onClick = { onAction(SubRadarAction.OpenModalScreen(SubRadarModalScreen.SUBSCRIPTION_PLANS)) },
                     modifier = Modifier.testTag("btn_revert_free"),
                 ) {
-                    Text("Manage Plan")
+                    Text(stringResource(R.string.action_manage_plan))
                 }
             }
         }
@@ -161,30 +168,23 @@ private fun LockedProTeaserCard(state: SubRadarUiState, onOpenPlans: () -> Unit)
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "SubRadar Pro Intelligence Lab",
+                text = stringResource(R.string.pro_teaser_title),
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(
-                text =
-                "Estimated annual savings from switching eligible plans: $formattedSavings/yr. " +
-                    "$hikedServices services show recorded price hikes.",
+                text = stringResource(R.string.pro_teaser_summary, formattedSavings, hikedServices),
                 style = MaterialTheme.typography.bodyMedium.tabular(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text =
-                "Included in SubRadar Pro:\n" +
-                    "• What-If Annual Billing & Cancellation Simulator\n" +
-                    "• Cumulative Price-Hike Inflation Tracker\n" +
-                    "• Household & Shared-Plan Seat Splitter\n" +
-                    "• AES-256-GCM Encrypted Vault + Annual PDF/CSV Reports",
+                text = stringResource(R.string.pro_teaser_features),
                 style = MaterialTheme.typography.bodySmall,
             )
             Button(
                 onClick = onOpenPlans,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Explore Pro Plans")
+                Text(stringResource(R.string.action_explore_pro_plans))
             }
         }
     }

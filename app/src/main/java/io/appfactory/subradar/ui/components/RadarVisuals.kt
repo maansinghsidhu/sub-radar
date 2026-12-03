@@ -48,12 +48,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.appfactory.subradar.R
 import io.appfactory.subradar.domain.engine.BurnRateAnalyzer
 import io.appfactory.subradar.domain.engine.CurrencyNormalizer
 import io.appfactory.subradar.domain.engine.RecurrenceEngine
+import io.appfactory.subradar.domain.model.BillingCycle
 import io.appfactory.subradar.domain.model.BurnRateSummary
 import io.appfactory.subradar.domain.model.CategorySpend
 import io.appfactory.subradar.domain.model.DailyRenewalBucket
@@ -65,9 +69,6 @@ import io.appfactory.subradar.ui.theme.tabular
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-
-private val DAY_MONTH_FORMATTER = DateTimeFormatter.ofPattern("MMM d", Locale.US)
-private val WEEKDAY_SHORT_FORMATTER = DateTimeFormatter.ofPattern("EEE", Locale.US)
 
 @Composable
 fun SwissLedgerCard(
@@ -102,7 +103,12 @@ fun BurnRateHeroCard(
 ) {
     val accents = LocalSubRadarAccents.current
     val kpiAmount = if (showAnnual) summary.currentAnnualBurn else summary.currentMonthlyBurn
-    val periodSuffix = if (showAnnual) "/yr" else "/mo"
+    val periodSuffix =
+        if (showAnnual) {
+            stringResource(R.string.cycle_short_yearly)
+        } else {
+            stringResource(R.string.cycle_short_monthly)
+        }
 
     SwissLedgerCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -137,7 +143,7 @@ fun BurnRateHeroCard(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 MetricPill(
-                    text = "${summary.activePaidCount} active paid",
+                    text = stringResource(R.string.burn_active_paid_count, summary.activePaidCount),
                     container = accents.mintContainer,
                     content = accents.onMintContainer,
                 )
@@ -149,7 +155,7 @@ fun BurnRateHeroCard(
                             rates,
                         )
                     MetricPill(
-                        text = "${summary.activeTrialCount} trials (+$trialDelta/mo pending)",
+                        text = stringResource(R.string.burn_trials_pending, summary.activeTrialCount, trialDelta),
                         container = accents.vermilionContainer,
                         content = accents.onVermilionContainer,
                     )
@@ -174,7 +180,12 @@ private fun HeroHeaderRow(showAnnual: Boolean, onTogglePeriod: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = if (showAnnual) "ANNUALIZED COMMITMENT" else "MONTHLY BURN LEDGER",
+            text =
+            if (showAnnual) {
+                stringResource(R.string.burn_header_annual)
+            } else {
+                stringResource(R.string.burn_header_monthly)
+            },
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -190,7 +201,12 @@ private fun HeroHeaderRow(showAnnual: Boolean, onTogglePeriod: () -> Unit) {
             color = MaterialTheme.colorScheme.primaryContainer,
         ) {
             Text(
-                text = if (showAnnual) "ANNUAL · SWITCH" else "MONTHLY · SWITCH",
+                text =
+                if (showAnnual) {
+                    stringResource(R.string.burn_toggle_annual)
+                } else {
+                    stringResource(R.string.burn_toggle_monthly)
+                },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 maxLines = 1,
@@ -219,7 +235,12 @@ private fun CategoryLegendRow(categories: List<CategorySpend>) {
                 )
                 Spacer(modifier = Modifier.width(5.dp))
                 Text(
-                    text = "${cat.category.label.substringBefore(" &")} ${cat.sharePercent.toInt()}%",
+                    text =
+                    stringResource(
+                        R.string.category_legend_item,
+                        stringResource(cat.category.shortLabelRes),
+                        cat.sharePercent.toInt(),
+                    ),
                     style = MaterialTheme.typography.bodySmall.tabular(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -242,16 +263,18 @@ private fun CategoryAllocationCanvasBar(categories: List<CategorySpend>, modifie
         val total = categories.sumOf { it.monthlyNormalized }.coerceAtLeast(0.01)
         val gapPx = 3.dp.toPx()
         val usableWidth = (size.width - gapPx * (categories.size - 1).coerceAtLeast(0)).coerceAtLeast(1f)
-        var xCursor = 0f
+        val isRtl = layoutDirection == LayoutDirection.Rtl
+        var xCursor = if (isRtl) size.width else 0f
         categories.forEach { cat ->
             val segWidth = ((cat.monthlyNormalized / total).toFloat() * usableWidth).coerceAtLeast(4f)
+            val leftX = if (isRtl) xCursor - segWidth else xCursor
             drawRoundRect(
                 color = Color(cat.category.accentHex),
-                topLeft = Offset(xCursor, 0f),
+                topLeft = Offset(leftX, 0f),
                 size = Size(segWidth, size.height),
                 cornerRadius = CornerRadius(6f, 6f),
             )
-            xCursor += segWidth + gapPx
+            xCursor = if (isRtl) xCursor - segWidth - gapPx else xCursor + segWidth + gapPx
         }
     }
 }
@@ -264,6 +287,7 @@ fun ThirtyDayCalendarStrip(
     modifier: Modifier = Modifier,
 ) {
     val accents = LocalSubRadarAccents.current
+    val dayMonthFormatter = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -271,14 +295,14 @@ fun ThirtyDayCalendarStrip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "30-DAY RENEWAL STRIP",
+                text = stringResource(R.string.radar_strip_title),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (selectedEpochDay != null) {
-                val dateLabel = LocalDate.ofEpochDay(selectedEpochDay).format(DAY_MONTH_FORMATTER)
+                val dateLabel = LocalDate.ofEpochDay(selectedEpochDay).format(dayMonthFormatter)
                 Text(
-                    text = "FILTERED: $dateLabel (CLEAR)",
+                    text = stringResource(R.string.radar_strip_filtered, dateLabel),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { onSelectDay(selectedEpochDay) },
@@ -340,8 +364,15 @@ private fun CalendarDayTile(
             modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            val locale = Locale.getDefault()
+            val weekdayFormatter = DateTimeFormatter.ofPattern("EEE", locale)
             Text(
-                text = if (index == 0) "TODAY" else date.format(WEEKDAY_SHORT_FORMATTER).uppercase(Locale.US),
+                text =
+                if (index == 0) {
+                    stringResource(R.string.calendar_today)
+                } else {
+                    date.format(weekdayFormatter).uppercase(locale)
+                },
                 style = MaterialTheme.typography.labelSmall,
                 color =
                 if (isSelected) {
@@ -429,12 +460,12 @@ fun SubscriptionLedgerCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = "Mark Paid",
+                        contentDescription = stringResource(R.string.cd_mark_paid),
                         tint = Color.White,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "SWIPE TO LOG PAYMENT",
+                        text = stringResource(R.string.swipe_to_log_payment),
                         style = MaterialTheme.typography.labelMedium,
                         color = Color.White,
                     )
@@ -508,15 +539,15 @@ private fun LedgerCardBody(
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "$nativeMoney${subscription.billingCycle.shortLabel}",
+                        text = "$nativeMoney${stringResource(subscription.billingCycle.shortLabelRes)}",
                         style = MaterialTheme.typography.titleMedium.tabular(),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     if (subscription.currencyCode != baseCurrencyCode ||
-                        subscription.billingCycle != io.appfactory.subradar.domain.model.BillingCycle.MONTHLY
+                        subscription.billingCycle != BillingCycle.MONTHLY
                     ) {
                         Text(
-                            text = "≈ $baseMonthlyFormatted/mo",
+                            text = stringResource(R.string.approx_monthly_base, baseMonthlyFormatted),
                             style = MaterialTheme.typography.bodySmall.tabular(),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -548,73 +579,112 @@ private fun LedgerCardFooterRow(
     onMarkPaid: () -> Unit,
     onSnooze: () -> Unit,
 ) {
-    val accents = LocalSubRadarAccents.current
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            if (isTrial) {
-                MetricPill(
-                    text = if (daysUntil <= 0) "TRIAL TODAY" else "TRIAL · ${daysUntil}D LEFT",
-                    container = accents.vermilionContainer,
-                    content = accents.onVermilionContainer,
-                )
-            } else if (subscription.status != SubscriptionStatus.ACTIVE) {
-                MetricPill(
-                    text = subscription.status.label.uppercase(Locale.US),
-                    container = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    content = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (subscription.sharedSeats > 1) {
-                MetricPill(
-                    text = "${subscription.sharedSeats} SEATS",
-                    container = MaterialTheme.colorScheme.primaryContainer,
-                    content = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
-            if (inflationPercentBadge != null && inflationPercentBadge > 0.0) {
-                MetricPill(
-                    text = "+${inflationPercentBadge.toInt()}% HIKE",
-                    container = accents.amberContainer,
-                    content = accents.onAmberContainer,
-                )
-            }
-        }
-
+        LedgerCardStatusPills(
+            subscription = subscription,
+            daysUntil = daysUntil,
+            isTrial = isTrial,
+            inflationPercentBadge = inflationPercentBadge,
+        )
         if (subscription.status == SubscriptionStatus.ACTIVE || isTrial) {
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                TextButton(
-                    onClick = onSnooze,
-                    modifier = Modifier.testTag("btn_snooze_${subscription.id}"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Schedule,
-                        contentDescription = "Snooze 24 hours",
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Snooze", style = MaterialTheme.typography.labelLarge, maxLines = 1)
-                }
-                TextButton(
-                    onClick = onMarkPaid,
-                    modifier = Modifier.testTag("btn_paid_${subscription.id}"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = "Log Payment",
-                        tint = accents.mint,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Paid", color = accents.mint, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-                }
-            }
+            LedgerCardFooterActions(
+                subscriptionId = subscription.id,
+                onMarkPaid = onMarkPaid,
+                onSnooze = onSnooze,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LedgerCardStatusPills(
+    subscription: SubscriptionRecord,
+    daysUntil: Long,
+    isTrial: Boolean,
+    inflationPercentBadge: Double?,
+) {
+    val accents = LocalSubRadarAccents.current
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (isTrial) {
+            MetricPill(
+                text =
+                if (daysUntil <= 0) {
+                    stringResource(R.string.pill_trial_today)
+                } else {
+                    stringResource(R.string.pill_trial_days_left, daysUntil.toInt())
+                },
+                container = accents.vermilionContainer,
+                content = accents.onVermilionContainer,
+            )
+        } else if (subscription.status != SubscriptionStatus.ACTIVE) {
+            MetricPill(
+                text = stringResource(subscription.status.labelRes).uppercase(Locale.getDefault()),
+                container = MaterialTheme.colorScheme.surfaceContainerHigh,
+                content = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (subscription.sharedSeats > 1) {
+            MetricPill(
+                text = stringResource(R.string.pill_seats_count, subscription.sharedSeats),
+                container = MaterialTheme.colorScheme.primaryContainer,
+                content = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+        if (inflationPercentBadge != null && inflationPercentBadge > 0.0) {
+            MetricPill(
+                text = stringResource(R.string.pill_hike_percent, inflationPercentBadge.toInt()),
+                container = accents.amberContainer,
+                content = accents.onAmberContainer,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LedgerCardFooterActions(subscriptionId: String, onMarkPaid: () -> Unit, onSnooze: () -> Unit) {
+    val accents = LocalSubRadarAccents.current
+    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        TextButton(
+            onClick = onSnooze,
+            modifier = Modifier.testTag("btn_snooze_$subscriptionId"),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Schedule,
+                contentDescription = stringResource(R.string.cd_snooze_24h),
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                stringResource(R.string.action_snooze),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+            )
+        }
+        TextButton(
+            onClick = onMarkPaid,
+            modifier = Modifier.testTag("btn_paid_$subscriptionId"),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.CheckCircle,
+                contentDescription = stringResource(R.string.cd_log_payment),
+                tint = accents.mint,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                stringResource(R.string.action_paid),
+                color = accents.mint,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+            )
         }
     }
 }
@@ -657,18 +727,23 @@ fun UrgentTrialAlertStrip(
         ) {
             Icon(
                 imageVector = Icons.Rounded.WarningAmber,
-                contentDescription = "Urgent free trial expiration",
+                contentDescription = stringResource(R.string.cd_urgent_trial),
                 tint = accents.vermilion,
             )
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "$trialCount TRIAL EXPIRING SOON",
+                    text = stringResource(R.string.urgent_trial_banner_title, trialCount),
                     style = MaterialTheme.typography.labelMedium,
                     color = accents.onVermilionContainer,
                 )
                 Text(
-                    text = "$firstTrialName converts in ${daysLeft.coerceAtLeast(0)}d — tap for cancel checklist",
+                    text =
+                    stringResource(
+                        R.string.urgent_trial_banner_body,
+                        firstTrialName,
+                        daysLeft.coerceAtLeast(0).toInt(),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -677,16 +752,22 @@ fun UrgentTrialAlertStrip(
     }
 }
 
+@Composable
 private fun buildDueSubtitle(subscription: SubscriptionRecord, daysUntil: Long): String {
-    val dueDate = RecurrenceEngine.effectiveDueDate(subscription).format(DAY_MONTH_FORMATTER)
+    val formatter = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
+    val dueDate = RecurrenceEngine.effectiveDueDate(subscription).format(formatter)
     val countdown =
         when {
-            subscription.status == SubscriptionStatus.PAUSED -> "Paused"
-            subscription.status == SubscriptionStatus.CANCELLED -> "Cancelled"
-            daysUntil < 0L -> "Overdue ${-daysUntil}d ($dueDate)"
-            daysUntil == 0L -> "Due today ($dueDate)"
-            daysUntil == 1L -> "Due tomorrow ($dueDate)"
-            else -> "Due in ${daysUntil}d ($dueDate)"
+            subscription.status == SubscriptionStatus.PAUSED -> stringResource(R.string.status_paused)
+            subscription.status == SubscriptionStatus.CANCELLED -> stringResource(R.string.status_cancelled)
+            daysUntil < 0L -> stringResource(R.string.due_overdue, (-daysUntil).toInt(), dueDate)
+            daysUntil == 0L -> stringResource(R.string.due_today, dueDate)
+            daysUntil == 1L -> stringResource(R.string.due_tomorrow, dueDate)
+            else -> stringResource(R.string.due_in_days, daysUntil.toInt(), dueDate)
         }
-    return "${subscription.category.label} · $countdown"
+    return stringResource(
+        R.string.subtitle_category_countdown,
+        stringResource(subscription.category.labelRes),
+        countdown,
+    )
 }

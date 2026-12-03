@@ -1,0 +1,28 @@
+O SubRadar é o rastreador de assinaturas offline focado em privacidade, sem necessidade de login bancário. Acompanhe contas recorrentes, evite cobranças surpresa em testes grátis e entenda seu gasto mensal real de relance — sem anúncios, sem rastreadores e sem conta obrigatória.
+
+Desenvolvido em Kotlin e Jetpack Compose como uma alternativa moderna e aberta ao Bobby para Android, o SubRadar une design editorial suíço à precisão financeira local.
+
+POR QUE USAR O SUBRADAR?
+• Sem login bancário, sem leitura de e-mails: Nunca entregue senhas do banco ou acesso à sua caixa de entrada.
+• Alertas de testes grátis sem anúncios: Veja contagens regressivas urgentes e lembretes 1, 3 ou 7 dias antes da renovação.
+• Controle tátil de contas recorrentes offline: Deslize qualquer cartão para registrar pagamento, adiar 24h ou seguir seu checklist de cancelamento.
+• Faixa de calendário de 30 dias: Visualize as próximas cobranças do mês e filtre qualquer data com um toque.
+• Conversor multimoeda offline: Gerencie assinaturas em USD, EUR, GBP, BRL, CAD, AUD, JPY, INR e mais com cotações editáveis offline.
+• Divisão por categorias e gasto real: Alterne entre gasto mensal normalizado e compromisso anual.
+
+RECURSOS NATIVOS ANDROID
+• Widget Glance na tela inicial: Acompanhe o gasto mensal e as renovações dos próximos 7 dias direto da tela inicial.
+• Ações na notificação: Marque como paga, adie por 24h ou abra o checklist de cancelamento direto pelo alerta.
+• Atalhos do ícone: Pressione o ícone do app para adicionar um teste grátis ou assinatura em segundos.
+• Material You e Modo Escuro: Temas claro e escuro nítidos com cor dinâmica opcional.
+
+LABORATÓRIO PRO DO SUBRADAR
+• Simulador de economia anual What-If: Teste cancelamentos ou troca para cobrança anual para calcular a economia exata.
+• Rastreador de aumentos de preço: Registra alterações e exibe o percentual acumulado de inflação por serviço.
+• Divisor de vagas familiares: Controle vagas compartilhadas e quem já acertou o ciclo atual.
+• Cofre criptografado e relatórios anuais: Proteja backups com AES-256-GCM (PBKDF2) e exporte relatórios em PDF e CSV.
+
+PRIVACIDADE E CÓDIGO ABERTO
+• Zero anúncios, zero análises, zero telemetria.
+• A edição FOSS não contém Google Play Services nem permissão de internet.
+• Seus dados ficam exclusivamente no aparelho, com sincronização na nuvem opcional na versão Google Play.
