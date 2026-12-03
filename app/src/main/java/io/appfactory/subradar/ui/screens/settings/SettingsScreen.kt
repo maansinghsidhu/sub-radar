@@ -847,6 +847,7 @@ private fun DeveloperPreviewSection(
     onToggleExpanded: () -> Unit,
     onToggleTier: (Boolean) -> Unit,
 ) {
+    if (!BuildConfig.DEBUG && BuildConfig.FLAVOR != "foss") return
     val accents = LocalSubRadarAccents.current
     val isPro = appTier == AppTier.PRO
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {

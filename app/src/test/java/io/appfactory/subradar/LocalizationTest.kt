@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [31])
+@Config(sdk = [35])
 class LocalizationTest {
     private val appContext: Context
         get() = ApplicationProvider.getApplicationContext()
