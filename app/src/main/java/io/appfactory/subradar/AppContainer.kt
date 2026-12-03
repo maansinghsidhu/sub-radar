@@ -10,9 +10,11 @@ import io.appfactory.subradar.data.scheduler.WorkManagerRenewalAlertScheduler
 import io.appfactory.subradar.platform.AccountAuthRepository
 import io.appfactory.subradar.platform.CloudSyncRepository
 import io.appfactory.subradar.platform.EntitlementRepository
+import io.appfactory.subradar.platform.InAppReviewHelper
 import io.appfactory.subradar.platform.LocalPreviewEntitlementRepository
 import io.appfactory.subradar.platform.PlatformAccountAuthRepository
 import io.appfactory.subradar.platform.PlatformCloudSyncRepository
+import io.appfactory.subradar.platform.PlatformInAppReviewHelper
 
 /**
  * Lightweight manual dependency graph for SubRadar.
@@ -38,6 +40,9 @@ class AppContainer(
     }
     val accountAuthRepository: AccountAuthRepository by lazy {
         authOverride ?: PlatformAccountAuthRepository(appContext)
+    }
+    val inAppReviewHelper: InAppReviewHelper by lazy {
+        PlatformInAppReviewHelper()
     }
     val subscriptionRepository: SubscriptionRepository by lazy {
         SubscriptionRepository(
