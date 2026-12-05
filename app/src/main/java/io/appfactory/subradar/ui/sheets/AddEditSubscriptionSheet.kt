@@ -42,6 +42,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
@@ -332,11 +333,19 @@ private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (Subsc
             stringResource(R.string.editor_household_seats, draft.sharedSeats),
             style = MaterialTheme.typography.bodyMedium,
         )
+        val decreaseSeatsCd = stringResource(R.string.cd_decrease_seats)
+        val increaseSeatsCd = stringResource(R.string.cd_increase_seats)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedButton(onClick = { onUpdate(draft.copy(sharedSeats = (draft.sharedSeats - 1).coerceAtLeast(1))) }) {
+            OutlinedButton(
+                onClick = { onUpdate(draft.copy(sharedSeats = (draft.sharedSeats - 1).coerceAtLeast(1))) },
+                modifier = Modifier.semantics { contentDescription = decreaseSeatsCd },
+            ) {
                 Text("-")
             }
-            OutlinedButton(onClick = { onUpdate(draft.copy(sharedSeats = (draft.sharedSeats + 1).coerceAtMost(20))) }) {
+            OutlinedButton(
+                onClick = { onUpdate(draft.copy(sharedSeats = (draft.sharedSeats + 1).coerceAtMost(20))) },
+                modifier = Modifier.semantics { contentDescription = increaseSeatsCd },
+            ) {
                 Text("+")
             }
         }

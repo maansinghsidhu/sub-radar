@@ -440,4 +440,14 @@
     <string name="msg_err_password_reauth">비밀번호 확인에 실패했습니다.</string>
     <string name="msg_err_auth_failed">인증을 완료하지 못했습니다.</string>
     <string name="msg_cloud_account_deleted">클라우드 계정이 삭제되었습니다. 로컬 원장은 오프라인에 유지됩니다.</string>
+    <string name="legal_privacy_web_link">온라인 개인정보 처리방침 보기</string>
+    <string name="dialog_delete_account_web_link">온라인 계정 삭제 안내</string>
+    <string name="msg_no_browser_for_url">링크를 열 수 없습니다. 방문하세요: %1$s</string>
+    <string name="msg_err_unexpected">문제가 발생했습니다. 다시 시도해 주세요.</string>
+    <string name="msg_err_export_failed">내보내기 파일을 만들 수 없습니다.</string>
+    <string name="msg_err_vault_read">선택한 보관함 파일을 읽을 수 없습니다.</string>
+    <string name="action_pick_vault_file">보관함 파일 선택</string>
+    <string name="cd_decrease_seats">공유 좌석 줄이기</string>
+    <string name="cd_increase_seats">공유 좌석 늘리기</string>
+    <string name="dialog_fx_rate_label">환율 (1 USD당 %1$s)</string>
 </resources>

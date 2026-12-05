@@ -277,6 +277,8 @@ sealed interface SubRadarAction {
 
     data object ClearAuthError : SubRadarAction
 
+    data class ShowStatus(val message: String) : SubRadarAction
+
     data object DismissMessages : SubRadarAction
 }
 

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -42,7 +43,7 @@ fun ProLabScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, mod
     val isPro = state.appTier == AppTier.PRO
 
     Column(
-        modifier = modifier.fillMaxSize().testTag("pro_lab_screen"),
+        modifier = modifier.fillMaxSize().imePadding().testTag("pro_lab_screen"),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),

@@ -440,4 +440,14 @@
     <string name="msg_err_password_reauth">Verifikasi kata sandi gagal.</string>
     <string name="msg_err_auth_failed">Autentikasi tidak dapat diselesaikan.</string>
     <string name="msg_cloud_account_deleted">Akun cloud dihapus. Catatan lokal Anda tetap offline.</string>
+    <string name="legal_privacy_web_link">Lihat Kebijakan Privasi Online</string>
+    <string name="dialog_delete_account_web_link">Panduan Hapus Akun Online</string>
+    <string name="msg_no_browser_for_url">Tidak dapat membuka tautan. Kunjungi: %1$s</string>
+    <string name="msg_err_unexpected">Terjadi kesalahan. Silakan coba lagi.</string>
+    <string name="msg_err_export_failed">Tidak dapat membuat file ekspor.</string>
+    <string name="msg_err_vault_read">Tidak dapat membaca file brankas yang dipilih.</string>
+    <string name="action_pick_vault_file">Pilih File Brankas</string>
+    <string name="cd_decrease_seats">Kurangi kursi keluarga</string>
+    <string name="cd_increase_seats">Tambah kursi keluarga</string>
+    <string name="dialog_fx_rate_label">Kurs (%1$s per 1 USD)</string>
 </resources>

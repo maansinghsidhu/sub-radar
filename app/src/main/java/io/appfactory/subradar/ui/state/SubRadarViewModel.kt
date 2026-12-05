@@ -2,6 +2,8 @@
 
 package io.appfactory.subradar.ui.state
 
+import android.database.sqlite.SQLiteException
+import androidx.datastore.core.CorruptionException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -18,11 +20,15 @@ import io.appfactory.subradar.domain.engine.SimulationScenario
 import io.appfactory.subradar.domain.engine.VaultCryptoEngine
 import io.appfactory.subradar.domain.engine.VaultDecryptionException
 import io.appfactory.subradar.domain.model.AlertTrigger
+import io.appfactory.subradar.domain.model.AnnualExpenseReport
 import io.appfactory.subradar.domain.model.BillingCycle
+import io.appfactory.subradar.domain.model.BurnRateSummary
 import io.appfactory.subradar.domain.model.FxRateEntry
 import io.appfactory.subradar.domain.model.PaymentLogEntry
+import io.appfactory.subradar.domain.model.PriceHikeSummary
 import io.appfactory.subradar.domain.model.PriceHistoryEntry
 import io.appfactory.subradar.domain.model.SeatAllocation
+import io.appfactory.subradar.domain.model.SeatSplitBreakdown
 import io.appfactory.subradar.domain.model.ServiceTemplate
 import io.appfactory.subradar.domain.model.SubscriptionCategory
 import io.appfactory.subradar.domain.model.SubscriptionRecord
@@ -34,16 +40,25 @@ import io.appfactory.subradar.platform.AppTier
 import io.appfactory.subradar.platform.CloudSyncState
 import io.appfactory.subradar.platform.EntitlementSource
 import io.appfactory.subradar.platform.ExportManager
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 private data class PersistedBundle(
     val prefs: UserPreferences,
@@ -56,6 +71,14 @@ private data class PersistedBundle(
     val paymentLogs: List<PaymentLogEntry>,
     val seatAllocations: List<SeatAllocation>,
     val fxRates: Map<String, FxRateEntry>,
+)
+
+private data class AnalyzedBundle(
+    val bundle: PersistedBundle,
+    val burnRate: BurnRateSummary,
+    val annualExpenseReport: AnnualExpenseReport,
+    val priceHikeSummaries: Map<String, PriceHikeSummary>,
+    val seatBreakdowns: Map<String, SeatSplitBreakdown>,
 )
 
 private data class LocalUiSlice(
@@ -84,6 +107,15 @@ class SubRadarViewModel(
 ) : ViewModel() {
     private val localUi = MutableStateFlow(LocalUiSlice())
     private val accountFlags = MutableStateFlow(AccountUiFlags())
+    private val isSavingDraft = AtomicBoolean(false)
+    private val inFlightMarkPaidIds = ConcurrentHashMap.newKeySet<String>()
+    private val exceptionHandler =
+        CoroutineExceptionHandler { _, throwable ->
+            val loc = AppLocaleManager.localizedContext(container.appContext)
+            localUi.update {
+                it.copy(errorMessage = throwable.message ?: loc.getString(R.string.msg_err_unexpected))
+            }
+        }
 
     private val accountBundleFlow =
         combine(
@@ -127,9 +159,14 @@ class SubRadarViewModel(
             )
         }
 
+    private val analyzedBundleFlow =
+        dataBundleFlow
+            .map { bundle -> analyzeBundle(bundle) }
+            .flowOn(Dispatchers.Default)
+
     val uiState: StateFlow<SubRadarUiState> =
-        combine(dataBundleFlow, localUi, accountFlags) { bundle, ui, acctFlags ->
-            buildUiState(bundle, ui, acctFlags)
+        combine(analyzedBundleFlow, localUi, accountFlags) { analyzed, ui, acctFlags ->
+            buildUiState(analyzed, ui, acctFlags)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
@@ -137,11 +174,26 @@ class SubRadarViewModel(
         )
 
     init {
-        viewModelScope.launch {
-            container.subscriptionRepository.seedStarterDataIfNeeded()
-            val prefs = container.userPreferencesRepository.current()
-            if (prefs.notificationsEnabled) {
-                container.renewalAlertScheduler.scheduleDailyChecks()
+        viewModelScope.launch(exceptionHandler) {
+            @Suppress("TooGenericExceptionCaught")
+            try {
+                withContext(Dispatchers.IO) {
+                    container.subscriptionRepository.seedStarterDataIfNeeded()
+                    val prefs = container.userPreferencesRepository.current()
+                    if (prefs.notificationsEnabled) {
+                        container.renewalAlertScheduler.scheduleDailyChecks()
+                    }
+                }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (err: SQLiteException) {
+                surfaceError(err)
+            } catch (err: IOException) {
+                surfaceError(err)
+            } catch (err: CorruptionException) {
+                surfaceError(err)
+            } catch (err: Throwable) {
+                surfaceError(err)
             }
         }
     }
@@ -154,22 +206,64 @@ class SubRadarViewModel(
                 action = action,
                 currentPrefs = uiState.value.preferences,
             )
-        if (!handledLocally) {
-            viewModelScope.launch {
-                AsyncActionHandler.handle(
-                    action = action,
-                    container = container,
-                    localUi = localUi,
-                    accountFlags = accountFlags,
-                    currentSubscriptions = uiState.value.subscriptions,
-                    onWidgetRefresh = onWidgetRefresh,
-                    onAlertsEvaluated = onAlertsEvaluated,
-                )
-            }
+        if (!handledLocally && acquireInFlightGuard(action)) {
+            launchAsyncAction(action)
         }
     }
 
-    private fun buildUiState(bundle: PersistedBundle, ui: LocalUiSlice, acctFlags: AccountUiFlags): SubRadarUiState {
+    private fun acquireInFlightGuard(action: SubRadarAction): Boolean = when (action) {
+        is SubRadarAction.SaveDraft -> isSavingDraft.compareAndSet(false, true)
+        is SubRadarAction.MarkPaid -> inFlightMarkPaidIds.add(action.subscriptionId)
+        else -> true
+    }
+
+    private fun releaseInFlightGuard(action: SubRadarAction) {
+        when (action) {
+            is SubRadarAction.SaveDraft -> isSavingDraft.set(false)
+            is SubRadarAction.MarkPaid -> inFlightMarkPaidIds.remove(action.subscriptionId)
+            else -> Unit
+        }
+    }
+
+    private fun launchAsyncAction(action: SubRadarAction) {
+        val job =
+            viewModelScope.launch(exceptionHandler) {
+                @Suppress("TooGenericExceptionCaught")
+                try {
+                    AsyncActionHandler.handle(
+                        action = action,
+                        container = container,
+                        localUi = localUi,
+                        accountFlags = accountFlags,
+                        currentSubscriptions = uiState.value.subscriptions,
+                        onWidgetRefresh = onWidgetRefresh,
+                        onAlertsEvaluated = onAlertsEvaluated,
+                    )
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (err: SQLiteException) {
+                    surfaceError(err)
+                } catch (err: IOException) {
+                    surfaceError(err)
+                } catch (err: CorruptionException) {
+                    surfaceError(err)
+                } catch (err: Throwable) {
+                    surfaceError(err)
+                } finally {
+                    releaseInFlightGuard(action)
+                }
+            }
+        job.invokeOnCompletion { releaseInFlightGuard(action) }
+    }
+
+    private fun surfaceError(err: Throwable) {
+        val loc = AppLocaleManager.localizedContext(container.appContext)
+        localUi.update {
+            it.copy(errorMessage = err.message ?: loc.getString(R.string.msg_err_unexpected))
+        }
+    }
+
+    private fun analyzeBundle(bundle: PersistedBundle): AnalyzedBundle {
         val today = LocalDate.now()
         val baseCurrency = bundle.prefs.baseCurrencyCode
         val burn = BurnRateAnalyzer.analyze(bundle.subscriptions, baseCurrency, bundle.fxRates, today)
@@ -188,11 +282,23 @@ class SubRadarViewModel(
             bundle.subscriptions.associate { sub ->
                 sub.id to PriceHikeAnalyzer.summarize(sub, bundle.priceHistory)
             }
-        val sharedSubs = bundle.subscriptions.filter { it.sharedSeats > 1 }
         val seatBreakdowns =
             bundle.subscriptions.associate { sub ->
                 sub.id to SeatSplitterEngine.calculate(sub, bundle.seatAllocations, baseCurrency, bundle.fxRates)
             }
+        return AnalyzedBundle(
+            bundle = bundle,
+            burnRate = burn,
+            annualExpenseReport = report,
+            priceHikeSummaries = priceHikes,
+            seatBreakdowns = seatBreakdowns,
+        )
+    }
+
+    private fun buildUiState(analyzed: AnalyzedBundle, ui: LocalUiSlice, acctFlags: AccountUiFlags): SubRadarUiState {
+        val bundle = analyzed.bundle
+        val baseCurrency = bundle.prefs.baseCurrencyCode
+        val sharedSubs = bundle.subscriptions.filter { it.sharedSeats > 1 }
         val activeSeatSubId =
             ui.selectedSeatSubscriptionId?.takeIf { id -> bundle.subscriptions.any { it.id == id } }
                 ?: sharedSubs.firstOrNull()?.id
@@ -223,10 +329,10 @@ class SubRadarViewModel(
             paymentLogs = bundle.paymentLogs,
             seatAllocations = bundle.seatAllocations,
             fxRates = bundle.fxRates,
-            burnRate = burn,
-            annualExpenseReport = report,
-            priceHikeSummaries = priceHikes,
-            seatBreakdowns = seatBreakdowns,
+            burnRate = analyzed.burnRate,
+            annualExpenseReport = analyzed.annualExpenseReport,
+            priceHikeSummaries = analyzed.priceHikeSummaries,
+            seatBreakdowns = analyzed.seatBreakdowns,
             simulationResult = simulation,
             simulationScenario = ui.simulationScenario,
             showAnnualBurnInHero = ui.showAnnualBurnInHero,
@@ -374,6 +480,10 @@ private object LocalUiReducer {
         }
         SubRadarAction.CloseEditor -> {
             localUi.update { it.copy(editorDraft = null, errorMessage = null) }
+            true
+        }
+        is SubRadarAction.ShowStatus -> {
+            localUi.update { it.copy(statusMessage = action.message, errorMessage = null) }
             true
         }
         SubRadarAction.DismissMessages -> {
@@ -655,7 +765,7 @@ private object AsyncActionHandler {
                 localUi.update { it.copy(statusMessage = loc.getString(R.string.msg_all_subs_cleared)) }
             }
             is SubRadarAction.ClearExportsCache -> {
-                val removed = ExportManager.clearExportsCache(action.context)
+                val removed = withContext(Dispatchers.IO) { ExportManager.clearExportsCache(action.context) }
                 val loc = AppLocaleManager.localizedContext(container.appContext)
                 val msg =
                     if (removed > 0) {
@@ -835,10 +945,10 @@ private object VaultAndSeatHelpers {
         onReady: (String) -> Unit,
     ) {
         val loc = AppLocaleManager.localizedContext(container.appContext)
-        runCatching {
-            val payload = container.householdAndRatesRepository.exportBackupPayload()
-            VaultCryptoEngine.encrypt(payload, password)
-        }.onSuccess { encrypted ->
+        @Suppress("TooGenericExceptionCaught")
+        try {
+            val payload = withContext(Dispatchers.IO) { container.householdAndRatesRepository.exportBackupPayload() }
+            val encrypted = withContext(Dispatchers.Default) { VaultCryptoEngine.encrypt(payload, password) }
             localUi.update {
                 it.copy(
                     lastVaultExportPreview = encrypted,
@@ -847,7 +957,9 @@ private object VaultAndSeatHelpers {
                 )
             }
             onReady(encrypted)
-        }.onFailure { err ->
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (err: Throwable) {
             localUi.update { it.copy(errorMessage = err.message ?: loc.getString(R.string.msg_err_vault_encrypt)) }
         }
     }
@@ -861,8 +973,13 @@ private object VaultAndSeatHelpers {
     ) {
         val loc = AppLocaleManager.localizedContext(container.appContext)
         try {
-            val payload = VaultCryptoEngine.decrypt(encryptedJson.trim(), password)
-            container.householdAndRatesRepository.restoreBackupPayload(payload)
+            val payload =
+                withContext(Dispatchers.Default) {
+                    VaultCryptoEngine.decrypt(encryptedJson.trim(), password)
+                }
+            withContext(Dispatchers.IO) {
+                container.householdAndRatesRepository.restoreBackupPayload(payload)
+            }
             onWidgetRefresh()
             localUi.update {
                 it.copy(
@@ -870,7 +987,13 @@ private object VaultAndSeatHelpers {
                     errorMessage = null,
                 )
             }
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (err: VaultDecryptionException) {
+            localUi.update { it.copy(errorMessage = err.message ?: loc.getString(R.string.msg_err_vault_decrypt)) }
+        } catch (err: SQLiteException) {
+            localUi.update { it.copy(errorMessage = err.message ?: loc.getString(R.string.msg_err_vault_decrypt)) }
+        } catch (err: IOException) {
             localUi.update { it.copy(errorMessage = err.message ?: loc.getString(R.string.msg_err_vault_decrypt)) }
         }
     }

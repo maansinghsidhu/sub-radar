@@ -440,4 +440,14 @@
     <string name="msg_err_password_reauth">Password verification failed.</string>
     <string name="msg_err_auth_failed">Authentication could not be completed.</string>
     <string name="msg_cloud_account_deleted">Cloud account deleted. Your local ledger remains offline.</string>
+    <string name="legal_privacy_web_link">View Online Privacy Policy</string>
+    <string name="dialog_delete_account_web_link">Online Account Deletion Guide</string>
+    <string name="msg_no_browser_for_url">Unable to open link. Visit: %1$s</string>
+    <string name="msg_err_unexpected">Something went wrong. Please try again.</string>
+    <string name="msg_err_export_failed">Unable to create export file.</string>
+    <string name="msg_err_vault_read">Could not read the selected vault file.</string>
+    <string name="action_pick_vault_file">Pick Vault File</string>
+    <string name="cd_decrease_seats">Decrease household seats</string>
+    <string name="cd_increase_seats">Increase household seats</string>
+    <string name="dialog_fx_rate_label">Rate (%1$s per 1 USD)</string>
 </resources>

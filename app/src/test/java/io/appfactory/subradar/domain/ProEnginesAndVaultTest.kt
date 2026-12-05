@@ -15,15 +15,19 @@ import io.appfactory.subradar.domain.model.PaymentLogEntry
 import io.appfactory.subradar.domain.model.PriceHistoryEntry
 import io.appfactory.subradar.domain.model.SeatAllocation
 import io.appfactory.subradar.domain.model.SubRadarBackupPayload
+import io.appfactory.subradar.domain.model.SubRadarEncryptedVault
 import io.appfactory.subradar.domain.model.SubscriptionCategory
 import io.appfactory.subradar.domain.model.SubscriptionRecord
 import io.appfactory.subradar.domain.model.SubscriptionStatus
 import io.appfactory.subradar.domain.model.UserPreferences
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.util.Base64
 
 class ProEnginesAndVaultTest {
     private val today = LocalDate.of(2026, 5, 10)
@@ -223,5 +227,40 @@ class ProEnginesAndVaultTest {
                 AnnualReportInput(2026, listOf(sub), listOf(log), "USD", rates, today),
             )
         assertEquals(12.99, annual.loggedAnnualTotal, 0.01)
+    }
+
+    @Test
+    fun vaultCrypto_rejectsInvalidVersionKdfIterationsSaltAndIv() {
+        val payload =
+            SubRadarBackupPayload(
+                exportedAtEpochMillis = 123456789L,
+                preferences = UserPreferences(),
+                subscriptions = emptyList(),
+                priceHistory = emptyList(),
+                paymentLogs = emptyList(),
+                seatAllocations = emptyList(),
+                fxRates = CurrencyNormalizer.defaultRates,
+            )
+        val validJson = VaultCryptoEngine.encrypt(payload, "correct-horse-99", iterations = 10_000)
+        val validEnvelope = Json.decodeFromString<SubRadarEncryptedVault>(validJson)
+        val b64 = Base64.getEncoder()
+
+        val tamperedEnvelopes =
+            listOf(
+                validEnvelope.copy(version = 2),
+                validEnvelope.copy(kdf = "PBKDF2WithHmacSHA1"),
+                validEnvelope.copy(iterations = 500),
+                validEnvelope.copy(iterations = 2_000_000),
+                validEnvelope.copy(saltBase64 = b64.encodeToString(ByteArray(4))),
+                validEnvelope.copy(saltBase64 = b64.encodeToString(ByteArray(65))),
+                validEnvelope.copy(ivBase64 = b64.encodeToString(ByteArray(8))),
+                validEnvelope.copy(ivBase64 = b64.encodeToString(ByteArray(16))),
+            )
+
+        tamperedEnvelopes.forEach { tampered ->
+            assertThrows(VaultDecryptionException::class.java) {
+                VaultCryptoEngine.decrypt(Json.encodeToString(tampered), "correct-horse-99")
+            }
+        }
     }
 }

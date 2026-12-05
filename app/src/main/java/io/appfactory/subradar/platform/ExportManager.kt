@@ -36,17 +36,20 @@ object ExportManager {
         val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
         val outFile = File(exportDir, "subradar-annual-report-${report.reportYear}.pdf")
         val document = PdfDocument()
-        val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
-        val page = document.startPage(pageInfo)
-        val env = PdfDrawEnv(locContext, page.canvas, report, rates, createPaints())
+        try {
+            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
+            val page = document.startPage(pageInfo)
+            val env = PdfDrawEnv(locContext, page.canvas, report, rates, createPaints())
 
-        var y = drawHeaderAndSummary(env)
-        y = drawCategorySection(env, y)
-        drawPaymentsSection(env, y)
+            var y = drawHeaderAndSummary(env)
+            y = drawCategorySection(env, y)
+            drawPaymentsSection(env, y)
 
-        document.finishPage(page)
-        outFile.outputStream().use { stream -> document.writeTo(stream) }
-        document.close()
+            document.finishPage(page)
+            outFile.outputStream().use { stream -> document.writeTo(stream) }
+        } finally {
+            document.close()
+        }
         return outFile
     }
 

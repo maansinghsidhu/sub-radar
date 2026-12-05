@@ -1,6 +1,8 @@
 package io.appfactory.subradar
 
+import android.app.Application
 import android.content.Context
+import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -33,6 +35,9 @@ import io.appfactory.subradar.platform.CloudSyncStatus
 import io.appfactory.subradar.platform.LocalPreviewEntitlementRepository
 import io.appfactory.subradar.ui.AppRoot
 import io.appfactory.subradar.ui.screens.auth.AuthScreen
+import io.appfactory.subradar.ui.screens.settings.DeleteAccountStep1Dialog
+import io.appfactory.subradar.ui.screens.settings.LegalDocType
+import io.appfactory.subradar.ui.screens.settings.LegalDocumentDialog
 import io.appfactory.subradar.ui.state.SubRadarAction
 import io.appfactory.subradar.ui.state.SubRadarModalScreen
 import io.appfactory.subradar.ui.state.SubRadarUiState
@@ -56,6 +61,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 import java.io.File
@@ -298,6 +304,56 @@ class AuthSyncAndSubscriptionTest {
             composeRule.onAllNodesWithText("PRO PREVIEW UNLOCKED").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("PRO PREVIEW UNLOCKED").assertIsDisplayed()
+    }
+
+    @Test
+    fun settingsAndDialogs_exposeStudioHubPrivacyAndDeleteAccountLinks() {
+        val shadowApp = Shadows.shadowOf(appContext as Application)
+        composeRule.setContent {
+            AppRoot(containerOverride = container)
+        }
+        composeRule.waitUntil(timeoutMillis = 8_000L) {
+            composeRule.onAllNodesWithText("Figma Professional", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithTag("nav_settings").performClick()
+        composeRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag("btn_settings_privacy_web"))
+        composeRule.onNodeWithTag("btn_settings_privacy_web").assertIsDisplayed().performClick()
+
+        val privacyIntent = shadowApp.nextStartedActivity
+        assertNotNull(privacyIntent)
+        assertEquals(Intent.ACTION_VIEW, privacyIntent.action)
+        assertEquals(
+            "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#sub-radar",
+            privacyIntent.dataString,
+        )
+    }
+
+    @Test
+    fun legalAndDeleteDialogs_openStudioHubUrls() {
+        val shadowApp = Shadows.shadowOf(appContext as Application)
+        composeRule.setContent {
+            AppFactoryTheme {
+                LegalDocumentDialog(docType = LegalDocType.PRIVACY, onDismiss = {})
+                DeleteAccountStep1Dialog(email = "user@example.com", onDismiss = {}, onContinue = {})
+            }
+        }
+
+        composeRule.onNodeWithTag("btn_online_privacy_policy").assertIsDisplayed().performClick()
+        val privacyIntent = shadowApp.nextStartedActivity
+        assertNotNull(privacyIntent)
+        assertEquals(
+            "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#sub-radar",
+            privacyIntent.dataString,
+        )
+
+        composeRule.onNodeWithTag("btn_online_delete_account").assertIsDisplayed().performClick()
+        val deleteIntent = shadowApp.nextStartedActivity
+        assertNotNull(deleteIntent)
+        assertEquals(
+            "https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#sub-radar",
+            deleteIntent.dataString,
+        )
     }
 
     private fun withObservedViewModel(block: (SubRadarViewModel) -> Unit) {

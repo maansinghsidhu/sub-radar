@@ -440,4 +440,14 @@
     <string name="msg_err_password_reauth">Parola doğrulaması başarısız oldu.</string>
     <string name="msg_err_auth_failed">Kimlik doğrulama tamamlanamadı.</string>
     <string name="msg_cloud_account_deleted">Bulut hesabı silindi. Yerel defteriniz çevrimdışı kalır.</string>
+    <string name="legal_privacy_web_link">Çevrimiçi Gizlilik Politikasını Görüntüle</string>
+    <string name="dialog_delete_account_web_link">Çevrimiçi Hesap Silme Rehberi</string>
+    <string name="msg_no_browser_for_url">Bağlantı açılamadı. Ziyaret edin: %1$s</string>
+    <string name="msg_err_unexpected">Bir şeyler ters gitti. Lütfen tekrar deneyin.</string>
+    <string name="msg_err_export_failed">Dışa aktarma dosyası oluşturulamadı.</string>
+    <string name="msg_err_vault_read">Seçilen kasa dosyası okunamadı.</string>
+    <string name="action_pick_vault_file">Kasa Dosyası Seç</string>
+    <string name="cd_decrease_seats">Aile koltuğunu azalt</string>
+    <string name="cd_increase_seats">Aile koltuğunu artır</string>
+    <string name="dialog_fx_rate_label">Kur (1 USD başına %1$s)</string>
 </resources>

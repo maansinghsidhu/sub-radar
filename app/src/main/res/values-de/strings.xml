@@ -440,4 +440,14 @@
     <string name="msg_err_password_reauth">Passwort-Bestätigung fehlgeschlagen.</string>
     <string name="msg_err_auth_failed">Authentifizierung konnte nicht abgeschlossen werden.</string>
     <string name="msg_cloud_account_deleted">Cloud-Konto gelöscht. Dein lokales Buch bleibt offline.</string>
+    <string name="legal_privacy_web_link">Online-Datenschutzerklärung ansehen</string>
+    <string name="dialog_delete_account_web_link">Online-Anleitung zur Kontolöschung</string>
+    <string name="msg_no_browser_for_url">Link konnte nicht geöffnet werden. Besuche: %1$s</string>
+    <string name="msg_err_unexpected">Etwas ist schiefgelaufen. Bitte versuche es erneut.</string>
+    <string name="msg_err_export_failed">Exportdatei konnte nicht erstellt werden.</string>
+    <string name="msg_err_vault_read">Ausgewählte Tresordatei konnte nicht gelesen werden.</string>
+    <string name="action_pick_vault_file">Tresordatei wählen</string>
+    <string name="cd_decrease_seats">Haushaltsplätze verringern</string>
+    <string name="cd_increase_seats">Haushaltsplätze erhöhen</string>
+    <string name="dialog_fx_rate_label">Kurs (%1$s pro 1 USD)</string>
 </resources>

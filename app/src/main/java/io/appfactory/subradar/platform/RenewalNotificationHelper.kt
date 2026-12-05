@@ -19,6 +19,7 @@ import io.appfactory.subradar.data.preferences.UserPreferencesRepository
 import io.appfactory.subradar.data.repository.SubscriptionRepository
 import io.appfactory.subradar.domain.engine.CurrencyNormalizer
 import io.appfactory.subradar.domain.model.AlertTrigger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -151,14 +152,16 @@ class RenewalActionReceiver : BroadcastReceiver() {
         val notificationId = intent.getIntExtra(RenewalNotificationHelper.EXTRA_NOTIFICATION_ID, 0)
         val action = intent.action ?: return
         val pendingResult = goAsync()
-        val locContext = AppLocaleManager.localizedContext(context)
+        val appContext = context.applicationContext
+        val locContext = AppLocaleManager.localizedContext(appContext)
 
         CoroutineScope(Dispatchers.IO).launch {
+            @Suppress("TooGenericExceptionCaught")
             try {
                 val repo =
                     SubscriptionRepository(
-                        database = SubRadarDatabase.getInstance(context),
-                        preferencesRepository = UserPreferencesRepository(context),
+                        database = SubRadarDatabase.getInstance(appContext),
+                        preferencesRepository = UserPreferencesRepository(appContext),
                     )
                 when (action) {
                     RenewalNotificationHelper.ACTION_MARK_PAID ->
@@ -170,9 +173,13 @@ class RenewalActionReceiver : BroadcastReceiver() {
                         repo.snoozeSubscription(subscriptionId, days = 1L)
                 }
                 if (notificationId != 0) {
-                    NotificationManagerCompat.from(context).cancel(notificationId)
+                    NotificationManagerCompat.from(appContext).cancel(notificationId)
                 }
-                SubRadarWidgetUpdater.refreshAsync(context)
+                SubRadarWidgetUpdater.refreshAsync(appContext)
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                // Non-fatal broadcast error; release pendingResult cleanly in finally.
             } finally {
                 pendingResult.finish()
             }

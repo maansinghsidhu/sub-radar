@@ -440,4 +440,14 @@
     <string name="msg_err_password_reauth">Échec de la vérification du mot de passe.</string>
     <string name="msg_err_auth_failed">L\'authentification n\'a pas pu aboutir.</string>
     <string name="msg_cloud_account_deleted">Compte cloud supprimé. Votre registre local reste hors ligne.</string>
+    <string name="legal_privacy_web_link">Voir la politique de confidentialité en ligne</string>
+    <string name="dialog_delete_account_web_link">Guide de suppression de compte en ligne</string>
+    <string name="msg_no_browser_for_url">Impossible d\'ouvrir le lien. Visitez : %1$s</string>
+    <string name="msg_err_unexpected">Une erreur est survenue. Veuillez réessayer.</string>
+    <string name="msg_err_export_failed">Impossible de créer le fichier d\'exportation.</string>
+    <string name="msg_err_vault_read">Impossible de lire le fichier de coffre sélectionné.</string>
+    <string name="action_pick_vault_file">Choisir un fichier coffre</string>
+    <string name="cd_decrease_seats">Réduire les places du foyer</string>
+    <string name="cd_increase_seats">Augmenter les places du foyer</string>
+    <string name="dialog_fx_rate_label">Taux (%1$s pour 1 USD)</string>
 </resources>

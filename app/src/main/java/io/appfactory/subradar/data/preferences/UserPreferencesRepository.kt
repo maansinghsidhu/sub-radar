@@ -2,20 +2,25 @@ package io.appfactory.subradar.data.preferences
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.appfactory.subradar.domain.model.DarkModePreference
 import io.appfactory.subradar.domain.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
 private val Context.userPreferencesDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "subradar_preferences",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
 class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
@@ -34,22 +39,29 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
     }
 
     val preferences: Flow<UserPreferences> =
-        dataStore.data.map { prefs ->
-            UserPreferences(
-                baseCurrencyCode = prefs[Keys.baseCurrency] ?: "USD",
-                dynamicColorEnabled = prefs[Keys.dynamicColor] ?: false,
-                darkModePreference =
-                prefs[Keys.darkMode]?.let {
-                    runCatching { DarkModePreference.valueOf(it) }.getOrNull()
-                } ?: DarkModePreference.SYSTEM,
-                defaultReminderDays = (prefs[Keys.defaultReminderDays] ?: 3).coerceIn(0, 30),
-                notificationsEnabled = prefs[Keys.notificationsEnabled] ?: true,
-                reminderHour = (prefs[Keys.reminderHour] ?: 9).coerceIn(0, 23),
-                reminderMinute = (prefs[Keys.reminderMinute] ?: 0).coerceIn(0, 59),
-                hapticsEnabled = prefs[Keys.hapticsEnabled] ?: true,
-                starterDataSeeded = prefs[Keys.starterDataSeeded] ?: false,
-            )
-        }
+        dataStore.data
+            .catch { err ->
+                if (err is IOException) {
+                    emit(emptyPreferences())
+                } else {
+                    throw err
+                }
+            }.map { prefs ->
+                UserPreferences(
+                    baseCurrencyCode = prefs[Keys.baseCurrency] ?: "USD",
+                    dynamicColorEnabled = prefs[Keys.dynamicColor] ?: false,
+                    darkModePreference =
+                    prefs[Keys.darkMode]?.let {
+                        runCatching { DarkModePreference.valueOf(it) }.getOrNull()
+                    } ?: DarkModePreference.SYSTEM,
+                    defaultReminderDays = (prefs[Keys.defaultReminderDays] ?: 3).coerceIn(0, 30),
+                    notificationsEnabled = prefs[Keys.notificationsEnabled] ?: true,
+                    reminderHour = (prefs[Keys.reminderHour] ?: 9).coerceIn(0, 23),
+                    reminderMinute = (prefs[Keys.reminderMinute] ?: 0).coerceIn(0, 59),
+                    hapticsEnabled = prefs[Keys.hapticsEnabled] ?: true,
+                    starterDataSeeded = prefs[Keys.starterDataSeeded] ?: false,
+                )
+            }
 
     suspend fun current(): UserPreferences = preferences.first()
 

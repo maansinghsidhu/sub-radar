@@ -9,7 +9,15 @@ import io.appfactory.subradar.data.preferences.UserPreferencesRepository
 import io.appfactory.subradar.data.repository.HouseholdAndRatesRepository
 import io.appfactory.subradar.data.repository.SubscriptionRepository
 import io.appfactory.subradar.domain.engine.VaultCryptoEngine
+import io.appfactory.subradar.domain.model.BillingCycle
+import io.appfactory.subradar.domain.model.FxRateEntry
+import io.appfactory.subradar.domain.model.PriceHistoryEntry
+import io.appfactory.subradar.domain.model.SeatAllocation
+import io.appfactory.subradar.domain.model.SubRadarBackupPayload
+import io.appfactory.subradar.domain.model.SubscriptionCategory
+import io.appfactory.subradar.domain.model.SubscriptionRecord
 import io.appfactory.subradar.domain.model.SubscriptionStatus
+import io.appfactory.subradar.domain.model.UserPreferences
 import io.appfactory.subradar.platform.AppTier
 import io.appfactory.subradar.platform.EntitlementSource
 import io.appfactory.subradar.platform.LocalPreviewEntitlementRepository
@@ -137,5 +145,57 @@ class RepositoryAndEntitlementTest {
         val restoredPayload = VaultCryptoEngine.decrypt(vaultJson, "vault-secret-123")
         householdAndRatesRepository.restoreBackupPayload(restoredPayload)
         assertEquals(seeded.size, repository.subscriptions.first().size)
+    }
+
+    @Test
+    fun householdAndRatesRepository_sanitizesInvalidFxRatesEpochDaysAndOrphanFkEntries() = runBlocking {
+        val validSub =
+            SubscriptionRecord(
+                id = "sub-valid",
+                name = "Valid Sub",
+                category = SubscriptionCategory.PRODUCTIVITY,
+                amount = 10.0,
+                currencyCode = "USD",
+                billingCycle = BillingCycle.MONTHLY,
+                anchorEpochDay = -999_999_999L,
+                nextRenewalEpochDay = 999_999_999L,
+                sharedSeats = 2,
+            )
+        val payload =
+            SubRadarBackupPayload(
+                exportedAtEpochMillis = 1_750_000_000_000L,
+                preferences = UserPreferences(),
+                subscriptions = listOf(validSub),
+                priceHistory =
+                listOf(
+                    PriceHistoryEntry("h-ok", "sub-valid", 8.0, 10.0, "USD", fixedToday.toEpochDay()),
+                    PriceHistoryEntry("h-orphan", "sub-missing", 8.0, 10.0, "USD", fixedToday.toEpochDay()),
+                ),
+                paymentLogs = emptyList(),
+                seatAllocations =
+                listOf(
+                    SeatAllocation("s-ok", "sub-valid", "Alex", seatCount = 1),
+                    SeatAllocation("s-orphan", "sub-missing", "Ghost", seatCount = 1),
+                ),
+                fxRates =
+                listOf(
+                    FxRateEntry("USD", "US Dollar", "$", 1.0),
+                    FxRateEntry("BAD", "Invalid Zero", "?", 0.0, isCustomOverride = true),
+                    FxRateEntry("NAN", "Invalid NaN", "?", Double.NaN, isCustomOverride = true),
+                ),
+            )
+
+        householdAndRatesRepository.restoreBackupPayload(payload)
+
+        val subs = repository.subscriptions.first()
+        assertEquals(1, subs.size)
+        val restoredSub = subs.single()
+        assertTrue(restoredSub.anchorEpochDay >= 0L)
+        assertTrue(restoredSub.nextRenewalEpochDay <= LocalDate.of(2200, 12, 31).toEpochDay())
+        assertEquals(listOf("h-ok"), repository.priceHistory.first().map { it.id })
+        assertEquals(listOf("s-ok"), householdAndRatesRepository.seatAllocations.first().map { it.id })
+        val rates = householdAndRatesRepository.fxRates.first()
+        assertTrue("BAD" !in rates)
+        assertTrue("NAN" !in rates)
     }
 }

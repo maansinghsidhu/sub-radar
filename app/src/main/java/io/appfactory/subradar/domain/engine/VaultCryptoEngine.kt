@@ -34,6 +34,10 @@ object VaultCryptoEngine {
     private const val KEY_BITS = 256
     private const val GCM_TAG_BITS = 128
     private const val DEFAULT_ITERATIONS = 120_000
+    private const val MIN_ITERATIONS = 1_000
+    private const val MAX_ITERATIONS = 1_000_000
+    private const val MIN_SALT_BYTES = 8
+    private const val MAX_SALT_BYTES = 64
     private const val MIN_PASSWORD_LENGTH = 6
 
     private val json =
@@ -46,6 +50,9 @@ object VaultCryptoEngine {
     fun encrypt(payload: SubRadarBackupPayload, password: String, iterations: Int = DEFAULT_ITERATIONS): String {
         require(password.length >= MIN_PASSWORD_LENGTH) {
             "Vault password must be at least $MIN_PASSWORD_LENGTH characters."
+        }
+        require(iterations in MIN_ITERATIONS..MAX_ITERATIONS) {
+            "Vault iterations must be between $MIN_ITERATIONS and $MAX_ITERATIONS."
         }
         val random = SecureRandom()
         val salt = ByteArray(SALT_BYTES).also { random.nextBytes(it) }
@@ -80,13 +87,19 @@ object VaultCryptoEngine {
         if (password.isBlank()) {
             throw VaultDecryptionException("Password cannot be empty.")
         }
-        val key = deriveAesKey(password, decoded.salt, decoded.iterations)
-        return try {
+        return runCatching {
+            val key = deriveAesKey(password, decoded.salt, decoded.iterations)
             val cipher = Cipher.getInstance(CIPHER_ALGO)
             cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(GCM_TAG_BITS, decoded.iv))
             cipher.doFinal(decoded.ciphertext)
-        } catch (err: GeneralSecurityException) {
-            throw VaultDecryptionException("Wrong vault password or tampered backup file.", err)
+        }.getOrElse { err ->
+            val msg =
+                when (err) {
+                    is GeneralSecurityException -> "Wrong vault password or tampered backup file."
+                    is OutOfMemoryError -> "Vault file is too large to decrypt."
+                    else -> "Invalid or corrupted SubRadar vault file."
+                }
+            throw VaultDecryptionException(msg, err)
         }
     }
 
@@ -96,16 +109,32 @@ object VaultCryptoEngine {
         throw VaultDecryptionException("Decrypted vault data could not be parsed.", err)
     }
 
-    private fun parseEnvelopeBytes(encryptedVaultJson: String): DecodedEnvelopeBytes = runCatching {
+    @Suppress("TooGenericExceptionCaught")
+    private fun parseEnvelopeBytes(encryptedVaultJson: String): DecodedEnvelopeBytes = try {
         val envelope = json.decodeFromString<SubRadarEncryptedVault>(encryptedVaultJson)
+        require(envelope.version == 1) { "Unsupported vault version: ${envelope.version}" }
+        require(envelope.kdf == KEY_DERIVATION_ALGO) { "Unsupported vault KDF: ${envelope.kdf}" }
+        require(envelope.iterations in MIN_ITERATIONS..MAX_ITERATIONS) {
+            "Invalid KDF iteration count: ${envelope.iterations}"
+        }
         val decoder = Base64.getDecoder()
+        val salt = decoder.decode(envelope.saltBase64)
+        val iv = decoder.decode(envelope.ivBase64)
+        val ciphertext = decoder.decode(envelope.ciphertextBase64)
+        require(salt.size in MIN_SALT_BYTES..MAX_SALT_BYTES) { "Invalid salt length: ${salt.size}" }
+        require(iv.size == IV_BYTES) { "Invalid IV length: ${iv.size}" }
+        require(ciphertext.isNotEmpty()) { "Empty vault ciphertext." }
         DecodedEnvelopeBytes(
             iterations = envelope.iterations,
-            salt = decoder.decode(envelope.saltBase64),
-            iv = decoder.decode(envelope.ivBase64),
-            ciphertext = decoder.decode(envelope.ciphertextBase64),
+            salt = salt,
+            iv = iv,
+            ciphertext = ciphertext,
         )
-    }.getOrElse { err ->
+    } catch (err: IllegalArgumentException) {
+        throw VaultDecryptionException("Invalid or corrupted SubRadar vault file.", err)
+    } catch (err: OutOfMemoryError) {
+        throw VaultDecryptionException("Vault file is too large to decrypt.", err)
+    } catch (err: Exception) {
         throw VaultDecryptionException("Invalid or corrupted SubRadar vault file.", err)
     }
 

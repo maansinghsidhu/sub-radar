@@ -440,4 +440,14 @@
     <string name="msg_err_password_reauth">Verifica password non riuscita.</string>
     <string name="msg_err_auth_failed">Impossibile completare l\'autenticazione.</string>
     <string name="msg_cloud_account_deleted">Account cloud eliminato. Il registro locale resta offline.</string>
+    <string name="legal_privacy_web_link">Visualizza l\'informativa sulla privacy online</string>
+    <string name="dialog_delete_account_web_link">Guida online all\'eliminazione dell\'account</string>
+    <string name="msg_no_browser_for_url">Impossibile aprire il link. Visita: %1$s</string>
+    <string name="msg_err_unexpected">Qualcosa è andato storto. Riprova.</string>
+    <string name="msg_err_export_failed">Impossibile creare il file di esportazione.</string>
+    <string name="msg_err_vault_read">Impossibile leggere il file vault selezionato.</string>
+    <string name="action_pick_vault_file">Scegli file vault</string>
+    <string name="cd_decrease_seats">Riduci posti famiglia</string>
+    <string name="cd_increase_seats">Aumenta posti famiglia</string>
+    <string name="dialog_fx_rate_label">Tasso (%1$s per 1 USD)</string>
 </resources>

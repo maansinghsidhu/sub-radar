@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.subradar.R
 import io.appfactory.subradar.platform.AppTier
+import io.appfactory.subradar.platform.DistributionInfo
 import io.appfactory.subradar.ui.components.MetricPill
 import io.appfactory.subradar.ui.components.SwissLedgerCard
 import io.appfactory.subradar.ui.screens.settings.LegalDocType
@@ -153,7 +154,11 @@ fun SubscriptionScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Uni
     }
 
     activeLegalDoc?.let { doc ->
-        LegalDocumentDialog(docType = doc, onDismiss = { activeLegalDoc = null })
+        LegalDocumentDialog(
+            docType = doc,
+            onDismiss = { activeLegalDoc = null },
+            onOpenExternalError = { msg -> onAction(SubRadarAction.ShowStatus(msg)) },
+        )
     }
 }
 
@@ -377,15 +382,17 @@ private fun PlanActionsSection(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            OutlinedButton(
-                onClick = onManagePlaySub,
-                modifier = Modifier.weight(1f).testTag("btn_play_manage_sub"),
-            ) {
-                Text(
-                    stringResource(R.string.plans_manage_on_play),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            if (!DistributionInfo.IS_FOSS) {
+                OutlinedButton(
+                    onClick = onManagePlaySub,
+                    modifier = Modifier.weight(1f).testTag("btn_play_manage_sub"),
+                ) {
+                    Text(
+                        stringResource(R.string.plans_manage_on_play),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {

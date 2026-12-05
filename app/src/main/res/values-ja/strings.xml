@@ -440,4 +440,14 @@
     <string name="msg_err_password_reauth">パスワードの確認に失敗しました。</string>
     <string name="msg_err_auth_failed">認証を完了できませんでした。</string>
     <string name="msg_cloud_account_deleted">クラウドアカウントを削除しました。ローカル台帳はオフラインで残ります。</string>
+    <string name="legal_privacy_web_link">オンラインのプライバシーポリシーを見る</string>
+    <string name="dialog_delete_account_web_link">オンラインのアカウント削除ガイド</string>
+    <string name="msg_no_browser_for_url">リンクを開けませんでした。次のURLを開いてください: %1$s</string>
+    <string name="msg_err_unexpected">問題が発生しました。もう一度お試しください。</string>
+    <string name="msg_err_export_failed">エクスポートファイルを作成できませんでした。</string>
+    <string name="msg_err_vault_read">選択した保管庫ファイルを読み取れませんでした。</string>
+    <string name="action_pick_vault_file">保管庫ファイルを選択</string>
+    <string name="cd_decrease_seats">共有枠を減らす</string>
+    <string name="cd_increase_seats">共有枠を増やす</string>
+    <string name="dialog_fx_rate_label">レート (1 USD あたりの %1$s)</string>
 </resources>

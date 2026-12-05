@@ -440,4 +440,14 @@
     <string name="msg_err_password_reauth">Falló la verificación de contraseña.</string>
     <string name="msg_err_auth_failed">No se pudo completar la autenticación.</string>
     <string name="msg_cloud_account_deleted">Cuenta en la nube eliminada. Tu registro local sigue sin conexión.</string>
+    <string name="legal_privacy_web_link">Ver política de privacidad en línea</string>
+    <string name="dialog_delete_account_web_link">Guía de eliminación de cuenta en línea</string>
+    <string name="msg_no_browser_for_url">No se pudo abrir el enlace. Visita: %1$s</string>
+    <string name="msg_err_unexpected">Algo salió mal. Inténtalo de nuevo.</string>
+    <string name="msg_err_export_failed">No se pudo crear el archivo de exportación.</string>
+    <string name="msg_err_vault_read">No se pudo leer el archivo de bóveda seleccionado.</string>
+    <string name="action_pick_vault_file">Elegir archivo de bóveda</string>
+    <string name="cd_decrease_seats">Reducir plazas del hogar</string>
+    <string name="cd_increase_seats">Aumentar plazas del hogar</string>
+    <string name="dialog_fx_rate_label">Tasa (%1$s por 1 USD)</string>
 </resources>

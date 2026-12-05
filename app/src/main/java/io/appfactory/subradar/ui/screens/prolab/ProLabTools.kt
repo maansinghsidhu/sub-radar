@@ -1,5 +1,9 @@
 package io.appfactory.subradar.ui.screens.prolab
 
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +26,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,7 +55,14 @@ import io.appfactory.subradar.ui.state.SubRadarAction
 import io.appfactory.subradar.ui.state.SubRadarUiState
 import io.appfactory.subradar.ui.theme.LocalSubRadarAccents
 import io.appfactory.subradar.ui.theme.tabular
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.time.LocalDate
+
+private const val MAX_VAULT_INPUT_CHARS = 1_000_000
 
 @Composable
 fun SavingsSimulatorSection(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit) {
@@ -433,7 +446,7 @@ private fun AddSeatMemberCard(selectedSubId: String, onAction: (SubRadarAction) 
 @Composable
 fun ReportsAndVaultSection(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        AnnualReportExportCard(report = state.annualExpenseReport, rates = state.fxRates)
+        AnnualReportExportCard(report = state.annualExpenseReport, rates = state.fxRates, onAction = onAction)
         EncryptedVaultCard(
             lastVaultExportPreview = state.lastVaultExportPreview,
             onAction = onAction,
@@ -442,8 +455,13 @@ fun ReportsAndVaultSection(state: SubRadarUiState, onAction: (SubRadarAction) ->
 }
 
 @Composable
-private fun AnnualReportExportCard(report: AnnualExpenseReport, rates: Map<String, FxRateEntry>) {
+private fun AnnualReportExportCard(
+    report: AnnualExpenseReport,
+    rates: Map<String, FxRateEntry>,
+    onAction: (SubRadarAction) -> Unit,
+) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val projected =
         CurrencyNormalizer.formatMoney(report.projectedAnnualCommitment, report.baseCurrencyCode, rates)
     val logged =
@@ -451,6 +469,7 @@ private fun AnnualReportExportCard(report: AnnualExpenseReport, rates: Map<Strin
 
     val csvChooserTitle = stringResource(R.string.share_annual_csv_title)
     val pdfChooserTitle = stringResource(R.string.share_annual_pdf_title)
+    val exportErrorMsg = stringResource(R.string.msg_err_export_failed)
 
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -471,22 +490,36 @@ private fun AnnualReportExportCard(report: AnnualExpenseReport, rates: Map<Strin
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = {
-                        val csv = BackupReportFormatter.annualReportToCsv(report)
-                        val file =
+                        launchIoExportAndShare(
+                            context = context,
+                            scope = coroutineScope,
+                            mimeType = "text/csv",
+                            chooserTitle = csvChooserTitle,
+                            errorMsg = exportErrorMsg,
+                            onAction = onAction,
+                        ) {
                             ExportManager.writeTextExport(
                                 context = context,
                                 fileName = "subradar-report-${report.reportYear}.csv",
-                                contents = csv,
+                                contents = BackupReportFormatter.annualReportToCsv(report),
                             )
-                        ExportManager.shareFile(context, file, "text/csv", csvChooserTitle)
+                        }
                     },
                 ) {
                     Text(stringResource(R.string.action_export_csv))
                 }
                 OutlinedButton(
                     onClick = {
-                        val pdf = ExportManager.writeAnnualExpensePdf(context, report, rates)
-                        ExportManager.shareFile(context, pdf, "application/pdf", pdfChooserTitle)
+                        launchIoExportAndShare(
+                            context = context,
+                            scope = coroutineScope,
+                            mimeType = "application/pdf",
+                            chooserTitle = pdfChooserTitle,
+                            errorMsg = exportErrorMsg,
+                            onAction = onAction,
+                        ) {
+                            ExportManager.writeAnnualExpensePdf(context, report, rates)
+                        }
                     },
                 ) {
                     Text(stringResource(R.string.action_export_pdf))
@@ -499,9 +532,18 @@ private fun AnnualReportExportCard(report: AnnualExpenseReport, rates: Map<Strin
 @Composable
 private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRadarAction) -> Unit) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val saveVaultChooserTitle = stringResource(R.string.share_encrypted_vault_title)
+    val exportErrorMsg = stringResource(R.string.msg_err_export_failed)
+    val vaultReadErrorMsg = stringResource(R.string.msg_err_vault_read)
     var password by rememberSaveable { mutableStateOf("") }
-    var restoreJson by rememberSaveable { mutableStateOf("") }
+    var restoreJson by remember { mutableStateOf("") }
+    val pickVaultLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) {
+                loadVaultTextFromUri(context, uri, coroutineScope, vaultReadErrorMsg, onAction) { restoreJson = it }
+            }
+        }
 
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -519,18 +561,20 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
                     onClick = {
                         onAction(
                             SubRadarAction.EncryptVaultBackup(password) { encrypted ->
-                                val file =
+                                launchIoExportAndShare(
+                                    context = context,
+                                    scope = coroutineScope,
+                                    mimeType = "application/json",
+                                    chooserTitle = saveVaultChooserTitle,
+                                    errorMsg = exportErrorMsg,
+                                    onAction = onAction,
+                                ) {
                                     ExportManager.writeTextExport(
                                         context = context,
                                         fileName = "subradar-backup.vault.json",
                                         contents = encrypted,
                                     )
-                                ExportManager.shareFile(
-                                    context,
-                                    file,
-                                    "application/json",
-                                    saveVaultChooserTitle,
-                                )
+                                }
                             },
                         )
                     },
@@ -538,14 +582,20 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
                     Text(stringResource(R.string.action_encrypt_share_vault))
                 }
                 if (!lastVaultExportPreview.isNullOrBlank()) {
-                    OutlinedButton(onClick = { restoreJson = lastVaultExportPreview }) {
+                    OutlinedButton(onClick = { restoreJson = lastVaultExportPreview.take(MAX_VAULT_INPUT_CHARS) }) {
                         Text(stringResource(R.string.action_load_preview))
                     }
                 }
             }
+            OutlinedButton(
+                onClick = { pickVaultLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.action_pick_vault_file))
+            }
             OutlinedTextField(
                 value = restoreJson,
-                onValueChange = { restoreJson = it },
+                onValueChange = { restoreJson = it.take(MAX_VAULT_INPUT_CHARS) },
                 label = { Text(stringResource(R.string.vault_restore_json_label)) },
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 4,
@@ -556,6 +606,51 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
             ) {
                 Text(stringResource(R.string.action_decrypt_restore_vault))
             }
+        }
+    }
+}
+
+@Suppress("LongParameterList")
+private fun launchIoExportAndShare(
+    context: Context,
+    scope: CoroutineScope,
+    mimeType: String,
+    chooserTitle: String,
+    errorMsg: String,
+    onAction: (SubRadarAction) -> Unit,
+    writer: () -> File,
+) {
+    scope.launch {
+        runCatching { withContext(Dispatchers.IO) { writer() } }
+            .onSuccess { file -> ExportManager.shareFile(context, file, mimeType, chooserTitle) }
+            .onFailure { onAction(SubRadarAction.ShowStatus(errorMsg)) }
+    }
+}
+
+@Suppress("LongParameterList")
+private fun loadVaultTextFromUri(
+    context: Context,
+    uri: Uri,
+    scope: CoroutineScope,
+    readErrorMsg: String,
+    onAction: (SubRadarAction) -> Unit,
+    onLoaded: (String) -> Unit,
+) {
+    scope.launch {
+        val content =
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
+                        val buf = CharArray(MAX_VAULT_INPUT_CHARS)
+                        val read = reader.read(buf)
+                        if (read > 0) String(buf, 0, read) else ""
+                    }
+                }
+            }.getOrNull()
+        if (!content.isNullOrBlank()) {
+            onLoaded(content)
+        } else {
+            onAction(SubRadarAction.ShowStatus(readErrorMsg))
         }
     }
 }

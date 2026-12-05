@@ -440,4 +440,14 @@
     <string name="msg_err_password_reauth">पासवर्ड सत्यापन विफल रहा।</string>
     <string name="msg_err_auth_failed">प्रमाणीकरण पूरा नहीं हो सका।</string>
     <string name="msg_cloud_account_deleted">क्लाउड खाता हटाया गया। आपका स्थानीय बहीखाता ऑफ़लाइन बना रहेगा।</string>
+    <string name="legal_privacy_web_link">ऑनलाइन गोपनीयता नीति देखें</string>
+    <string name="dialog_delete_account_web_link">ऑनलाइन खाता हटाने की मार्गदर्शिका</string>
+    <string name="msg_no_browser_for_url">लिंक नहीं खुल सका। यहाँ जाएँ: %1$s</string>
+    <string name="msg_err_unexpected">कुछ गलत हो गया। कृपया पुनः प्रयास करें।</string>
+    <string name="msg_err_export_failed">निर्यात फ़ाइल नहीं बनाई जा सकी।</string>
+    <string name="msg_err_vault_read">चयनित वॉल्ट फ़ाइल पढ़ी नहीं जा सकी।</string>
+    <string name="action_pick_vault_file">वॉल्ट फ़ाइल चुनें</string>
+    <string name="cd_decrease_seats">पारिवारिक सीटें घटाएँ</string>
+    <string name="cd_increase_seats">पारिवारिक सीटें बढ़ाएँ</string>
+    <string name="dialog_fx_rate_label">दर (%1$s प्रति 1 USD)</string>
 </resources>

@@ -440,4 +440,14 @@
     <string name="msg_err_password_reauth">Falha na verificação de senha.</string>
     <string name="msg_err_auth_failed">Não foi possível concluir a autenticação.</string>
     <string name="msg_cloud_account_deleted">Conta na nuvem excluída. Seus registros locais permanecem offline.</string>
+    <string name="legal_privacy_web_link">Ver política de privacidade online</string>
+    <string name="dialog_delete_account_web_link">Guia de exclusão de conta online</string>
+    <string name="msg_no_browser_for_url">Não foi possível abrir o link. Acesse: %1$s</string>
+    <string name="msg_err_unexpected">Algo deu errado. Tente novamente.</string>
+    <string name="msg_err_export_failed">Não foi possível criar o arquivo de exportação.</string>
+    <string name="msg_err_vault_read">Não foi possível ler o arquivo de cofre selecionado.</string>
+    <string name="action_pick_vault_file">Escolher arquivo do cofre</string>
+    <string name="cd_decrease_seats">Diminuir vagas familiares</string>
+    <string name="cd_increase_seats">Aumentar vagas familiares</string>
+    <string name="dialog_fx_rate_label">Taxa (%1$s por 1 USD)</string>
 </resources>

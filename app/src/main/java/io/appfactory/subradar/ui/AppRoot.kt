@@ -76,22 +76,24 @@ fun AppRoot(
     modifier: Modifier = Modifier,
     initialShortcutAction: String? = null,
     initialSubscriptionId: String? = null,
+    onInitialIntentConsumed: () -> Unit = {},
     containerOverride: AppContainer? = null,
 ) {
     val context = LocalContext.current
+    val appContext = context.applicationContext
     val container =
-        remember(context, containerOverride) {
+        remember(appContext, containerOverride) {
             containerOverride
-                ?: (context.applicationContext as? SubRadarApplication)?.container
-                ?: AppContainer(context.applicationContext)
+                ?: (appContext as? SubRadarApplication)?.container
+                ?: AppContainer(appContext)
         }
     val viewModel: SubRadarViewModel =
         viewModel(
             factory =
             SubRadarViewModel.factory(
                 container = container,
-                onWidgetRefresh = { SubRadarWidgetUpdater.refreshAsync(context) },
-                onAlertsEvaluated = { alerts -> RenewalNotificationHelper.showDueAlerts(context, alerts) },
+                onWidgetRefresh = { SubRadarWidgetUpdater.refreshAsync(appContext) },
+                onAlertsEvaluated = { alerts -> RenewalNotificationHelper.showDueAlerts(appContext, alerts) },
             ),
         )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -100,6 +102,7 @@ fun AppRoot(
     AppIntentEffects(
         initialShortcutAction = initialShortcutAction,
         initialSubscriptionId = initialSubscriptionId,
+        onInitialIntentConsumed = onInitialIntentConsumed,
         statusMessage = state.statusMessage,
         errorMessage = state.errorMessage,
         snackbarHostState = snackbarHostState,
@@ -158,20 +161,30 @@ fun AppRoot(
 private fun AppIntentEffects(
     initialShortcutAction: String?,
     initialSubscriptionId: String?,
+    onInitialIntentConsumed: () -> Unit,
     statusMessage: String?,
     errorMessage: String?,
     snackbarHostState: SnackbarHostState,
     onAction: (SubRadarAction) -> Unit,
 ) {
     LaunchedEffect(initialShortcutAction, initialSubscriptionId) {
+        var consumed = false
         when (initialShortcutAction) {
-            "io.appfactory.subradar.ACTION_ADD_TRIAL" ->
+            "io.appfactory.subradar.ACTION_ADD_TRIAL" -> {
                 onAction(SubRadarAction.OpenEditor(startAsTrial = true))
-            "io.appfactory.subradar.ACTION_ADD_SUBSCRIPTION" ->
+                consumed = true
+            }
+            "io.appfactory.subradar.ACTION_ADD_SUBSCRIPTION" -> {
                 onAction(SubRadarAction.OpenEditor(startAsTrial = false))
+                consumed = true
+            }
         }
         if (!initialSubscriptionId.isNullOrBlank()) {
             onAction(SubRadarAction.OpenDetail(initialSubscriptionId))
+            consumed = true
+        }
+        if (consumed) {
+            onInitialIntentConsumed()
         }
     }
 

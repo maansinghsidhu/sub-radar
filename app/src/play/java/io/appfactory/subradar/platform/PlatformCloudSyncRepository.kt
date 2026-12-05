@@ -3,6 +3,7 @@ package io.appfactory.subradar.platform
 import android.content.Context
 import android.database.sqlite.SQLiteException
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -36,6 +37,7 @@ import java.nio.charset.StandardCharsets
 
 private val Context.playCloudSyncStore: DataStore<Preferences> by preferencesDataStore(
     name = "play_cloud_sync",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
 /**
@@ -247,17 +249,32 @@ class PlatformCloudSyncRepository(
         "updatedAtMs" to updatedAtMs,
     )
 
-    private fun encodeBoundedBackupJson(payload: SubRadarBackupPayload): String {
+    internal fun encodeBoundedBackupJson(
+        payload: SubRadarBackupPayload,
+        maxBytes: Int = MAX_FIRESTORE_PAYLOAD_BYTES,
+    ): String {
         val full = json.encodeToString(payload)
-        if (full.toByteArray(StandardCharsets.UTF_8).size <= MAX_FIRESTORE_PAYLOAD_BYTES) {
+        if (full.toByteArray(StandardCharsets.UTF_8).size <= maxBytes) {
             return full
         }
         val trimmedLogs = payload.copy(paymentLogs = payload.paymentLogs.take(200))
         val mid = json.encodeToString(trimmedLogs)
-        if (mid.toByteArray(StandardCharsets.UTF_8).size <= MAX_FIRESTORE_PAYLOAD_BYTES) {
+        if (mid.toByteArray(StandardCharsets.UTF_8).size <= maxBytes) {
             return mid
         }
-        val compact = trimmedLogs.copy(subscriptions = trimmedLogs.subscriptions.take(400), priceHistory = emptyList())
+        val keptSubs = trimmedLogs.subscriptions.take(400)
+        val keptIds = keptSubs.mapTo(HashSet()) { it.id }
+        val compactWithHistory =
+            trimmedLogs.copy(
+                subscriptions = keptSubs,
+                priceHistory = trimmedLogs.priceHistory.filter { it.subscriptionId in keptIds },
+                seatAllocations = trimmedLogs.seatAllocations.filter { it.subscriptionId in keptIds },
+            )
+        val compactWithHistoryJson = json.encodeToString(compactWithHistory)
+        if (compactWithHistoryJson.toByteArray(StandardCharsets.UTF_8).size <= maxBytes) {
+            return compactWithHistoryJson
+        }
+        val compact = compactWithHistory.copy(priceHistory = emptyList())
         return json.encodeToString(compact)
     }
 

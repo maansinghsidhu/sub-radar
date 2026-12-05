@@ -19,15 +19,15 @@ val ElectricCobalt = Color(0xFF2563EB)
 val CobaltContainerLight = Color(0xFFDBEAFE)
 val OnCobaltContainerLight = Color(0xFF1E3A8A)
 
-val SignalMint = Color(0xFF10B981)
+val SignalMint = Color(0xFF047857)
 val MintContainerLight = Color(0xFFD1FAE5)
 val OnMintContainerLight = Color(0xFF065F46)
 
-val TrialVermilion = Color(0xFFEF4444)
+val TrialVermilion = Color(0xFFB91C1C)
 val VermilionContainerLight = Color(0xFFFEE2E2)
 val OnVermilionContainerLight = Color(0xFF991B1B)
 
-val AmberWarningLight = Color(0xFFD97706)
+val AmberWarningLight = Color(0xFFB45309)
 val AmberContainerLight = Color(0xFFFEF3C7)
 
 val DeepObsidian = Color(0xFF0B0F17)
@@ -141,7 +141,7 @@ val LightAccents =
         onVermilionContainer = OnVermilionContainerLight,
         amber = AmberWarningLight,
         amberContainer = AmberContainerLight,
-        onAmberContainer = Color(0xFF92400E),
+        onAmberContainer = Color(0xFF78350F),
         hairline = HairlineLight,
         elevatedCard = PureSheet,
     )

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -50,6 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -83,6 +85,10 @@ import io.appfactory.subradar.ui.state.SubRadarModalScreen
 import io.appfactory.subradar.ui.state.SubRadarUiState
 import io.appfactory.subradar.ui.theme.LocalSubRadarAccents
 import io.appfactory.subradar.ui.theme.tabular
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
@@ -167,6 +173,14 @@ private fun SettingsListContent(
     onAction: (SubRadarAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val coroutineScope = rememberCoroutineScope()
+    val exportErrorMsg = stringResource(R.string.msg_err_export_failed)
+    val shareCsvTitle = stringResource(R.string.share_subscriptions_csv_title)
+    val onExportCsv: () -> Unit = {
+        launchSubscriptionsCsvExport(context, state, coroutineScope, shareCsvTitle, exportErrorMsg) {
+            onAction(SubRadarAction.ShowStatus(it))
+        }
+    }
     LazyColumn(
         modifier = modifier.fillMaxSize().testTag("settings_screen"),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
@@ -206,11 +220,14 @@ private fun SettingsListContent(
         item(key = "data_privacy") {
             DataAndPrivacyCard(
                 state = state,
-                onExportCsv = { shareSubscriptionsCsv(context, state) },
+                onExportCsv = onExportCsv,
                 onRequestClearCache = { onRequestDestructive(PendingDestructiveAction.CLEAR_CACHE) },
                 onRequestResetDemo = { onRequestDestructive(PendingDestructiveAction.RESET_DEMO) },
                 onRequestClearAll = { onRequestDestructive(PendingDestructiveAction.CLEAR_SUBSCRIPTIONS) },
                 onOpenLegal = onOpenLegal,
+                onOpenOnlinePrivacy = {
+                    openExternalUrl(context, PRIVACY_POLICY_HUB_URL) { onAction(SubRadarAction.ShowStatus(it)) }
+                },
             )
         }
         item(key = "about_growth") {
@@ -731,6 +748,7 @@ private fun LanguageSectionCard(onOpenLanguagePicker: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DataAndPrivacyCard(
     state: SubRadarUiState,
@@ -739,6 +757,7 @@ private fun DataAndPrivacyCard(
     onRequestResetDemo: () -> Unit,
     onRequestClearAll: () -> Unit,
     onOpenLegal: (LegalDocType) -> Unit,
+    onOpenOnlinePrivacy: () -> Unit,
 ) {
     val accents = LocalSubRadarAccents.current
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
@@ -778,9 +797,22 @@ private fun DataAndPrivacyCard(
                     )
                 }
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }) {
                     Text(stringResource(R.string.legal_privacy_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                TextButton(
+                    onClick = onOpenOnlinePrivacy,
+                    modifier = Modifier.testTag("btn_settings_privacy_web"),
+                ) {
+                    Text(
+                        stringResource(R.string.legal_privacy_web_link),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }) {
                     Text(stringResource(R.string.legal_terms_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -801,8 +833,10 @@ private fun AboutAndGrowthCard(
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.settings_about_title), style = MaterialTheme.typography.labelMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onRate, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.settings_rate_app), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!DistributionInfo.IS_FOSS) {
+                    OutlinedButton(onClick = onRate, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.settings_rate_app), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
                 OutlinedButton(onClick = onShare, modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.settings_share_app), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -856,6 +890,7 @@ private fun DeveloperPreviewSection(
                 modifier =
                 Modifier
                     .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
                     .clickable(onClick = onToggleExpanded)
                     .testTag("developer_preview_toggle"),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -925,18 +960,36 @@ private fun computeInitials(displayName: String, email: String): String {
     }
 }
 
-private fun shareSubscriptionsCsv(context: Context, state: SubRadarUiState) {
-    val csv =
-        BackupReportFormatter.subscriptionsToCsv(
-            state.subscriptions,
-            state.preferences.baseCurrencyCode,
-            state.fxRates,
-        )
-    val file = ExportManager.writeTextExport(context, "subradar-subscriptions.csv", csv)
-    ExportManager.shareFile(context, file, "text/csv", context.getString(R.string.share_subscriptions_csv_title))
+@Suppress("LongParameterList")
+private fun launchSubscriptionsCsvExport(
+    context: Context,
+    state: SubRadarUiState,
+    scope: CoroutineScope,
+    shareTitle: String,
+    exportErrorMsg: String,
+    onError: (String) -> Unit,
+) {
+    scope.launch {
+        runCatching {
+            withContext(Dispatchers.IO) {
+                val csv =
+                    BackupReportFormatter.subscriptionsToCsv(
+                        state.subscriptions,
+                        state.preferences.baseCurrencyCode,
+                        state.fxRates,
+                    )
+                ExportManager.writeTextExport(context, "subradar-subscriptions.csv", csv)
+            }
+        }.onSuccess { file ->
+            ExportManager.shareFile(context, file, "text/csv", shareTitle)
+        }.onFailure {
+            onError(exportErrorMsg)
+        }
+    }
 }
 
 private fun openPlayListing(context: Context) {
+    if (DistributionInfo.IS_FOSS) return
     val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${BuildConfig.APPLICATION_ID}"))
     val webIntent =
         Intent(
@@ -947,7 +1000,12 @@ private fun openPlayListing(context: Context) {
 }
 
 private fun shareSubRadarApp(context: Context) {
-    val storeUrl = "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
+    val storeUrl =
+        if (DistributionInfo.IS_FOSS) {
+            "https://github.com/maansinghsidhu/northfield-software-ltd"
+        } else {
+            "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
+        }
     val shareIntent =
         Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"

@@ -440,4 +440,14 @@
     <string name="msg_err_password_reauth">密码验证失败。</string>
     <string name="msg_err_auth_failed">无法完成身份验证。</string>
     <string name="msg_cloud_account_deleted">云端账号已删除。您的本地账本仍保留离线状态。</string>
+    <string name="legal_privacy_web_link">查看在线隐私政策</string>
+    <string name="dialog_delete_account_web_link">在线账号删除指南</string>
+    <string name="msg_no_browser_for_url">无法打开链接。请访问：%1$s</string>
+    <string name="msg_err_unexpected">发生了一些问题，请重试。</string>
+    <string name="msg_err_export_failed">无法创建导出文件。</string>
+    <string name="msg_err_vault_read">无法读取所选的保险库文件。</string>
+    <string name="action_pick_vault_file">选择保险库文件</string>
+    <string name="cd_decrease_seats">减少家庭席位</string>
+    <string name="cd_increase_seats">增加家庭席位</string>
+    <string name="dialog_fx_rate_label">汇率（每 1 美元折合 %1$s）</string>
 </resources>

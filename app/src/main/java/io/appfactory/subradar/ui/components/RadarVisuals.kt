@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -192,27 +193,32 @@ private fun HeroHeaderRow(showAnnual: Boolean, onTogglePeriod: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
         )
-        Surface(
+        Box(
             modifier =
             Modifier
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 .testTag("toggle_burn_period")
                 .clickable(onClick = onTogglePeriod),
-            shape = RoundedCornerShape(999.dp),
-            color = MaterialTheme.colorScheme.primaryContainer,
+            contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text =
-                if (showAnnual) {
-                    stringResource(R.string.burn_toggle_annual)
-                } else {
-                    stringResource(R.string.burn_toggle_monthly)
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            )
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+            ) {
+                Text(
+                    text =
+                    if (showAnnual) {
+                        stringResource(R.string.burn_toggle_annual)
+                    } else {
+                        stringResource(R.string.burn_toggle_monthly)
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
         }
     }
 }
@@ -301,12 +307,20 @@ fun ThirtyDayCalendarStrip(
             )
             if (selectedEpochDay != null) {
                 val dateLabel = LocalDate.ofEpochDay(selectedEpochDay).format(dayMonthFormatter)
-                Text(
-                    text = stringResource(R.string.radar_strip_filtered, dateLabel),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable { onSelectDay(selectedEpochDay) },
-                )
+                Box(
+                    modifier =
+                    Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .testTag("radar_strip_filtered")
+                        .clickable { onSelectDay(selectedEpochDay) },
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Text(
+                        text = stringResource(R.string.radar_strip_filtered, dateLabel),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -440,15 +454,12 @@ fun SubscriptionLedgerCard(
         modifier = modifier.fillMaxWidth().testTag("sub_card_${subscription.id}"),
         enableDismissFromEndToStart = false,
         backgroundContent = {
+            val isArmed = dismissState.targetValue == SwipeToDismissBoxValue.StartToEnd
             val bgColor by animateColorAsState(
-                targetValue =
-                if (dismissState.targetValue == SwipeToDismissBoxValue.StartToEnd) {
-                    accents.mint
-                } else {
-                    accents.mintContainer
-                },
+                targetValue = if (isArmed) accents.mint else accents.mintContainer,
                 label = "swipe_mint_bg",
             )
+            val contentColor = if (isArmed) MaterialTheme.colorScheme.onSecondary else accents.onMintContainer
             Surface(
                 modifier = Modifier.fillMaxSize(),
                 shape = MaterialTheme.shapes.medium,
@@ -461,13 +472,13 @@ fun SubscriptionLedgerCard(
                     Icon(
                         imageVector = Icons.Rounded.CheckCircle,
                         contentDescription = stringResource(R.string.cd_mark_paid),
-                        tint = Color.White,
+                        tint = contentColor,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.swipe_to_log_payment),
                         style = MaterialTheme.typography.labelMedium,
-                        color = Color.White,
+                        color = contentColor,
                     )
                 }
             }

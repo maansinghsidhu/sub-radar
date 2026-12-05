@@ -3,6 +3,8 @@ package io.appfactory.subradar.ui.screens.settings
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,6 +54,23 @@ import io.appfactory.subradar.ui.state.PendingReauthChallenge
 import io.appfactory.subradar.ui.state.SubRadarAction
 import io.appfactory.subradar.ui.state.SubRadarUiState
 
+internal const val PRIVACY_POLICY_HUB_URL =
+    "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#sub-radar"
+internal const val DELETE_ACCOUNT_HUB_URL =
+    "https://maansinghsidhu.github.io/northfield-software-ltd/delete-account.html#sub-radar"
+
+internal fun openExternalUrl(context: Context, url: String, onFallbackStatus: (String) -> Unit) {
+    val intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            if (context !is Activity) {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        }
+    runCatching { context.startActivity(intent) }.onFailure {
+        onFallbackStatus(context.getString(R.string.msg_no_browser_for_url, url))
+    }
+}
+
 internal enum class PendingDestructiveAction {
     CLEAR_SUBSCRIPTIONS,
     RESET_DEMO,
@@ -95,11 +114,13 @@ internal fun SettingsDialogsHost(
         LogoutConfirmDialog(onDismiss = onDismissLogout, onConfirm = onConfirmLogout)
     }
     val signedIn = state.accountState as? AccountState.SignedIn
+    val onOpenExternalError: (String) -> Unit = { msg -> onAction(SubRadarAction.ShowStatus(msg)) }
     if (deleteStep == 1) {
         DeleteAccountStep1Dialog(
             email = signedIn?.email.orEmpty(),
             onDismiss = { onUpdateDeleteStep(0) },
             onContinue = { onUpdateDeleteStep(2) },
+            onOpenExternalError = onOpenExternalError,
         )
     } else if (deleteStep == 2) {
         DeleteAccountStep2Dialog(
@@ -122,7 +143,11 @@ internal fun SettingsDialogsHost(
         DestructiveActionDialogRouter(action, onDismissDestructive, onConfirmDestructive)
     }
     activeLegalDoc?.let { doc ->
-        LegalDocumentDialog(docType = doc, onDismiss = onDismissLegal)
+        LegalDocumentDialog(
+            docType = doc,
+            onDismiss = onDismissLegal,
+            onOpenExternalError = onOpenExternalError,
+        )
     }
     if (showLanguageDialog) {
         LanguagePickerDialog(onDismiss = onDismissLanguage)
@@ -193,17 +218,31 @@ fun LogoutConfirmDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
 }
 
 @Composable
-fun DeleteAccountStep1Dialog(email: String, onDismiss: () -> Unit, onContinue: () -> Unit) {
+fun DeleteAccountStep1Dialog(
+    email: String,
+    onDismiss: () -> Unit,
+    onContinue: () -> Unit,
+    onOpenExternalError: (String) -> Unit = {},
+) {
+    val context = LocalContext.current
     val accountLabel = email.ifBlank { stringResource(R.string.dialog_delete_current_user) }
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("dialog_delete_step1"),
         title = { Text(stringResource(R.string.dialog_delete_step1_title)) },
         text = {
-            Text(
-                text = stringResource(R.string.dialog_delete_step1_body, accountLabel),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.dialog_delete_step1_body, accountLabel),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                TextButton(
+                    onClick = { openExternalUrl(context, DELETE_ACCOUNT_HUB_URL, onOpenExternalError) },
+                    modifier = Modifier.testTag("btn_online_delete_account"),
+                ) {
+                    Text(stringResource(R.string.dialog_delete_account_web_link))
+                }
+            }
         },
         confirmButton = {
             Button(
@@ -412,8 +451,10 @@ fun EditFxRateDialog(entry: FxRateEntry, onDismiss: () -> Unit, onSave: (Double)
                 OutlinedTextField(
                     value = rateText,
                     onValueChange = { rateText = it },
+                    label = { Text(stringResource(R.string.dialog_fx_rate_label, entry.currencyCode)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         },
@@ -434,13 +475,22 @@ fun EditFxRateDialog(entry: FxRateEntry, onDismiss: () -> Unit, onSave: (Double)
 }
 
 @Composable
-fun LegalDocumentDialog(docType: LegalDocType, onDismiss: () -> Unit) {
+fun LegalDocumentDialog(docType: LegalDocType, onDismiss: () -> Unit, onOpenExternalError: (String) -> Unit = {}) {
+    val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(docType.titleRes)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(docType.bodyRes), style = MaterialTheme.typography.bodySmall)
+                if (docType == LegalDocType.PRIVACY) {
+                    TextButton(
+                        onClick = { openExternalUrl(context, PRIVACY_POLICY_HUB_URL, onOpenExternalError) },
+                        modifier = Modifier.testTag("btn_online_privacy_policy"),
+                    ) {
+                        Text(stringResource(R.string.legal_privacy_web_link))
+                    }
+                }
             }
         },
         confirmButton = {

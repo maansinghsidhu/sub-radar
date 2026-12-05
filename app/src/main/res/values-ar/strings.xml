@@ -440,4 +440,14 @@
     <string name="msg_err_password_reauth">فشل التحقق من كلمة المرور.</string>
     <string name="msg_err_auth_failed">تعذر إكمال المصادقة.</string>
     <string name="msg_cloud_account_deleted">تم حذف الحساب السحابي. يبقى دفترك المحلي دون إنترنت.</string>
+    <string name="legal_privacy_web_link">عرض سياسة الخصوصية عبر الإنترنت</string>
+    <string name="dialog_delete_account_web_link">دليل حذف الحساب عبر الإنترنت</string>
+    <string name="msg_no_browser_for_url">تعذر فتح الرابط. تفضل بزيارة: %1$s</string>
+    <string name="msg_err_unexpected">حدث خطأ ما. يُرجى المحاولة مرة أخرى.</string>
+    <string name="msg_err_export_failed">تعذر إنشاء ملف التصدير.</string>
+    <string name="msg_err_vault_read">تعذر قراءة ملف الخزنة المحدد.</string>
+    <string name="action_pick_vault_file">اختيار ملف الخزنة</string>
+    <string name="cd_decrease_seats">تقليل المقاعد العائلية</string>
+    <string name="cd_increase_seats">زيادة المقاعد العائلية</string>
+    <string name="dialog_fx_rate_label">سعر الصرف (%1$s لكل 1 USD)</string>
 </resources>

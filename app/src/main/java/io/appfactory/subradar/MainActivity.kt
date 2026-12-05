@@ -24,11 +24,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        consumeIntent(intent)
+        if (savedInstanceState == null) {
+            consumeIntent(intent)
+        }
         setContent {
             AppRoot(
                 initialShortcutAction = launchAction,
                 initialSubscriptionId = targetSubscriptionId,
+                onInitialIntentConsumed = {
+                    launchAction = null
+                    targetSubscriptionId = null
+                },
             )
         }
     }
