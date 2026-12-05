@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.appfactory.subradar.BuildConfig
 import io.appfactory.subradar.R
 import io.appfactory.subradar.platform.AppTier
 import io.appfactory.subradar.platform.DistributionInfo
@@ -418,8 +419,10 @@ private fun UpgradeComingSoonDialog(planTitle: String, onDismiss: () -> Unit, on
             )
         },
         confirmButton = {
-            Button(onClick = onTryPreview) {
-                Text(stringResource(R.string.plans_preview_pro_now))
+            if (BuildConfig.DEBUG) {
+                Button(onClick = onTryPreview) {
+                    Text(stringResource(R.string.plans_preview_pro_now))
+                }
             }
         },
         dismissButton = {

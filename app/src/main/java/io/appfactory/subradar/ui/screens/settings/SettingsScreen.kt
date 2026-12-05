@@ -1023,7 +1023,7 @@ private fun shareSubRadarApp(context: Context) {
 
 private fun sendFeedbackEmail(context: Context) {
     val mailIntent =
-        Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:support@appfactory.io")).apply {
+        Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:maanindersinghsidhu@gmail.com")).apply {
             putExtra(
                 Intent.EXTRA_SUBJECT,
                 context.getString(
