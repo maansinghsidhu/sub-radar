@@ -47,6 +47,7 @@ android {
         }
         create("play") {
             dimension = "distribution"
+            applicationId = "com.subradar"
             buildConfigField(
                 "String",
                 "FIREBASE_TENANT_ID",
