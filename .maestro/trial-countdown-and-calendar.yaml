@@ -96,6 +96,10 @@ appId: io.appfactory.subradar
 - extendedWaitUntil:
     visible: "Pause"
     timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "detail_edit"
+    direction: DOWN
 - tapOn:
     id: "detail_edit"
 - extendedWaitUntil:
@@ -129,6 +133,10 @@ appId: io.appfactory.subradar
     visible:
       id: "detail_delete"
     timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "detail_delete"
+    direction: DOWN
 - tapOn:
     id: "detail_delete"
 - extendedWaitUntil:
