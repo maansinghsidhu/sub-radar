@@ -2,8 +2,6 @@ package io.appfactory.subradar.ui.screens.settings
 
 import android.Manifest
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -66,7 +64,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.subradar.BuildConfig
 import io.appfactory.subradar.R
-import io.appfactory.subradar.domain.engine.BackupReportFormatter
 import io.appfactory.subradar.domain.model.DarkModePreference
 import io.appfactory.subradar.domain.model.FxRateEntry
 import io.appfactory.subradar.platform.AccountState
@@ -75,7 +72,6 @@ import io.appfactory.subradar.platform.AppTier
 import io.appfactory.subradar.platform.CloudSyncState
 import io.appfactory.subradar.platform.CloudSyncStatus
 import io.appfactory.subradar.platform.DistributionInfo
-import io.appfactory.subradar.platform.ExportManager
 import io.appfactory.subradar.platform.RenewalNotificationHelper
 import io.appfactory.subradar.ui.components.MetricPill
 import io.appfactory.subradar.ui.components.SwissLedgerCard
@@ -86,10 +82,6 @@ import io.appfactory.subradar.ui.state.SubRadarModalScreen
 import io.appfactory.subradar.ui.state.SubRadarUiState
 import io.appfactory.subradar.ui.theme.LocalSubRadarAccents
 import io.appfactory.subradar.ui.theme.tabular
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
@@ -1050,80 +1042,4 @@ private fun computeInitials(displayName: String, email: String): String {
         email.isNotBlank() -> email.take(2).uppercase()
         else -> "SR"
     }
-}
-
-@Suppress("LongParameterList")
-private fun launchSubscriptionsCsvExport(
-    context: Context,
-    state: SubRadarUiState,
-    scope: CoroutineScope,
-    shareTitle: String,
-    exportErrorMsg: String,
-    onError: (String) -> Unit,
-) {
-    scope.launch {
-        runCatching {
-            withContext(Dispatchers.IO) {
-                val csv =
-                    BackupReportFormatter.subscriptionsToCsv(
-                        state.subscriptions,
-                        state.preferences.baseCurrencyCode,
-                        state.fxRates,
-                    )
-                ExportManager.writeTextExport(context, "subradar-subscriptions.csv", csv)
-            }
-        }.onSuccess { file ->
-            ExportManager.shareFile(context, file, "text/csv", shareTitle)
-        }.onFailure {
-            onError(exportErrorMsg)
-        }
-    }
-}
-
-private fun openPlayListing(context: Context) {
-    if (DistributionInfo.IS_FOSS) return
-    val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${BuildConfig.APPLICATION_ID}"))
-    val webIntent =
-        Intent(
-            Intent.ACTION_VIEW,
-            Uri.parse("https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"),
-        )
-    runCatching { context.startActivity(marketIntent) }.onFailure { runCatching { context.startActivity(webIntent) } }
-}
-
-private fun shareSubRadarApp(context: Context) {
-    val storeUrl =
-        if (DistributionInfo.IS_FOSS) {
-            "https://github.com/maansinghsidhu/northfield-software-ltd"
-        } else {
-            "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
-        }
-    val shareIntent =
-        Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(
-                Intent.EXTRA_TEXT,
-                context.getString(R.string.share_app_text, storeUrl),
-            )
-        }
-    runCatching {
-        context.startActivity(
-            Intent.createChooser(shareIntent, context.getString(R.string.share_app_chooser)),
-        )
-    }
-}
-
-private fun sendFeedbackEmail(context: Context) {
-    val mailIntent =
-        Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:maanindersinghsidhu@gmail.com")).apply {
-            putExtra(
-                Intent.EXTRA_SUBJECT,
-                context.getString(
-                    R.string.feedback_email_subject,
-                    BuildConfig.VERSION_NAME,
-                    DistributionInfo.CHANNEL,
-                ),
-            )
-        }
-    runCatching { context.startActivity(mailIntent) }.onFailure { shareSubRadarApp(context) }
 }
