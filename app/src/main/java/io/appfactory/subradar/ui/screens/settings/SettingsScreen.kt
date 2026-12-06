@@ -61,6 +61,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.subradar.BuildConfig
@@ -277,7 +278,10 @@ private fun AccountAndSyncSection(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedButton(onClick = onOpenVault, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = onOpenVault,
+                    modifier = Modifier.fillMaxWidth().testTag("btn_open_local_vault"),
+                ) {
                     Text(stringResource(R.string.settings_open_local_vault))
                 }
             }
@@ -372,7 +376,12 @@ private fun SignedInAccountCard(
                     enabled = !isBusy,
                     modifier = Modifier.testTag("btn_logout"),
                 ) {
-                    Text(stringResource(R.string.settings_log_out), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.settings_log_out),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 TextButton(
                     onClick = onRequestDeleteAccount,
@@ -382,7 +391,8 @@ private fun SignedInAccountCard(
                     Text(
                         stringResource(R.string.settings_delete_account),
                         color = accents.vermilion,
-                        maxLines = 1,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -536,7 +546,8 @@ private fun SubscriptionPlanCard(appTier: AppTier, onManagePlan: () -> Unit) {
             ) {
                 Text(
                     stringResource(R.string.settings_manage_plan_compare),
-                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -560,8 +571,15 @@ private fun CurrencyAndFxCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.settings_fx_title), style = MaterialTheme.typography.labelMedium)
-                TextButton(onClick = onResetFx) { Text(stringResource(R.string.settings_fx_reset)) }
+                Text(
+                    stringResource(R.string.settings_fx_title),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                )
+                TextButton(
+                    onClick = onResetFx,
+                    modifier = Modifier.testTag("btn_reset_fx"),
+                ) { Text(stringResource(R.string.settings_fx_reset)) }
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(sortedRates, key = { it.currencyCode }) { entry ->
@@ -569,6 +587,7 @@ private fun CurrencyAndFxCard(
                         selected = entry.currencyCode == baseCurrency,
                         onClick = { onSelectBase(entry.currencyCode) },
                         label = { Text("${entry.currencyCode} (${entry.symbol.trim()})") },
+                        modifier = Modifier.testTag("base_currency_${entry.currencyCode}"),
                     )
                 }
             }
@@ -579,7 +598,10 @@ private fun CurrencyAndFxCard(
             )
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(sortedRates.filter { it.currencyCode != "USD" }, key = { "fx_${it.currencyCode}" }) { entry ->
-                    OutlinedButton(onClick = { onEditFx(entry) }) {
+                    OutlinedButton(
+                        onClick = { onEditFx(entry) },
+                        modifier = Modifier.testTag("edit_fx_${entry.currencyCode}"),
+                    ) {
                         Text(
                             text = "${entry.currencyCode}: ${entry.unitsPerUsd}",
                             style = MaterialTheme.typography.labelLarge.tabular(),
@@ -615,6 +637,7 @@ private fun AlertsAndSuperpowersCard(state: SubRadarUiState, onAction: (SubRadar
                 Switch(
                     checked = state.preferences.notificationsEnabled,
                     onCheckedChange = { onAction(SubRadarAction.SetNotificationsEnabled(it)) },
+                    modifier = Modifier.testTag("switch_notifications"),
                 )
             }
             Row(
@@ -625,7 +648,7 @@ private fun AlertsAndSuperpowersCard(state: SubRadarUiState, onAction: (SubRadar
                 Text(
                     stringResource(R.string.settings_alert_lead_time),
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(1, 3, 7).forEach { days ->
@@ -633,6 +656,7 @@ private fun AlertsAndSuperpowersCard(state: SubRadarUiState, onAction: (SubRadar
                             selected = state.preferences.defaultReminderDays == days,
                             onClick = { onAction(SubRadarAction.SetDefaultReminderDays(days)) },
                             label = { Text(stringResource(R.string.editor_days_chip, days)) },
+                            modifier = Modifier.testTag("settings_reminder_${days}d"),
                         )
                     }
                 }
@@ -647,7 +671,7 @@ private fun AlertsAndSuperpowersCard(state: SubRadarUiState, onAction: (SubRadar
                         onAction(SubRadarAction.TriggerAlertEvaluationNow)
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("btn_run_alert_check"),
             ) {
                 Text(stringResource(R.string.settings_run_alert_check))
             }
@@ -667,6 +691,7 @@ private fun AppearanceSettingsCard(state: SubRadarUiState, onAction: (SubRadarAc
                         selected = state.preferences.darkModePreference == mode,
                         onClick = { onAction(SubRadarAction.SetDarkMode(mode)) },
                         label = { Text(stringResource(mode.labelRes)) },
+                        modifier = Modifier.testTag("dark_mode_${mode.name}"),
                     )
                 }
             }
@@ -683,6 +708,7 @@ private fun AppearanceSettingsCard(state: SubRadarUiState, onAction: (SubRadarAc
                 Switch(
                     checked = state.preferences.dynamicColorEnabled,
                     onCheckedChange = { onAction(SubRadarAction.SetDynamicColor(it)) },
+                    modifier = Modifier.testTag("switch_dynamic_color"),
                 )
             }
             Row(
@@ -698,6 +724,7 @@ private fun AppearanceSettingsCard(state: SubRadarUiState, onAction: (SubRadarAc
                 Switch(
                     checked = state.preferences.hapticsEnabled,
                     onCheckedChange = { onAction(SubRadarAction.SetHapticsEnabled(it)) },
+                    modifier = Modifier.testTag("switch_haptics"),
                 )
             }
         }
@@ -774,16 +801,40 @@ private fun DataAndPrivacyCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onExportCsv, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.action_export_csv), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                OutlinedButton(
+                    onClick = onExportCsv,
+                    modifier = Modifier.weight(1f).testTag("btn_settings_export_csv"),
+                ) {
+                    Text(
+                        stringResource(R.string.action_export_csv),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                OutlinedButton(onClick = onRequestClearCache, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.settings_clear_cache), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                OutlinedButton(
+                    onClick = onRequestClearCache,
+                    modifier = Modifier.weight(1f).testTag("btn_settings_clear_cache"),
+                ) {
+                    Text(
+                        stringResource(R.string.settings_clear_cache),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onRequestResetDemo, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.settings_reset_demo), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                OutlinedButton(
+                    onClick = onRequestResetDemo,
+                    modifier = Modifier.weight(1f).testTag("btn_settings_reset_demo"),
+                ) {
+                    Text(
+                        stringResource(R.string.settings_reset_demo),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 TextButton(
                     onClick = onRequestClearAll,
@@ -792,7 +843,8 @@ private fun DataAndPrivacyCard(
                     Text(
                         text = stringResource(R.string.settings_clear_all_subs),
                         color = accents.vermilion,
-                        maxLines = 1,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -801,7 +853,10 @@ private fun DataAndPrivacyCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }) {
+                TextButton(
+                    onClick = { onOpenLegal(LegalDocType.PRIVACY) },
+                    modifier = Modifier.testTag("btn_settings_privacy_local"),
+                ) {
                     Text(stringResource(R.string.legal_privacy_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 TextButton(
@@ -814,7 +869,10 @@ private fun DataAndPrivacyCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }) {
+                TextButton(
+                    onClick = { onOpenLegal(LegalDocType.TERMS) },
+                    modifier = Modifier.testTag("btn_settings_terms_local"),
+                ) {
                     Text(stringResource(R.string.legal_terms_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -834,12 +892,22 @@ private fun AboutAndGrowthCard(
             Text(stringResource(R.string.settings_about_title), style = MaterialTheme.typography.labelMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!DistributionInfo.IS_FOSS) {
-                    OutlinedButton(onClick = onRate, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.settings_rate_app), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    OutlinedButton(onClick = onRate, modifier = Modifier.weight(1f).testTag("btn_rate_app")) {
+                        Text(
+                            stringResource(R.string.settings_rate_app),
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
-                OutlinedButton(onClick = onShare, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.settings_share_app), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                OutlinedButton(onClick = onShare, modifier = Modifier.weight(1f).testTag("btn_share_app")) {
+                    Text(
+                        stringResource(R.string.settings_share_app),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             Row(
@@ -847,15 +915,15 @@ private fun AboutAndGrowthCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onFeedback) {
+                TextButton(onClick = onFeedback, modifier = Modifier.testTag("btn_send_feedback")) {
                     Text(
                         stringResource(R.string.settings_send_feedback),
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                TextButton(onClick = onOpenLicenses) {
-                    Text(stringResource(R.string.legal_licenses_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TextButton(onClick = onOpenLicenses, modifier = Modifier.testTag("btn_open_licenses")) {
+                    Text(stringResource(R.string.legal_licenses_title), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             val versionLine =

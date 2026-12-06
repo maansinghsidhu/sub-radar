@@ -94,7 +94,10 @@ fun AuthScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, modif
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onAction(SubRadarAction.OpenModalScreen(null)) }) {
+                    IconButton(
+                        onClick = { onAction(SubRadarAction.OpenModalScreen(null)) },
+                        modifier = Modifier.testTag("btn_auth_back"),
+                    ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.cd_back),

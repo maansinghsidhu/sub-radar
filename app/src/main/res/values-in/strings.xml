@@ -139,7 +139,7 @@
     <string name="pro_teaser_features">Termasuk dalam SubRadar Pro:\n• Simulator Penghematan Tahunan &amp; Pembatalan What-If\n• Pelacak Inflasi Kenaikan Harga Kumulatif\n• Pembagi Kursi Paket Keluarga &amp; Bersama\n• Brankas Terenkripsi AES-256-GCM + Laporan PDF/CSV Tahunan</string>
     <string name="action_explore_pro_plans">Jelajahi Paket Pro</string>
     <string name="sim_section_title">SIMULASI HEMAT TAHUNAN</string>
-    <string name="action_reset">Reset</string>
+    <string name="action_reset">Atur Ulang</string>
     <string name="sim_annual_saved">Hemat %1$s/thn</string>
     <string name="sim_projected_burn">Proyeksi biaya tahunan: %1$s (dari %2$s · -%3$s%%)</string>
     <string name="sim_assumed_discount">Asumsi diskon tagihan tahunan: %1$d%%</string>
@@ -205,7 +205,7 @@
     <string name="action_snooze_24h">Tunda 24j</string>
     <string name="action_resume">Lanjutkan</string>
     <string name="action_pause">Jeda</string>
-    <string name="action_edit">Edit</string>
+    <string name="action_edit">Ubah</string>
     <string name="action_delete">Hapus</string>
     <string name="detail_payment_log">LOG PEMBAYARAN</string>
     <string name="detail_cancellation_checklist">DAFTAR PERIKSA PEMBATALAN</string>
@@ -321,7 +321,7 @@
     <string name="settings_data_privacy_title">DATA &amp; PRIVASI</string>
     <string name="settings_tracked_summary">%1$d entri dilacak · %2$s</string>
     <string name="settings_clear_cache">Bersihkan Cache</string>
-    <string name="settings_reset_demo">Reset Demo</string>
+    <string name="settings_reset_demo">Atur Ulang Demo</string>
     <string name="settings_clear_all_subs">Hapus Semua Langganan</string>
     <string name="settings_about_title">TENTANG &amp; DUKUNGAN</string>
     <string name="settings_rate_app">Beri Rating</string>
@@ -345,7 +345,7 @@
     <string name="dialog_clear_subs_confirm">Hapus Semua</string>
     <string name="dialog_reset_demo_title">Pulihkan Katalog Demo?</string>
     <string name="dialog_reset_demo_body">Ini menggantikan langganan Anda saat ini dengan katalog contoh awal.</string>
-    <string name="dialog_reset_demo_confirm">Reset Demo</string>
+    <string name="dialog_reset_demo_confirm">Atur Ulang Demo</string>
     <string name="dialog_clear_cache_title">Bersihkan Cache Ekspor?</string>
     <string name="dialog_clear_cache_body">Menghapus file CSV, PDF, dan brankas sementara yang disimpan di cache aplikasi.</string>
     <string name="dialog_logout_title">Keluar dari Sinkronisasi Cloud?</string>
@@ -450,4 +450,11 @@
     <string name="cd_decrease_seats">Kurangi kursi keluarga</string>
     <string name="cd_increase_seats">Tambah kursi keluarga</string>
     <string name="dialog_fx_rate_label">Kurs (%1$s per 1 USD)</string>
+    <string name="seats_sub_chip">%1$s (%2$d)</string>
+    <string name="msg_default_price_change_note">Harga paket diperbarui</string>
+    <string name="msg_default_marked_paid_note">Ditandai sudah dibayar</string>
+    <string name="msg_err_vault_short_password">Kata sandi brankas minimal 6 karakter.</string>
+    <string name="msg_err_vault_empty_password">Kata sandi tidak boleh kosong.</string>
+    <string name="msg_err_vault_wrong_password">Kata sandi brankas salah atau file cadangan rusak.</string>
+    <string name="msg_err_vault_too_large">File brankas terlalu besar untuk didekripsi.</string>
 </resources>

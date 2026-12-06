@@ -13,7 +13,18 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
-class VaultDecryptionException(message: String, cause: Throwable? = null) : Exception(message, cause)
+enum class VaultErrorReason {
+    EMPTY_PASSWORD,
+    WRONG_PASSWORD_OR_TAMPERED,
+    TOO_LARGE,
+    CORRUPT_FILE,
+}
+
+class VaultDecryptionException(
+    message: String,
+    cause: Throwable? = null,
+    val reason: VaultErrorReason = VaultErrorReason.CORRUPT_FILE,
+) : Exception(message, cause)
 
 private data class DecodedEnvelopeBytes(
     val iterations: Int,
@@ -85,7 +96,7 @@ object VaultCryptoEngine {
 
     private fun decryptBytes(decoded: DecodedEnvelopeBytes, password: String): ByteArray {
         if (password.isBlank()) {
-            throw VaultDecryptionException("Password cannot be empty.")
+            throw VaultDecryptionException("Password cannot be empty.", reason = VaultErrorReason.EMPTY_PASSWORD)
         }
         return runCatching {
             val key = deriveAesKey(password, decoded.salt, decoded.iterations)
@@ -93,20 +104,26 @@ object VaultCryptoEngine {
             cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(GCM_TAG_BITS, decoded.iv))
             cipher.doFinal(decoded.ciphertext)
         }.getOrElse { err ->
-            val msg =
+            val (msg, reason) =
                 when (err) {
-                    is GeneralSecurityException -> "Wrong vault password or tampered backup file."
-                    is OutOfMemoryError -> "Vault file is too large to decrypt."
-                    else -> "Invalid or corrupted SubRadar vault file."
+                    is GeneralSecurityException ->
+                        "Wrong vault password or tampered backup file." to VaultErrorReason.WRONG_PASSWORD_OR_TAMPERED
+                    is OutOfMemoryError ->
+                        "Vault file is too large to decrypt." to VaultErrorReason.TOO_LARGE
+                    else -> "Invalid or corrupted SubRadar vault file." to VaultErrorReason.CORRUPT_FILE
                 }
-            throw VaultDecryptionException(msg, err)
+            throw VaultDecryptionException(msg, err, reason)
         }
     }
 
     private fun decodePayload(plaintext: ByteArray): SubRadarBackupPayload = runCatching {
         json.decodeFromString<SubRadarBackupPayload>(plaintext.decodeToString())
     }.getOrElse { err ->
-        throw VaultDecryptionException("Decrypted vault data could not be parsed.", err)
+        throw VaultDecryptionException(
+            "Decrypted vault data could not be parsed.",
+            err,
+            VaultErrorReason.CORRUPT_FILE,
+        )
     }
 
     @Suppress("TooGenericExceptionCaught")
@@ -131,11 +148,11 @@ object VaultCryptoEngine {
             ciphertext = ciphertext,
         )
     } catch (err: IllegalArgumentException) {
-        throw VaultDecryptionException("Invalid or corrupted SubRadar vault file.", err)
+        throw VaultDecryptionException("Invalid or corrupted SubRadar vault file.", err, VaultErrorReason.CORRUPT_FILE)
     } catch (err: OutOfMemoryError) {
-        throw VaultDecryptionException("Vault file is too large to decrypt.", err)
+        throw VaultDecryptionException("Vault file is too large to decrypt.", err, VaultErrorReason.TOO_LARGE)
     } catch (err: Exception) {
-        throw VaultDecryptionException("Invalid or corrupted SubRadar vault file.", err)
+        throw VaultDecryptionException("Invalid or corrupted SubRadar vault file.", err, VaultErrorReason.CORRUPT_FILE)
     }
 
     private fun deriveAesKey(password: String, salt: ByteArray, iterations: Int): SecretKeySpec {

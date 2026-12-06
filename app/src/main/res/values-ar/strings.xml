@@ -450,4 +450,11 @@
     <string name="cd_decrease_seats">تقليل المقاعد العائلية</string>
     <string name="cd_increase_seats">زيادة المقاعد العائلية</string>
     <string name="dialog_fx_rate_label">سعر الصرف (%1$s لكل 1 USD)</string>
+    <string name="seats_sub_chip">%1$s (%2$d)</string>
+    <string name="msg_default_price_change_note">تم تحديث سعر الخطة</string>
+    <string name="msg_default_marked_paid_note">تم التحديد كمدفوع</string>
+    <string name="msg_err_vault_short_password">يجب أن تتكون كلمة مرور الخزنة من 6 أحرف على الأقل.</string>
+    <string name="msg_err_vault_empty_password">لا يمكن أن تكون كلمة المرور فارغة.</string>
+    <string name="msg_err_vault_wrong_password">كلمة مرور الخزنة غير صحيحة أو ملف النسخة الاحتياطية تالف.</string>
+    <string name="msg_err_vault_too_large">ملف الخزنة كبير جدًا لفك التشفير.</string>
 </resources>

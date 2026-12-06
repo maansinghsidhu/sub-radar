@@ -202,6 +202,7 @@ private fun DetailActionsFlowRow(subscription: SubscriptionRecord, onAction: (Su
             }
         OutlinedButton(
             onClick = { onAction(SubRadarAction.UpdateSubscriptionStatus(subscription.id, toggleTarget)) },
+            modifier = Modifier.testTag("detail_pause_resume"),
         ) {
             Text(
                 if (subscription.status == SubscriptionStatus.PAUSED) {
@@ -216,10 +217,14 @@ private fun DetailActionsFlowRow(subscription: SubscriptionRecord, onAction: (Su
                 onAction(SubRadarAction.OpenDetail(null))
                 onAction(SubRadarAction.OpenEditor(existing = subscription))
             },
+            modifier = Modifier.testTag("detail_edit"),
         ) {
             Text(stringResource(R.string.action_edit))
         }
-        TextButton(onClick = { onAction(SubRadarAction.DeleteSubscription(subscription.id)) }) {
+        TextButton(
+            onClick = { onAction(SubRadarAction.DeleteSubscription(subscription.id)) },
+            modifier = Modifier.testTag("detail_delete"),
+        ) {
             Text(stringResource(R.string.action_delete), color = accents.vermilion)
         }
     }
@@ -251,6 +256,7 @@ private fun CancelChecklistCard(steps: List<String>) {
                     Checkbox(
                         checked = checkedMap[index] == true,
                         onCheckedChange = { checkedMap[index] = it },
+                        modifier = Modifier.testTag("detail_checklist_cb_$index"),
                     )
                     Text(step, style = MaterialTheme.typography.bodyMedium)
                 }
@@ -283,7 +289,10 @@ private fun PriceHistoryDetailCard(appTier: AppTier, summary: PriceHikeSummary?,
                         content = accents.onAmberContainer,
                     )
                 } else {
-                    TextButton(onClick = onOpenPro) {
+                    TextButton(
+                        onClick = onOpenPro,
+                        modifier = Modifier.testTag("detail_unlock_pro"),
+                    ) {
                         Text(stringResource(R.string.action_unlock_pro))
                     }
                 }

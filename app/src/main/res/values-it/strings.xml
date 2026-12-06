@@ -450,4 +450,11 @@
     <string name="cd_decrease_seats">Riduci posti famiglia</string>
     <string name="cd_increase_seats">Aumenta posti famiglia</string>
     <string name="dialog_fx_rate_label">Tasso (%1$s per 1 USD)</string>
+    <string name="seats_sub_chip">%1$s (%2$d)</string>
+    <string name="msg_default_price_change_note">Prezzo del piano aggiornato</string>
+    <string name="msg_default_marked_paid_note">Segnato come pagato</string>
+    <string name="msg_err_vault_short_password">La password del vault deve contenere almeno 6 caratteri.</string>
+    <string name="msg_err_vault_empty_password">La password non può essere vuota.</string>
+    <string name="msg_err_vault_wrong_password">Password del vault errata o file di backup alterato.</string>
+    <string name="msg_err_vault_too_large">Il file del vault è troppo grande per essere decifrato.</string>
 </resources>

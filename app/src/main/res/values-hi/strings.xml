@@ -450,4 +450,11 @@
     <string name="cd_decrease_seats">पारिवारिक सीटें घटाएँ</string>
     <string name="cd_increase_seats">पारिवारिक सीटें बढ़ाएँ</string>
     <string name="dialog_fx_rate_label">दर (%1$s प्रति 1 USD)</string>
+    <string name="seats_sub_chip">%1$s (%2$d)</string>
+    <string name="msg_default_price_change_note">प्लान की कीमत अपडेट की गई</string>
+    <string name="msg_default_marked_paid_note">भुगतान किया गया चिह्नित</string>
+    <string name="msg_err_vault_short_password">वॉल्ट पासवर्ड कम से कम 6 वर्णों का होना चाहिए।</string>
+    <string name="msg_err_vault_empty_password">पासवर्ड खाली नहीं हो सकता।</string>
+    <string name="msg_err_vault_wrong_password">वॉल्ट पासवर्ड गलत है या बैकअप फ़ाइल से छेड़छाड़ की गई है।</string>
+    <string name="msg_err_vault_too_large">वॉल्ट फ़ाइल डिक्रिप्ट करने के लिए बहुत बड़ी है।</string>
 </resources>

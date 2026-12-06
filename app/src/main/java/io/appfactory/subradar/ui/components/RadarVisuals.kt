@@ -47,6 +47,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.os.ConfigurationCompat
 import io.appfactory.subradar.R
 import io.appfactory.subradar.domain.engine.BurnRateAnalyzer
 import io.appfactory.subradar.domain.engine.CurrencyNormalizer
@@ -293,7 +295,8 @@ fun ThirtyDayCalendarStrip(
     modifier: Modifier = Modifier,
 ) {
     val accents = LocalSubRadarAccents.current
-    val dayMonthFormatter = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    val dayMonthFormatter = DateTimeFormatter.ofPattern("MMM d", locale)
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -378,7 +381,7 @@ private fun CalendarDayTile(
             modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val locale = Locale.getDefault()
+            val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
             val weekdayFormatter = DateTimeFormatter.ofPattern("EEE", locale)
             Text(
                 text =
@@ -765,7 +768,8 @@ fun UrgentTrialAlertStrip(
 
 @Composable
 private fun buildDueSubtitle(subscription: SubscriptionRecord, daysUntil: Long): String {
-    val formatter = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    val formatter = DateTimeFormatter.ofPattern("MMM d", locale)
     val dueDate = RecurrenceEngine.effectiveDueDate(subscription).format(formatter)
     val countdown =
         when {

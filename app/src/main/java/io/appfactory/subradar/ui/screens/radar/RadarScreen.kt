@@ -130,7 +130,10 @@ private fun EmptyRadarCard(onAdd: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onAdd) {
+                Button(
+                    onClick = onAdd,
+                    modifier = Modifier.testTag("btn_empty_radar_add"),
+                ) {
                     Text(stringResource(R.string.action_add_subscription))
                 }
             }

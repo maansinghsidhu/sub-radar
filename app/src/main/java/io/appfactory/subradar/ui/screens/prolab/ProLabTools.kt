@@ -7,6 +7,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -115,7 +117,10 @@ private fun SimulatorSummaryCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.sim_section_title), style = MaterialTheme.typography.labelMedium)
-                TextButton(onClick = { onAction(SubRadarAction.ResetSimulation) }) {
+                TextButton(
+                    onClick = { onAction(SubRadarAction.ResetSimulation) },
+                    modifier = Modifier.testTag("btn_sim_reset"),
+                ) {
                     Text(stringResource(R.string.action_reset))
                 }
             }
@@ -150,11 +155,13 @@ private fun SimulatorSummaryCard(
                 value = assumedDiscountPercent.toFloat(),
                 onValueChange = { onAction(SubRadarAction.UpdateAssumedDiscount(it.toDouble())) },
                 valueRange = 5f..45f,
+                modifier = Modifier.testTag("sim_discount_slider"),
             )
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SimulatorSubscriptionRow(
     sub: SubscriptionRecord,
@@ -172,7 +179,11 @@ private fun SimulatorSubscriptionRow(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(sub.name, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = sub.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                )
                 Text(
                     text =
                     CurrencyNormalizer.formatMoney(sub.amount, sub.currencyCode, rates) +
@@ -180,25 +191,32 @@ private fun SimulatorSubscriptionRow(
                     style = MaterialTheme.typography.bodyMedium.tabular(),
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(
-                    checked = cancelChecked,
-                    onCheckedChange = { onAction(SubRadarAction.ToggleSimulateCancel(sub.id)) },
-                    modifier = Modifier.testTag("sim_cancel_${sub.id}"),
-                )
-                Text(stringResource(R.string.sim_simulate_cancel), style = MaterialTheme.typography.bodySmall)
-                if (candidate != null && !cancelChecked) {
-                    Spacer(modifier = Modifier.weight(1f))
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
-                        checked = annualChecked,
-                        onCheckedChange = { onAction(SubRadarAction.ToggleSimulateAnnualSwitch(sub.id)) },
-                        modifier = Modifier.testTag("sim_annual_${sub.id}"),
+                        checked = cancelChecked,
+                        onCheckedChange = { onAction(SubRadarAction.ToggleSimulateCancel(sub.id)) },
+                        modifier = Modifier.testTag("sim_cancel_${sub.id}"),
                     )
-                    val saveStr = CurrencyNormalizer.formatMoney(candidate.annualSavingsBase, baseCurrency, rates)
-                    Text(
-                        stringResource(R.string.sim_annual_switch, saveStr),
-                        style = MaterialTheme.typography.bodySmall.tabular(),
-                    )
+                    Text(stringResource(R.string.sim_simulate_cancel), style = MaterialTheme.typography.bodySmall)
+                }
+                if (candidate != null && !cancelChecked) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = annualChecked,
+                            onCheckedChange = { onAction(SubRadarAction.ToggleSimulateAnnualSwitch(sub.id)) },
+                            modifier = Modifier.testTag("sim_annual_${sub.id}"),
+                        )
+                        val saveStr = CurrencyNormalizer.formatMoney(candidate.annualSavingsBase, baseCurrency, rates)
+                        Text(
+                            stringResource(R.string.sim_annual_switch, saveStr),
+                            style = MaterialTheme.typography.bodySmall.tabular(),
+                        )
+                    }
                 }
             }
         }
@@ -235,7 +253,7 @@ fun PriceHikeLeaderboardSection(state: SubRadarUiState, onAction: (SubRadarActio
         ranked.forEach { (sub, summary) ->
             val hasHike = summary.cumulativeInflationPercent > 0.0
             SwissLedgerCard(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("hike_card_${sub.id}"),
                 onClick = { onAction(SubRadarAction.OpenDetail(sub.id)) },
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -244,7 +262,11 @@ fun PriceHikeLeaderboardSection(state: SubRadarUiState, onAction: (SubRadarActio
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(sub.name, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            sub.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp),
+                        )
                         MetricPill(
                             text =
                             if (hasHike) {
@@ -256,8 +278,10 @@ fun PriceHikeLeaderboardSection(state: SubRadarUiState, onAction: (SubRadarActio
                             content = if (hasHike) accents.onAmberContainer else accents.onMintContainer,
                         )
                     }
-                    val baseStr = CurrencyNormalizer.formatMoney(summary.baselineAmount, summary.currencyCode)
-                    val curStr = CurrencyNormalizer.formatMoney(summary.currentAmount, summary.currencyCode)
+                    val baseStr =
+                        CurrencyNormalizer.formatMoney(summary.baselineAmount, summary.currencyCode, state.fxRates)
+                    val curStr =
+                        CurrencyNormalizer.formatMoney(summary.currentAmount, summary.currencyCode, state.fxRates)
                     Text(
                         text =
                         stringResource(
@@ -271,8 +295,10 @@ fun PriceHikeLeaderboardSection(state: SubRadarUiState, onAction: (SubRadarActio
                     )
                     summary.chronologicalHistory.forEach { item ->
                         val date = LocalDate.ofEpochDay(item.effectiveEpochDay)
+                        val prev = CurrencyNormalizer.formatMoney(item.previousAmount, item.currencyCode, state.fxRates)
+                        val next = CurrencyNormalizer.formatMoney(item.newAmount, item.currencyCode, state.fxRates)
                         Text(
-                            text = "• $date: ${item.previousAmount} -> ${item.newAmount} (${item.note})",
+                            text = "• $date: $prev -> $next (${item.note})",
                             style = MaterialTheme.typography.bodySmall.tabular(),
                         )
                     }
@@ -294,7 +320,8 @@ fun SeatSplitterSection(state: SubRadarUiState, onAction: (SubRadarAction) -> Un
                 FilterChip(
                     selected = sub.id == selectedId,
                     onClick = { onAction(SubRadarAction.SelectSeatSubscription(sub.id)) },
-                    label = { Text("${sub.name} (${sub.sharedSeats}p)") },
+                    label = { Text(stringResource(R.string.seats_sub_chip, sub.name, sub.sharedSeats)) },
+                    modifier = Modifier.testTag("seat_sub_chip_${sub.id}"),
                 )
             }
         }
@@ -352,6 +379,7 @@ private fun SeatSplitSummaryCard(breakdown: SeatSplitBreakdown, rates: Map<Strin
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SeatMemberRowCard(
     member: MemberShareDetail,
@@ -362,40 +390,51 @@ private fun SeatMemberRowCard(
     val accents = LocalSubRadarAccents.current
     val amtStr = CurrencyNormalizer.formatMoney(member.cycleAmountBase, baseCurrency, rates)
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(member.allocation.memberName, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    text =
-                    stringResource(
-                        R.string.seats_member_summary,
-                        member.allocation.seatCount,
-                        member.sharePercent.toString(),
-                        amtStr,
-                    ),
-                    style = MaterialTheme.typography.bodySmall.tabular(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            FilterChip(
-                selected = member.allocation.isSettledForCurrentCycle,
-                onClick = { onAction(SubRadarAction.ToggleSeatSettled(member.allocation)) },
-                label = {
+        Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                    Text(member.allocation.memberName, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        if (member.allocation.isSettledForCurrentCycle) {
-                            stringResource(R.string.seats_status_settled)
-                        } else {
-                            stringResource(R.string.seats_status_owed)
+                        text =
+                        stringResource(
+                            R.string.seats_member_summary,
+                            member.allocation.seatCount,
+                            member.sharePercent.toString(),
+                            amtStr,
+                        ),
+                        style = MaterialTheme.typography.bodySmall.tabular(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    FilterChip(
+                        selected = member.allocation.isSettledForCurrentCycle,
+                        onClick = { onAction(SubRadarAction.ToggleSeatSettled(member.allocation)) },
+                        modifier = Modifier.testTag("seat_toggle_${member.allocation.id}"),
+                        label = {
+                            Text(
+                                if (member.allocation.isSettledForCurrentCycle) {
+                                    stringResource(R.string.seats_status_settled)
+                                } else {
+                                    stringResource(R.string.seats_status_owed)
+                                },
+                            )
                         },
                     )
-                },
-            )
-            TextButton(onClick = { onAction(SubRadarAction.DeleteSeatMember(member.allocation.id)) }) {
-                Text(stringResource(R.string.action_remove), color = accents.vermilion)
+                    TextButton(
+                        onClick = { onAction(SubRadarAction.DeleteSeatMember(member.allocation.id)) },
+                        modifier = Modifier.testTag("seat_remove_${member.allocation.id}"),
+                    ) {
+                        Text(stringResource(R.string.action_remove), color = accents.vermilion)
+                    }
+                }
             }
         }
     }
@@ -415,14 +454,14 @@ private fun AddSeatMemberCard(selectedSubId: String, onAction: (SubRadarAction) 
                 value = newMemberName,
                 onValueChange = { newMemberName = it },
                 label = { Text(stringResource(R.string.seats_member_name_label)) },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag("input_seat_member_name"),
                 singleLine = true,
             )
             OutlinedTextField(
                 value = seatCountText,
                 onValueChange = { seatCountText = it },
                 label = { Text(stringResource(R.string.seats_count_label)) },
-                modifier = Modifier.weight(0.4f),
+                modifier = Modifier.weight(0.4f).testTag("input_seat_count"),
                 singleLine = true,
             )
             Button(
@@ -436,6 +475,7 @@ private fun AddSeatMemberCard(selectedSubId: String, onAction: (SubRadarAction) 
                     )
                     newMemberName = ""
                 },
+                modifier = Modifier.testTag("btn_add_seat_member"),
             ) {
                 Text(stringResource(R.string.action_add))
             }
@@ -505,6 +545,7 @@ private fun AnnualReportExportCard(
                             )
                         }
                     },
+                    modifier = Modifier.testTag("btn_reports_export_csv"),
                 ) {
                     Text(stringResource(R.string.action_export_csv))
                 }
@@ -521,6 +562,7 @@ private fun AnnualReportExportCard(
                             ExportManager.writeAnnualExpensePdf(context, report, rates)
                         }
                     },
+                    modifier = Modifier.testTag("btn_reports_export_pdf"),
                 ) {
                     Text(stringResource(R.string.action_export_pdf))
                 }
@@ -553,7 +595,7 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
                 onValueChange = { password = it },
                 label = { Text(stringResource(R.string.vault_password_label)) },
                 visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("input_vault_password"),
                 singleLine = true,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -578,18 +620,22 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
                             },
                         )
                     },
+                    modifier = Modifier.testTag("btn_encrypt_vault"),
                 ) {
                     Text(stringResource(R.string.action_encrypt_share_vault))
                 }
                 if (!lastVaultExportPreview.isNullOrBlank()) {
-                    OutlinedButton(onClick = { restoreJson = lastVaultExportPreview.take(MAX_VAULT_INPUT_CHARS) }) {
+                    OutlinedButton(
+                        onClick = { restoreJson = lastVaultExportPreview.take(MAX_VAULT_INPUT_CHARS) },
+                        modifier = Modifier.testTag("btn_load_vault_preview"),
+                    ) {
                         Text(stringResource(R.string.action_load_preview))
                     }
                 }
             }
             OutlinedButton(
                 onClick = { pickVaultLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("btn_pick_vault_file"),
             ) {
                 Text(stringResource(R.string.action_pick_vault_file))
             }
@@ -597,12 +643,12 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
                 value = restoreJson,
                 onValueChange = { restoreJson = it.take(MAX_VAULT_INPUT_CHARS) },
                 label = { Text(stringResource(R.string.vault_restore_json_label)) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("input_vault_restore_json"),
                 maxLines = 4,
             )
             OutlinedButton(
                 onClick = { onAction(SubRadarAction.RestoreVaultBackup(restoreJson, password)) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("btn_decrypt_restore_vault"),
             ) {
                 Text(stringResource(R.string.action_decrypt_restore_vault))
             }

@@ -450,4 +450,11 @@
     <string name="cd_decrease_seats">减少家庭席位</string>
     <string name="cd_increase_seats">增加家庭席位</string>
     <string name="dialog_fx_rate_label">汇率（每 1 美元折合 %1$s）</string>
+    <string name="seats_sub_chip">%1$s (%2$d)</string>
+    <string name="msg_default_price_change_note">已更新套餐价格</string>
+    <string name="msg_default_marked_paid_note">已标记为已付款</string>
+    <string name="msg_err_vault_short_password">保险库密码至少需要 6 个字符。</string>
+    <string name="msg_err_vault_empty_password">密码不能为空。</string>
+    <string name="msg_err_vault_wrong_password">保险库密码错误或备份文件已被篡改。</string>
+    <string name="msg_err_vault_too_large">保险库文件过大，无法解密。</string>
 </resources>

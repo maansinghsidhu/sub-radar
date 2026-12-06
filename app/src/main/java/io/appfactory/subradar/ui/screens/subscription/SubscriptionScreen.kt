@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.subradar.BuildConfig
@@ -107,7 +108,10 @@ fun SubscriptionScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Uni
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onAction(SubRadarAction.OpenModalScreen(null)) }) {
+                    IconButton(
+                        onClick = { onAction(SubRadarAction.OpenModalScreen(null)) },
+                        modifier = Modifier.testTag("btn_plans_back"),
+                    ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.cd_back),
@@ -368,7 +372,8 @@ private fun PlanActionsSection(
                 } else {
                     stringResource(R.string.plans_cta_continue, planTitle)
                 },
-                maxLines = 1,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -379,7 +384,8 @@ private fun PlanActionsSection(
             ) {
                 Text(
                     stringResource(R.string.plans_restore_purchases),
-                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -390,17 +396,24 @@ private fun PlanActionsSection(
                 ) {
                     Text(
                         stringResource(R.string.plans_manage_on_play),
-                        maxLines = 1,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            TextButton(onClick = { onOpenLegal(LegalDocType.TERMS) }) {
+            TextButton(
+                onClick = { onOpenLegal(LegalDocType.TERMS) },
+                modifier = Modifier.testTag("btn_plans_terms"),
+            ) {
                 Text(stringResource(R.string.legal_terms_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            TextButton(onClick = { onOpenLegal(LegalDocType.PRIVACY) }) {
+            TextButton(
+                onClick = { onOpenLegal(LegalDocType.PRIVACY) },
+                modifier = Modifier.testTag("btn_plans_privacy"),
+            ) {
                 Text(stringResource(R.string.legal_privacy_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -420,13 +433,19 @@ private fun UpgradeComingSoonDialog(planTitle: String, onDismiss: () -> Unit, on
         },
         confirmButton = {
             if (BuildConfig.DEBUG) {
-                Button(onClick = onTryPreview) {
+                Button(
+                    onClick = onTryPreview,
+                    modifier = Modifier.testTag("btn_preview_pro_now"),
+                ) {
                     Text(stringResource(R.string.plans_preview_pro_now))
                 }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("btn_close_upgrade_dialog"),
+            ) {
                 Text(stringResource(R.string.action_close))
             }
         },

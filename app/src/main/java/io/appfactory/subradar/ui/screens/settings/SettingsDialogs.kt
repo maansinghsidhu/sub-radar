@@ -212,7 +212,10 @@ fun LogoutConfirmDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("btn_cancel_destructive"),
+            ) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -254,7 +257,10 @@ fun DeleteAccountStep1Dialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("btn_cancel_destructive"),
+            ) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -431,7 +437,10 @@ fun ConfirmDestructiveActionDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("btn_cancel_destructive"),
+            ) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -454,7 +463,7 @@ fun EditFxRateDialog(entry: FxRateEntry, onDismiss: () -> Unit, onSave: (Double)
                     label = { Text(stringResource(R.string.dialog_fx_rate_label, entry.currencyCode)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag("input_fx_rate"),
                 )
             }
         },
@@ -464,12 +473,16 @@ fun EditFxRateDialog(entry: FxRateEntry, onDismiss: () -> Unit, onSave: (Double)
                     val parsed = rateText.toDoubleOrNull()
                     if (parsed != null && parsed.isFinite() && parsed > 0.0) onSave(parsed)
                 },
+                modifier = Modifier.testTag("btn_save_fx_rate"),
             ) {
                 Text(stringResource(R.string.dialog_fx_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("btn_cancel_fx_rate"),
+            ) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -494,7 +507,10 @@ fun LegalDocumentDialog(docType: LegalDocType, onDismiss: () -> Unit, onOpenExte
             }
         },
         confirmButton = {
-            Button(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("btn_legal_close"),
+            ) { Text(stringResource(R.string.action_close)) }
         },
     )
 }
@@ -520,6 +536,7 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
+                            .testTag("lang_option_$tag")
                             .selectable(
                                 selected = selected,
                                 role = Role.RadioButton,
@@ -540,7 +557,10 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_cancel_language"),
+            ) {
                 Text(stringResource(R.string.action_cancel))
             }
         },

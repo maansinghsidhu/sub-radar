@@ -28,6 +28,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -207,5 +208,35 @@ class AppRootFlowUiTest {
             composeRule.onAllNodesWithText("No renewals match this window").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("No renewals match this window").assertIsDisplayed()
+    }
+
+    @Test
+    fun editExistingTrial_togglingTrialOff_savesAsActiveSubscription() {
+        composeRule.setContent {
+            AppRoot(containerOverride = container)
+        }
+        composeRule.waitUntil(timeoutMillis = 8_000L) {
+            composeRule.onAllNodesWithText("Figma Professional", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithTag("sub_card_sub-figma-trial").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithTag("detail_edit").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("detail_edit").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithTag("switch_free_trial").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithTag("switch_free_trial").performScrollTo().performClick()
+        composeRule.onNodeWithTag("btn_save_subscription").performSemanticsAction(SemanticsActions.OnClick)
+
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithText("Saved Figma Professional").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("nav_bills").performClick()
+        composeRule.onNodeWithTag("bills_status_FREE_TRIAL").performClick()
+        composeRule.waitForIdle()
+        assertTrue(composeRule.onAllNodesWithText("Figma Professional").fetchSemanticsNodes().isEmpty())
     }
 }

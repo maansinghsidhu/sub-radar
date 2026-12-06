@@ -450,4 +450,11 @@
     <string name="cd_decrease_seats">Réduire les places du foyer</string>
     <string name="cd_increase_seats">Augmenter les places du foyer</string>
     <string name="dialog_fx_rate_label">Taux (%1$s pour 1 USD)</string>
+    <string name="seats_sub_chip">%1$s (%2$d)</string>
+    <string name="msg_default_price_change_note">Tarif du forfait mis à jour</string>
+    <string name="msg_default_marked_paid_note">Marqué comme payé</string>
+    <string name="msg_err_vault_short_password">Le mot de passe du coffre doit contenir au moins 6 caractères.</string>
+    <string name="msg_err_vault_empty_password">Le mot de passe ne peut pas être vide.</string>
+    <string name="msg_err_vault_wrong_password">Mot de passe du coffre incorrect ou sauvegarde altérée.</string>
+    <string name="msg_err_vault_too_large">Le fichier du coffre est trop volumineux pour être déchiffré.</string>
 </resources>
