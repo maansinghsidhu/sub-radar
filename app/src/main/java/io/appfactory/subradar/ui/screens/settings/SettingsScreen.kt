@@ -775,7 +775,7 @@ private fun LanguageSectionCard(onOpenLanguagePicker: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@Suppress("LongParameterList")
 @Composable
 private fun DataAndPrivacyCard(
     state: SubRadarUiState,
@@ -786,7 +786,6 @@ private fun DataAndPrivacyCard(
     onOpenLegal: (LegalDocType) -> Unit,
     onOpenOnlinePrivacy: () -> Unit,
 ) {
-    val accents = LocalSubRadarAccents.current
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.settings_data_privacy_title), style = MaterialTheme.typography.labelMedium)
@@ -800,82 +799,107 @@ private fun DataAndPrivacyCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = onExportCsv,
-                    modifier = Modifier.weight(1f).testTag("btn_settings_export_csv"),
-                ) {
-                    Text(
-                        stringResource(R.string.action_export_csv),
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                OutlinedButton(
-                    onClick = onRequestClearCache,
-                    modifier = Modifier.weight(1f).testTag("btn_settings_clear_cache"),
-                ) {
-                    Text(
-                        stringResource(R.string.settings_clear_cache),
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = onRequestResetDemo,
-                    modifier = Modifier.weight(1f).testTag("btn_settings_reset_demo"),
-                ) {
-                    Text(
-                        stringResource(R.string.settings_reset_demo),
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                TextButton(
-                    onClick = onRequestClearAll,
-                    modifier = Modifier.weight(1f).testTag("btn_clear_all_subscriptions"),
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_clear_all_subs),
-                        color = accents.vermilion,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TextButton(
-                    onClick = { onOpenLegal(LegalDocType.PRIVACY) },
-                    modifier = Modifier.testTag("btn_settings_privacy_local"),
-                ) {
-                    Text(stringResource(R.string.legal_privacy_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                TextButton(
-                    onClick = onOpenOnlinePrivacy,
-                    modifier = Modifier.testTag("btn_settings_privacy_web"),
-                ) {
-                    Text(
-                        stringResource(R.string.legal_privacy_web_link),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                TextButton(
-                    onClick = { onOpenLegal(LegalDocType.TERMS) },
-                    modifier = Modifier.testTag("btn_settings_terms_local"),
-                ) {
-                    Text(stringResource(R.string.legal_terms_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
+            DataPrivacyActionButtons(
+                onExportCsv = onExportCsv,
+                onRequestClearCache = onRequestClearCache,
+                onRequestResetDemo = onRequestResetDemo,
+                onRequestClearAll = onRequestClearAll,
+            )
+            DataPrivacyLegalLinksRow(
+                onOpenLegal = onOpenLegal,
+                onOpenOnlinePrivacy = onOpenOnlinePrivacy,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DataPrivacyActionButtons(
+    onExportCsv: () -> Unit,
+    onRequestClearCache: () -> Unit,
+    onRequestResetDemo: () -> Unit,
+    onRequestClearAll: () -> Unit,
+) {
+    val accents = LocalSubRadarAccents.current
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = onExportCsv,
+            modifier = Modifier.weight(1f).testTag("btn_settings_export_csv"),
+        ) {
+            Text(
+                stringResource(R.string.action_export_csv),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        OutlinedButton(
+            onClick = onRequestClearCache,
+            modifier = Modifier.weight(1f).testTag("btn_settings_clear_cache"),
+        ) {
+            Text(
+                stringResource(R.string.settings_clear_cache),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = onRequestResetDemo,
+            modifier = Modifier.weight(1f).testTag("btn_settings_reset_demo"),
+        ) {
+            Text(
+                stringResource(R.string.settings_reset_demo),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        TextButton(
+            onClick = onRequestClearAll,
+            modifier = Modifier.weight(1f).testTag("btn_clear_all_subscriptions"),
+        ) {
+            Text(
+                text = stringResource(R.string.settings_clear_all_subs),
+                color = accents.vermilion,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DataPrivacyLegalLinksRow(onOpenLegal: (LegalDocType) -> Unit, onOpenOnlinePrivacy: () -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        TextButton(
+            onClick = { onOpenLegal(LegalDocType.PRIVACY) },
+            modifier = Modifier.testTag("btn_settings_privacy_local"),
+        ) {
+            Text(stringResource(R.string.legal_privacy_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        TextButton(
+            onClick = onOpenOnlinePrivacy,
+            modifier = Modifier.testTag("btn_settings_privacy_web"),
+        ) {
+            Text(
+                stringResource(R.string.legal_privacy_web_link),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        TextButton(
+            onClick = { onOpenLegal(LegalDocType.TERMS) },
+            modifier = Modifier.testTag("btn_settings_terms_local"),
+        ) {
+            Text(stringResource(R.string.legal_terms_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -343,6 +343,37 @@ fun ThirtyDayCalendarStrip(
     }
 }
 
+private data class CalendarTileColors(val border: Color, val background: Color, val indicator: Color)
+
+@Composable
+private fun rememberCalendarTileColors(
+    hasItems: Boolean,
+    hasTrialExpiry: Boolean,
+    isSelected: Boolean,
+    accents: io.appfactory.subradar.ui.theme.SubRadarAccents,
+): CalendarTileColors {
+    val border =
+        when {
+            isSelected -> MaterialTheme.colorScheme.primary
+            hasTrialExpiry -> accents.vermilion
+            hasItems -> MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+            else -> accents.hairline
+        }
+    val background =
+        when {
+            isSelected -> MaterialTheme.colorScheme.primaryContainer
+            hasTrialExpiry -> accents.vermilionContainer.copy(alpha = 0.4f)
+            else -> accents.elevatedCard
+        }
+    val indicator =
+        when {
+            hasTrialExpiry -> accents.vermilion
+            hasItems -> MaterialTheme.colorScheme.primary
+            else -> MaterialTheme.colorScheme.surfaceContainerHigh
+        }
+    return CalendarTileColors(border = border, background = background, indicator = indicator)
+}
+
 @Composable
 private fun CalendarDayTile(
     index: Int,
@@ -352,20 +383,15 @@ private fun CalendarDayTile(
     onClick: () -> Unit,
 ) {
     val date = LocalDate.ofEpochDay(bucket.epochDay)
-    val hasItems = bucket.items.isNotEmpty()
-    val borderColor =
-        when {
-            isSelected -> MaterialTheme.colorScheme.primary
-            bucket.hasTrialExpiry -> accents.vermilion
-            hasItems -> MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
-            else -> accents.hairline
-        }
-    val bgColor =
-        when {
-            isSelected -> MaterialTheme.colorScheme.primaryContainer
-            bucket.hasTrialExpiry -> accents.vermilionContainer.copy(alpha = 0.4f)
-            else -> accents.elevatedCard
-        }
+    val colors =
+        rememberCalendarTileColors(
+            hasItems = bucket.items.isNotEmpty(),
+            hasTrialExpiry = bucket.hasTrialExpiry,
+            isSelected = isSelected,
+            accents = accents,
+        )
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    val weekdayFormatter = DateTimeFormatter.ofPattern("EEE", locale)
 
     Surface(
         modifier =
@@ -374,15 +400,13 @@ private fun CalendarDayTile(
             .testTag("calendar_day_$index")
             .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.small,
-        color = bgColor,
-        border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, borderColor),
+        color = colors.background,
+        border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, colors.border),
     ) {
         Column(
             modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
-            val weekdayFormatter = DateTimeFormatter.ofPattern("EEE", locale)
             Text(
                 text =
                 if (index == 0) {
@@ -410,13 +434,7 @@ private fun CalendarDayTile(
                     .height(6.dp)
                     .fillMaxWidth(0.75f)
                     .clip(RoundedCornerShape(999.dp))
-                    .background(
-                        when {
-                            bucket.hasTrialExpiry -> accents.vermilion
-                            hasItems -> MaterialTheme.colorScheme.primary
-                            else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                        },
-                    ),
+                    .background(colors.indicator),
             )
         }
     }

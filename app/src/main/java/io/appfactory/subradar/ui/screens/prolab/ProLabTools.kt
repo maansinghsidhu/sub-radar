@@ -225,7 +225,6 @@ private fun SimulatorSubscriptionRow(
 
 @Composable
 fun PriceHikeLeaderboardSection(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit) {
-    val accents = LocalSubRadarAccents.current
     val ranked =
         state.subscriptions
             .mapNotNull { sub ->
@@ -251,58 +250,72 @@ fun PriceHikeLeaderboardSection(state: SubRadarUiState, onAction: (SubRadarActio
             }
         }
         ranked.forEach { (sub, summary) ->
-            val hasHike = summary.cumulativeInflationPercent > 0.0
-            SwissLedgerCard(
-                modifier = Modifier.fillMaxWidth().testTag("hike_card_${sub.id}"),
-                onClick = { onAction(SubRadarAction.OpenDetail(sub.id)) },
+            PriceHikeCard(
+                sub = sub,
+                summary = summary,
+                rates = state.fxRates,
+                onOpenDetail = { onAction(SubRadarAction.OpenDetail(sub.id)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PriceHikeCard(
+    sub: SubscriptionRecord,
+    summary: io.appfactory.subradar.domain.model.PriceHikeSummary,
+    rates: Map<String, FxRateEntry>,
+    onOpenDetail: () -> Unit,
+) {
+    val accents = LocalSubRadarAccents.current
+    val hasHike = summary.cumulativeInflationPercent > 0.0
+    SwissLedgerCard(
+        modifier = Modifier.fillMaxWidth().testTag("hike_card_${sub.id}"),
+        onClick = onOpenDetail,
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            sub.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.weight(1f).padding(end = 8.dp),
-                        )
-                        MetricPill(
-                            text =
-                            if (hasHike) {
-                                "+${summary.cumulativeInflationPercent}%"
-                            } else {
-                                stringResource(R.string.hike_zero_change)
-                            },
-                            container = if (hasHike) accents.amberContainer else accents.mintContainer,
-                            content = if (hasHike) accents.onAmberContainer else accents.onMintContainer,
-                        )
-                    }
-                    val baseStr =
-                        CurrencyNormalizer.formatMoney(summary.baselineAmount, summary.currencyCode, state.fxRates)
-                    val curStr =
-                        CurrencyNormalizer.formatMoney(summary.currentAmount, summary.currencyCode, state.fxRates)
-                    Text(
-                        text =
-                        stringResource(
-                            R.string.hike_baseline_current,
-                            baseStr,
-                            curStr,
-                            summary.hikeCount,
-                        ),
-                        style = MaterialTheme.typography.bodySmall.tabular(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    summary.chronologicalHistory.forEach { item ->
-                        val date = LocalDate.ofEpochDay(item.effectiveEpochDay)
-                        val prev = CurrencyNormalizer.formatMoney(item.previousAmount, item.currencyCode, state.fxRates)
-                        val next = CurrencyNormalizer.formatMoney(item.newAmount, item.currencyCode, state.fxRates)
-                        Text(
-                            text = "• $date: $prev -> $next (${item.note})",
-                            style = MaterialTheme.typography.bodySmall.tabular(),
-                        )
-                    }
-                }
+                Text(
+                    sub.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
+                )
+                MetricPill(
+                    text =
+                    if (hasHike) {
+                        "+${summary.cumulativeInflationPercent}%"
+                    } else {
+                        stringResource(R.string.hike_zero_change)
+                    },
+                    container = if (hasHike) accents.amberContainer else accents.mintContainer,
+                    content = if (hasHike) accents.onAmberContainer else accents.onMintContainer,
+                )
+            }
+            val baseStr = CurrencyNormalizer.formatMoney(summary.baselineAmount, summary.currencyCode, rates)
+            val curStr = CurrencyNormalizer.formatMoney(summary.currentAmount, summary.currencyCode, rates)
+            Text(
+                text =
+                stringResource(
+                    R.string.hike_baseline_current,
+                    baseStr,
+                    curStr,
+                    summary.hikeCount,
+                ),
+                style = MaterialTheme.typography.bodySmall.tabular(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            summary.chronologicalHistory.forEach { item ->
+                val date = LocalDate.ofEpochDay(item.effectiveEpochDay)
+                val prev = CurrencyNormalizer.formatMoney(item.previousAmount, item.currencyCode, rates)
+                val next = CurrencyNormalizer.formatMoney(item.newAmount, item.currencyCode, rates)
+                Text(
+                    text = "• $date: $prev -> $next (${item.note})",
+                    style = MaterialTheme.typography.bodySmall.tabular(),
+                )
             }
         }
     }
@@ -575,8 +588,6 @@ private fun AnnualReportExportCard(
 private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRadarAction) -> Unit) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    val saveVaultChooserTitle = stringResource(R.string.share_encrypted_vault_title)
-    val exportErrorMsg = stringResource(R.string.msg_err_export_failed)
     val vaultReadErrorMsg = stringResource(R.string.msg_err_vault_read)
     var password by rememberSaveable { mutableStateOf("") }
     var restoreJson by remember { mutableStateOf("") }
@@ -598,41 +609,12 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
                 modifier = Modifier.fillMaxWidth().testTag("input_vault_password"),
                 singleLine = true,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = {
-                        onAction(
-                            SubRadarAction.EncryptVaultBackup(password) { encrypted ->
-                                launchIoExportAndShare(
-                                    context = context,
-                                    scope = coroutineScope,
-                                    mimeType = "application/json",
-                                    chooserTitle = saveVaultChooserTitle,
-                                    errorMsg = exportErrorMsg,
-                                    onAction = onAction,
-                                ) {
-                                    ExportManager.writeTextExport(
-                                        context = context,
-                                        fileName = "subradar-backup.vault.json",
-                                        contents = encrypted,
-                                    )
-                                }
-                            },
-                        )
-                    },
-                    modifier = Modifier.testTag("btn_encrypt_vault"),
-                ) {
-                    Text(stringResource(R.string.action_encrypt_share_vault))
-                }
-                if (!lastVaultExportPreview.isNullOrBlank()) {
-                    OutlinedButton(
-                        onClick = { restoreJson = lastVaultExportPreview.take(MAX_VAULT_INPUT_CHARS) },
-                        modifier = Modifier.testTag("btn_load_vault_preview"),
-                    ) {
-                        Text(stringResource(R.string.action_load_preview))
-                    }
-                }
-            }
+            VaultEncryptAndPreviewRow(
+                password = password,
+                lastVaultExportPreview = lastVaultExportPreview,
+                onLoadPreview = { restoreJson = it },
+                onAction = onAction,
+            )
             OutlinedButton(
                 onClick = { pickVaultLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
                 modifier = Modifier.fillMaxWidth().testTag("btn_pick_vault_file"),
@@ -651,6 +633,54 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
                 modifier = Modifier.fillMaxWidth().testTag("btn_decrypt_restore_vault"),
             ) {
                 Text(stringResource(R.string.action_decrypt_restore_vault))
+            }
+        }
+    }
+}
+
+@Composable
+private fun VaultEncryptAndPreviewRow(
+    password: String,
+    lastVaultExportPreview: String?,
+    onLoadPreview: (String) -> Unit,
+    onAction: (SubRadarAction) -> Unit,
+) {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val saveVaultChooserTitle = stringResource(R.string.share_encrypted_vault_title)
+    val exportErrorMsg = stringResource(R.string.msg_err_export_failed)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(
+            onClick = {
+                onAction(
+                    SubRadarAction.EncryptVaultBackup(password) { encrypted ->
+                        launchIoExportAndShare(
+                            context = context,
+                            scope = coroutineScope,
+                            mimeType = "application/json",
+                            chooserTitle = saveVaultChooserTitle,
+                            errorMsg = exportErrorMsg,
+                            onAction = onAction,
+                        ) {
+                            ExportManager.writeTextExport(
+                                context = context,
+                                fileName = "subradar-backup.vault.json",
+                                contents = encrypted,
+                            )
+                        }
+                    },
+                )
+            },
+            modifier = Modifier.testTag("btn_encrypt_vault"),
+        ) {
+            Text(stringResource(R.string.action_encrypt_share_vault))
+        }
+        if (!lastVaultExportPreview.isNullOrBlank()) {
+            OutlinedButton(
+                onClick = { onLoadPreview(lastVaultExportPreview.take(MAX_VAULT_INPUT_CHARS)) },
+                modifier = Modifier.testTag("btn_load_vault_preview"),
+            ) {
+                Text(stringResource(R.string.action_load_preview))
             }
         }
     }
