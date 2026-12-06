@@ -54,6 +54,10 @@ appId: io.appfactory.subradar
 - extendedWaitUntil:
     visible: ".*Purchases checked.*"
     timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "btn_plans_terms"
+    direction: DOWN
 - tapOn:
     id: "btn_plans_terms"
 - extendedWaitUntil:

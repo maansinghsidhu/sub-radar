@@ -50,7 +50,6 @@ appId: io.appfactory.subradar
     visible:
       id: "add_subscription_sheet"
     timeout: 8000
-- hideKeyboard
 - tapOn:
     id: "btn_save_subscription"
 - extendedWaitUntil:
