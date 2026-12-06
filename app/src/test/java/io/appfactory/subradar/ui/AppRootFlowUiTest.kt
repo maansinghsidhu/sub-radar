@@ -229,7 +229,10 @@ class AppRootFlowUiTest {
             composeRule.onAllNodesWithTag("switch_free_trial").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("switch_free_trial").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        composeRule
+            .onNodeWithTag("switch_free_trial")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNodeWithTag("btn_save_subscription").performSemanticsAction(SemanticsActions.OnClick)
 
         composeRule.waitUntil(timeoutMillis = 5_000L) {
