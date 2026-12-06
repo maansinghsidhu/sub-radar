@@ -29,10 +29,17 @@ appId: io.appfactory.subradar
 - takeScreenshot: "maestro-artifacts/buttons/03_radar_filter_trials"
 - tapOn:
     id: "radar_filter_SEVEN_DAYS"
+- scrollUntilVisible:
+    element: "Claude Pro"
+    direction: DOWN
 - extendedWaitUntil:
     visible: "Claude Pro"
     timeout: 5000
 - takeScreenshot: "maestro-artifacts/buttons/04_radar_filter_7days"
+- scrollUntilVisible:
+    element:
+      id: "radar_filter_ALL_UPCOMING"
+    direction: UP
 - tapOn:
     id: "radar_filter_ALL_UPCOMING"
 

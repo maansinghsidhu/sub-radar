@@ -38,14 +38,26 @@ wait "$REC_PID" || true
 sleep 2
 adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
+# Collect button screenshots regardless of whether Maestro resolved relative to CWD, .maestro/, or ~/.maestro/
+echo "Collecting Maestro button screenshots..."
+find . .maestro "$HOME/.maestro" -type f -name '*.png' 2>/dev/null | while read -r png; do
+  base="$(basename "$png")"
+  case "$base" in
+    [0-9][0-9]_*.png)
+      if [ "$png" != "./maestro-artifacts/buttons/$base" ] && [ "$png" != "maestro-artifacts/buttons/$base" ]; then
+        cp -f "$png" "maestro-artifacts/buttons/$base"
+      fi
+      ;;
+  esac
+done
+mv -f ./*.png maestro-artifacts/buttons/ 2>/dev/null || true
+
 if [ "$MAESTRO_EXIT" -ne 0 ]; then
   echo "ERROR: Maestro button E2E flows failed (exit=$MAESTRO_EXIT)"
-  mv -f ./*.png maestro-artifacts/buttons/ 2>/dev/null || true
+  echo "Debug PNGs found:"
+  find . "$HOME/.maestro" -type f -name '*.png' 2>/dev/null || true
   exit "$MAESTRO_EXIT"
 fi
-
-# Ensure any root-level screenshots are placed in buttons/
-mv -f ./*.png maestro-artifacts/buttons/ 2>/dev/null || true
 
 echo "Starting 13-language real emulator screenshot sweep..."
 adb shell pm clear "$APP_ID"
@@ -67,6 +79,17 @@ for LOCALE in "${LOCALES[@]}"; do
       I18N_EXIT=1
       break
     }
+
+  find . .github "$HOME/.maestro" -type f -name "${LOCALE}_*.png" 2>/dev/null | while read -r png; do
+    base="$(basename "$png")"
+    if [ "$png" != "./maestro-artifacts/i18n/$base" ] && [ "$png" != "maestro-artifacts/i18n/$base" ]; then
+      cp -f "$png" "maestro-artifacts/i18n/$base"
+    fi
+  done
+
+  if [ ! -f "maestro-artifacts/i18n/${LOCALE}_02_settings.png" ]; then
+    adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_settings.png" || true
+  fi
 
   if adb logcat -d | grep -q "FATAL EXCEPTION"; then
     echo "ERROR: FATAL EXCEPTION detected in logcat for locale $LOCALE"

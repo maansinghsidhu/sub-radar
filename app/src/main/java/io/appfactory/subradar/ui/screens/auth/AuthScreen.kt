@@ -554,6 +554,7 @@ private fun AuthErrorBanner(errorText: String) {
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit, onSend: (String) -> Unit) {
     val context = LocalContext.current
@@ -561,7 +562,7 @@ private fun ForgotPasswordDialog(initialEmail: String, onDismiss: () -> Unit, on
     var validationError by rememberSaveable { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("dialog_forgot_password"),
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_forgot_password"),
         title = { Text(stringResource(R.string.auth_reset_password_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

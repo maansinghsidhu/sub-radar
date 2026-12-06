@@ -141,9 +141,9 @@ jobs:
 
           gh pr comment "${{ github.event.pull_request.number }}" --body "$(cat <<EOF
           ### ${STATUS_EMOJI} 2-Stage KVM + Maestro CI Summary
-          - **Stage 1 (`compile-check`)**: ✅ Passed (`spotlessCheck`, `detekt`, `lintFossDebug`, `testFossDebugUnitTest`, `testPlayDebugUnitTest`)
-          - **Dual-Flavor R8 Release APKs**: FOSS (`${FOSS_SIZE}`) | Play (`${PLAY_SIZE}`)
-          - **Stage 2 (`Maestro E2E` on KVM API 33)**: \`${MAESTRO_OUTCOME}\`
+          - **Stage 1 (\`compile-check\`)**: ✅ Passed (\`spotlessCheck\`, \`detekt\`, \`lintFossDebug\`, \`testFossDebugUnitTest\`, \`testPlayDebugUnitTest\`)
+          - **Dual-Flavor R8 Release APKs**: FOSS (${FOSS_SIZE}) | Play (${PLAY_SIZE})
+          - **Stage 2 (\`Maestro E2E\` on KVM API 33)**: \`${MAESTRO_OUTCOME}\`
           - **Review Artifacts**: Download \`ci-review-artifacts-${{ github.run_id }}\` (Maestro screenshots, 13-language sweep, contact sheets, screenrecord MP4, and release APKs) from [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
           EOF
           )"

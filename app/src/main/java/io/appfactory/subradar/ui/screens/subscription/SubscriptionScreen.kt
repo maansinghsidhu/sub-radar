@@ -420,10 +420,12 @@ private fun PlanActionsSection(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun UpgradeComingSoonDialog(planTitle: String, onDismiss: () -> Unit, onTryPreview: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_upgrade_coming_soon"),
         title = { Text(stringResource(R.string.plans_coming_soon_title, planTitle)) },
         text = {
             Text(

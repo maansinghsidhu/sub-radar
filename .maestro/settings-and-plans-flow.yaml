@@ -52,7 +52,7 @@ appId: io.appfactory.subradar
 - tapOn:
     id: "btn_restore_purchases"
 - extendedWaitUntil:
-    visible: "Purchases checked"
+    visible: ".*Purchases checked.*"
     timeout: 8000
 - tapOn:
     id: "btn_plans_terms"
@@ -97,11 +97,19 @@ appId: io.appfactory.subradar
     visible: "EUR: 0.95"
     timeout: 8000
 - takeScreenshot: "maestro-artifacts/buttons/35_settings_fx_edited"
+- scrollUntilVisible:
+    element:
+      id: "btn_reset_fx"
+    direction: UP
 - tapOn:
     id: "btn_reset_fx"
 - extendedWaitUntil:
-    visible: "FX rates reset"
+    visible: ".*FX rates reset.*"
     timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "base_currency_USD"
+    direction: UP
 - tapOn:
     id: "base_currency_USD"
 
@@ -126,7 +134,7 @@ appId: io.appfactory.subradar
 # Appearance: Dark mode, Light mode, Dynamic color, Haptics
 - scrollUntilVisible:
     element:
-      id: "dark_mode_DARK"
+      id: "switch_haptics"
     direction: DOWN
 - tapOn:
     id: "dark_mode_DARK"
