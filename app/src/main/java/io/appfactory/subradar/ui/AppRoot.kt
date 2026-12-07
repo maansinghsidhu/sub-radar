@@ -198,7 +198,7 @@ private fun AppIntentEffects(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun AppRootScaffold(
     state: SubRadarUiState,
@@ -206,61 +206,15 @@ private fun AppRootScaffold(
     onAction: (SubRadarAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val accents = LocalSubRadarAccents.current
     Scaffold(
         modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
-                        Spacer(modifier = Modifier.width(10.dp))
-                        MetricPill(
-                            text =
-                            if (state.appTier == AppTier.PRO) {
-                                stringResource(R.string.tier_badge_pro)
-                            } else {
-                                stringResource(R.string.tier_badge_offline)
-                            },
-                            container =
-                            if (state.appTier == AppTier.PRO) {
-                                accents.mintContainer
-                            } else {
-                                MaterialTheme.colorScheme.primaryContainer
-                            },
-                            content =
-                            if (state.appTier == AppTier.PRO) {
-                                accents.onMintContainer
-                            } else {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            },
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            )
-        },
+        topBar = { AppRootTopBar(appTier = state.appTier) },
         bottomBar = {
-            NavigationBar {
-                SubRadarDestination.entries.forEach { dest ->
-                    val destLabel = stringResource(dest.labelRes)
-                    NavigationBarItem(
-                        selected = state.activeTab == dest,
-                        onClick = { onAction(SubRadarAction.SelectTab(dest)) },
-                        icon = { Icon(iconForDestination(dest), contentDescription = destLabel) },
-                        label = {
-                            Text(
-                                text = destLabel,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        },
-                        modifier = Modifier.testTag(dest.testTag),
-                    )
-                }
-            }
+            AppRootBottomBar(
+                activeTab = state.activeTab,
+                onSelectTab = { onAction(SubRadarAction.SelectTab(it)) },
+            )
         },
         floatingActionButton = {
             if (state.activeTab == SubRadarDestination.RADAR || state.activeTab == SubRadarDestination.BILLS) {
@@ -285,6 +239,90 @@ private fun AppRootScaffold(
                 SubRadarDestination.PRO_LAB -> ProLabScreen(state = state, onAction = onAction)
                 SubRadarDestination.SETTINGS -> SettingsScreen(state = state, onAction = onAction)
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppRootTopBar(appTier: AppTier) {
+    val accents = LocalSubRadarAccents.current
+    TopAppBar(
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
+                Spacer(modifier = Modifier.width(10.dp))
+                MetricPill(
+                    text =
+                    if (appTier == AppTier.PRO) {
+                        stringResource(R.string.tier_badge_pro)
+                    } else {
+                        stringResource(R.string.tier_badge_offline)
+                    },
+                    container =
+                    if (appTier == AppTier.PRO) {
+                        accents.mintContainer
+                    } else {
+                        MaterialTheme.colorScheme.primaryContainer
+                    },
+                    content =
+                    if (appTier == AppTier.PRO) {
+                        accents.onMintContainer
+                    } else {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    },
+                )
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+    )
+}
+
+@Composable
+private fun AppRootBottomBar(
+    activeTab: SubRadarDestination,
+    onSelectTab: (SubRadarDestination) -> Unit,
+) {
+    NavigationBar {
+        SubRadarDestination.entries.forEach { dest ->
+            val destLabel = stringResource(dest.labelRes)
+            NavigationBarItem(
+                selected = activeTab == dest,
+                onClick = { onSelectTab(dest) },
+                icon = { Icon(iconForDestination(dest), contentDescription = destLabel) },
+                label = {
+                    Text(
+                        text = destLabel,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                modifier = Modifier.testTag(dest.testTag),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SubRadarBottomBar(activeTab: SubRadarDestination, onSelectTab: (SubRadarDestination) -> Unit) {
+    NavigationBar {
+        SubRadarDestination.entries.forEach { dest ->
+            val destLabel = stringResource(dest.labelRes)
+            NavigationBarItem(
+                selected = activeTab == dest,
+                onClick = { onSelectTab(dest) },
+                icon = { Icon(iconForDestination(dest), contentDescription = destLabel) },
+                label = {
+                    Text(
+                        text = destLabel,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                modifier = Modifier.testTag(dest.testTag),
+            )
         }
     }
 }
