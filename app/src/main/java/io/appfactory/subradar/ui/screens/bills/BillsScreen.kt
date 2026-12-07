@@ -41,7 +41,9 @@ import io.appfactory.subradar.ui.state.SubRadarUiState
 
 @Composable
 fun BillsScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, modifier: Modifier = Modifier) {
-    val filtered = filterBills(state)
+    val localizedCategoryNames =
+        SubscriptionCategory.entries.associateWith { stringResource(it.labelRes) }
+    val filtered = filterBills(state, localizedCategoryNames)
 
     LazyColumn(
         modifier = modifier.fillMaxSize().imePadding().testTag("bills_screen"),
@@ -79,6 +81,7 @@ fun BillsScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, modi
                         selected = state.billsCategoryFilter == category,
                         onClick = { onAction(SubRadarAction.SelectBillsCategoryFilter(category)) },
                         label = { Text(stringResource(category.shortLabelRes)) },
+                        modifier = Modifier.testTag("bills_cat_${category.name}"),
                     )
                 }
             }
@@ -133,6 +136,7 @@ private fun QuickPickTemplateBar(onAction: (SubRadarAction) -> Unit) {
                     },
                     leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                     label = { Text(tpl.name) },
+                    modifier = Modifier.testTag("bills_quick_pick_${tpl.id}"),
                 )
             }
         }
@@ -152,7 +156,10 @@ private fun EmptyBillsCard(onAdd: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onAdd) {
+                Button(
+                    onClick = onAdd,
+                    modifier = Modifier.testTag("btn_empty_bills_add"),
+                ) {
                     Text(stringResource(R.string.action_add_subscription))
                 }
             }
@@ -160,21 +167,24 @@ private fun EmptyBillsCard(onAdd: () -> Unit) {
     }
 }
 
-private fun filterBills(state: SubRadarUiState) = state.subscriptions.filter { sub ->
-    val query = state.billsSearchQuery.trim()
-    val matchesQuery =
-        query.isEmpty() ||
-            sub.name.contains(query, ignoreCase = true) ||
-            sub.notes.contains(query, ignoreCase = true) ||
-            sub.category.label.contains(query, ignoreCase = true)
-    val matchesStatus =
-        when (state.billsStatusFilter) {
-            BillsStatusFilter.ALL -> true
-            BillsStatusFilter.ACTIVE -> sub.status == SubscriptionStatus.ACTIVE
-            BillsStatusFilter.FREE_TRIAL -> sub.status == SubscriptionStatus.FREE_TRIAL
-            BillsStatusFilter.PAUSED -> sub.status == SubscriptionStatus.PAUSED
-            BillsStatusFilter.CANCELLED -> sub.status == SubscriptionStatus.CANCELLED
-        }
-    val matchesCategory = state.billsCategoryFilter == null || sub.category == state.billsCategoryFilter
-    matchesQuery && matchesStatus && matchesCategory
-}
+private fun filterBills(state: SubRadarUiState, localizedCategoryNames: Map<SubscriptionCategory, String>) =
+    state.subscriptions.filter { sub ->
+        val query = state.billsSearchQuery.trim()
+        val localizedCat = localizedCategoryNames[sub.category].orEmpty()
+        val matchesQuery =
+            query.isEmpty() ||
+                sub.name.contains(query, ignoreCase = true) ||
+                sub.notes.contains(query, ignoreCase = true) ||
+                sub.category.label.contains(query, ignoreCase = true) ||
+                localizedCat.contains(query, ignoreCase = true)
+        val matchesStatus =
+            when (state.billsStatusFilter) {
+                BillsStatusFilter.ALL -> true
+                BillsStatusFilter.ACTIVE -> sub.status == SubscriptionStatus.ACTIVE
+                BillsStatusFilter.FREE_TRIAL -> sub.status == SubscriptionStatus.FREE_TRIAL
+                BillsStatusFilter.PAUSED -> sub.status == SubscriptionStatus.PAUSED
+                BillsStatusFilter.CANCELLED -> sub.status == SubscriptionStatus.CANCELLED
+            }
+        val matchesCategory = state.billsCategoryFilter == null || sub.category == state.billsCategoryFilter
+        matchesQuery && matchesStatus && matchesCategory
+    }

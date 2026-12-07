@@ -10,6 +10,7 @@ import io.appfactory.subradar.domain.engine.SeatSplitterEngine
 import io.appfactory.subradar.domain.engine.SimulationScenario
 import io.appfactory.subradar.domain.engine.VaultCryptoEngine
 import io.appfactory.subradar.domain.engine.VaultDecryptionException
+import io.appfactory.subradar.domain.engine.VaultErrorReason
 import io.appfactory.subradar.domain.model.BillingCycle
 import io.appfactory.subradar.domain.model.PaymentLogEntry
 import io.appfactory.subradar.domain.model.PriceHistoryEntry
@@ -216,9 +217,17 @@ class ProEnginesAndVaultTest {
         assertEquals(1, decrypted.subscriptions.size)
         assertEquals("Proton, Unlimited", decrypted.subscriptions.single().name)
 
-        assertThrows(VaultDecryptionException::class.java) {
-            VaultCryptoEngine.decrypt(encrypted, "wrong-password")
-        }
+        val wrongErr =
+            assertThrows(VaultDecryptionException::class.java) {
+                VaultCryptoEngine.decrypt(encrypted, "wrong-password")
+            }
+        assertEquals(VaultErrorReason.WRONG_PASSWORD_OR_TAMPERED, wrongErr.reason)
+
+        val emptyErr =
+            assertThrows(VaultDecryptionException::class.java) {
+                VaultCryptoEngine.decrypt(encrypted, "   ")
+            }
+        assertEquals(VaultErrorReason.EMPTY_PASSWORD, emptyErr.reason)
 
         val csv = BackupReportFormatter.subscriptionsToCsv(listOf(sub), "USD", rates)
         assertTrue(csv.contains("\"Proton, Unlimited\""))

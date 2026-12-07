@@ -111,6 +111,7 @@
     <string name="action_paid">결제됨</string>
     <string name="cd_urgent_trial">무료 체험 만료 임박</string>
     <string name="urgent_trial_banner_title">무료 체험 %1$d건 만료 임박</string>
+    <string name="urgent_trial_banner_title_plural">무료 체험 %1$d건 만료 임박</string>
     <string name="urgent_trial_banner_body">%1$s %2$d일 후 유료 전환 — 탭하여 해지 체크리스트 보기</string>
     <string name="due_overdue">%1$d일 연체 (%2$s)</string>
     <string name="due_today">오늘 결제 (%1$s)</string>
@@ -450,4 +451,11 @@
     <string name="cd_decrease_seats">공유 좌석 줄이기</string>
     <string name="cd_increase_seats">공유 좌석 늘리기</string>
     <string name="dialog_fx_rate_label">환율 (1 USD당 %1$s)</string>
+    <string name="seats_sub_chip">%1$s (%2$d)</string>
+    <string name="msg_default_price_change_note">요금제 가격 업데이트됨</string>
+    <string name="msg_default_marked_paid_note">결제 완료로 표시됨</string>
+    <string name="msg_err_vault_short_password">보관함 비밀번호는 6자 이상이어야 합니다.</string>
+    <string name="msg_err_vault_empty_password">비밀번호는 비워 둘 수 없습니다.</string>
+    <string name="msg_err_vault_wrong_password">보관함 비밀번호가 잘못되었거나 백업 파일이 손상되었습니다.</string>
+    <string name="msg_err_vault_too_large">보관함 파일이 너무 커서 복호화할 수 없습니다.</string>
 </resources>

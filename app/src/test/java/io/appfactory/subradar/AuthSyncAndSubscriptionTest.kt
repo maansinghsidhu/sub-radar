@@ -176,7 +176,9 @@ class AuthSyncAndSubscriptionTest {
             viewModel.dispatch(SubRadarAction.SignInWithGoogle(appContext))
             val signedInState =
                 awaitCondition(viewModel) {
-                    it.accountState is AccountState.SignedIn && it.activeModalScreen == null
+                    it.accountState is AccountState.SignedIn &&
+                        it.cloudSyncState.status == CloudSyncStatus.SYNCED &&
+                        it.activeModalScreen == null
                 }
             val signedIn = signedInState.accountState as AccountState.SignedIn
             assertEquals("uid-google-1", signedIn.uid)
@@ -189,7 +191,9 @@ class AuthSyncAndSubscriptionTest {
             viewModel.dispatch(SubRadarAction.SignOutAccount)
             val signedOutState =
                 awaitCondition(viewModel) {
-                    it.accountState == AccountState.SignedOut && fakeCloudSync.resetMetadataCalls == 1
+                    it.accountState == AccountState.SignedOut &&
+                        it.cloudSyncState.status == CloudSyncStatus.IDLE &&
+                        fakeCloudSync.resetMetadataCalls == 1
                 }
             assertEquals(1, fakeAuth.signOutCalls)
             assertEquals(CloudSyncStatus.IDLE, signedOutState.cloudSyncState.status)

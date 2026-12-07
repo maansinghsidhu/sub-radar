@@ -52,6 +52,7 @@ import io.appfactory.subradar.data.seed.StarterCatalogData
 import io.appfactory.subradar.domain.model.BillingCycle
 import io.appfactory.subradar.domain.model.FxRateEntry
 import io.appfactory.subradar.domain.model.SubscriptionCategory
+import io.appfactory.subradar.domain.model.SubscriptionStatus
 import io.appfactory.subradar.ui.state.SubRadarAction
 import io.appfactory.subradar.ui.state.SubscriptionEditorDraft
 
@@ -124,7 +125,7 @@ fun AddEditSubscriptionSheet(
             ) {
                 OutlinedButton(
                     onClick = { onAction(SubRadarAction.CloseEditor) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).testTag("btn_cancel_subscription"),
                 ) {
                     Text(stringResource(R.string.action_cancel))
                 }
@@ -153,6 +154,7 @@ private fun QuickPickTemplateStrip(onSelect: (io.appfactory.subradar.domain.mode
                 AssistChip(
                     onClick = { onSelect(tpl) },
                     label = { Text(tpl.name) },
+                    modifier = Modifier.testTag("editor_preset_${tpl.id}"),
                 )
             }
         }
@@ -191,7 +193,7 @@ private fun CoreFieldsSection(
             onValueChange = { onUpdate(draft.copy(annualDiscountAmountText = it)) },
             label = { Text(stringResource(R.string.editor_annual_price_opt)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).testTag("input_sub_annual_amount"),
             singleLine = true,
         )
     }
@@ -207,6 +209,7 @@ private fun CoreFieldsSection(
                 selected = draft.currencyCode == code,
                 onClick = { onUpdate(draft.copy(currencyCode = code)) },
                 label = { Text(code) },
+                modifier = Modifier.testTag("editor_currency_$code"),
             )
         }
     }
@@ -225,6 +228,7 @@ private fun CoreFieldsSection(
                 selected = draft.category == cat,
                 onClick = { onUpdate(draft.copy(category = cat)) },
                 label = { Text(stringResource(cat.shortLabelRes)) },
+                modifier = Modifier.testTag("editor_category_${cat.name}"),
             )
         }
     }
@@ -248,7 +252,15 @@ private fun ScheduleAndTrialSection(draft: SubscriptionEditorDraft, onUpdate: (S
         }
         Switch(
             checked = draft.isFreeTrial,
-            onCheckedChange = { onUpdate(draft.copy(isFreeTrial = it)) },
+            onCheckedChange = { enabled ->
+                val nextStatus =
+                    when {
+                        enabled -> SubscriptionStatus.FREE_TRIAL
+                        draft.status == SubscriptionStatus.FREE_TRIAL -> SubscriptionStatus.ACTIVE
+                        else -> draft.status
+                    }
+                onUpdate(draft.copy(isFreeTrial = enabled, status = nextStatus))
+            },
             modifier = Modifier.testTag("switch_free_trial"),
         )
     }
@@ -268,7 +280,7 @@ private fun ScheduleAndTrialSection(draft: SubscriptionEditorDraft, onUpdate: (S
             onValueChange = { onUpdate(draft.copy(nextDueDaysFromTodayText = it)) },
             label = { Text(stringResource(R.string.editor_next_renewal_days_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("input_next_renewal_days"),
             singleLine = true,
         )
     }
@@ -287,6 +299,7 @@ private fun ScheduleAndTrialSection(draft: SubscriptionEditorDraft, onUpdate: (S
                 selected = draft.billingCycle == cycle,
                 onClick = { onUpdate(draft.copy(billingCycle = cycle)) },
                 label = { Text(stringResource(cycle.labelRes)) },
+                modifier = Modifier.testTag("editor_cycle_${cycle.name}"),
             )
         }
     }
@@ -297,7 +310,7 @@ private fun ScheduleAndTrialSection(draft: SubscriptionEditorDraft, onUpdate: (S
             onValueChange = { onUpdate(draft.copy(customIntervalDaysText = it)) },
             label = { Text(stringResource(R.string.editor_custom_interval_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("input_custom_interval_days"),
             singleLine = true,
         )
     }
@@ -313,6 +326,7 @@ private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (Subsc
         Text(
             stringResource(R.string.editor_alert_lead_time, draft.reminderDaysBefore),
             style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             listOf(1, 3, 7).forEach { days ->
@@ -320,6 +334,7 @@ private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (Subsc
                     selected = draft.reminderDaysBefore == days,
                     onClick = { onUpdate(draft.copy(reminderDaysBefore = days)) },
                     label = { Text(stringResource(R.string.editor_days_chip, days)) },
+                    modifier = Modifier.testTag("editor_reminder_${days}d"),
                 )
             }
         }
@@ -332,19 +347,20 @@ private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (Subsc
         Text(
             stringResource(R.string.editor_household_seats, draft.sharedSeats),
             style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
         )
         val decreaseSeatsCd = stringResource(R.string.cd_decrease_seats)
         val increaseSeatsCd = stringResource(R.string.cd_increase_seats)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedButton(
                 onClick = { onUpdate(draft.copy(sharedSeats = (draft.sharedSeats - 1).coerceAtLeast(1))) },
-                modifier = Modifier.semantics { contentDescription = decreaseSeatsCd },
+                modifier = Modifier.testTag("btn_seats_minus").semantics { contentDescription = decreaseSeatsCd },
             ) {
                 Text("-")
             }
             OutlinedButton(
                 onClick = { onUpdate(draft.copy(sharedSeats = (draft.sharedSeats + 1).coerceAtMost(20))) },
-                modifier = Modifier.semantics { contentDescription = increaseSeatsCd },
+                modifier = Modifier.testTag("btn_seats_plus").semantics { contentDescription = increaseSeatsCd },
             ) {
                 Text("+")
             }
@@ -355,7 +371,7 @@ private fun ExtraOptionsSection(draft: SubscriptionEditorDraft, onUpdate: (Subsc
         value = draft.notes,
         onValueChange = { onUpdate(draft.copy(notes = it)) },
         label = { Text(stringResource(R.string.editor_notes_label)) },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().testTag("input_sub_notes"),
     )
 }
 
@@ -371,7 +387,7 @@ private fun ChecklistStepsEditor(draft: SubscriptionEditorDraft, onUpdate: (Subs
             value = checklistItemInput,
             onValueChange = { checklistItemInput = it },
             label = { Text(stringResource(R.string.editor_checklist_step_label)) },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).testTag("input_checklist_step"),
             singleLine = true,
         )
         OutlinedButton(
@@ -382,6 +398,7 @@ private fun ChecklistStepsEditor(draft: SubscriptionEditorDraft, onUpdate: (Subs
                     checklistItemInput = ""
                 }
             },
+            modifier = Modifier.testTag("btn_add_checklist_step"),
         ) {
             Text(stringResource(R.string.action_add))
         }
@@ -404,6 +421,7 @@ private fun ChecklistStepsEditor(draft: SubscriptionEditorDraft, onUpdate: (Subs
                             val updated = draft.cancellationChecklist.filterIndexed { i, _ -> i != index }
                             onUpdate(draft.copy(cancellationChecklist = updated))
                         },
+                        modifier = Modifier.testTag("btn_remove_checklist_step_$index"),
                     ) {
                         Icon(
                             Icons.Rounded.Close,

@@ -183,7 +183,7 @@ private fun LockedProTeaserCard(state: SubRadarUiState, onOpenPlans: () -> Unit)
             )
             Button(
                 onClick = onOpenPlans,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("btn_explore_pro_plans"),
             ) {
                 Text(stringResource(R.string.action_explore_pro_plans))
             }

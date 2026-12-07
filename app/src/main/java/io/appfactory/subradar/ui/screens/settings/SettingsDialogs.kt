@@ -36,11 +36,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -191,11 +194,12 @@ private fun DestructiveActionDialogRouter(
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun LogoutConfirmDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("dialog_logout_confirm"),
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_logout_confirm"),
         title = { Text(stringResource(R.string.dialog_logout_title)) },
         text = {
             Text(
@@ -212,11 +216,15 @@ fun LogoutConfirmDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("btn_cancel_destructive"),
+            ) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun DeleteAccountStep1Dialog(
     email: String,
@@ -228,7 +236,7 @@ fun DeleteAccountStep1Dialog(
     val accountLabel = email.ifBlank { stringResource(R.string.dialog_delete_current_user) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("dialog_delete_step1"),
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_delete_step1"),
         title = { Text(stringResource(R.string.dialog_delete_step1_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -254,16 +262,20 @@ fun DeleteAccountStep1Dialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("btn_cancel_destructive"),
+            ) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun DeleteAccountStep2Dialog(isBusy: Boolean, onDismiss: () -> Unit, onConfirmDelete: () -> Unit) {
     AlertDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
-        modifier = Modifier.testTag("dialog_delete_step2"),
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_delete_step2"),
         title = { Text(stringResource(R.string.dialog_delete_step2_title)) },
         text = {
             Text(
@@ -295,6 +307,7 @@ fun DeleteAccountStep2Dialog(isBusy: Boolean, onDismiss: () -> Unit, onConfirmDe
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ReauthenticateForDeleteDialog(
     challenge: PendingReauthChallenge,
@@ -312,7 +325,7 @@ fun ReauthenticateForDeleteDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
-        modifier = Modifier.testTag("dialog_reauth_delete"),
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_reauth_delete"),
         title = { Text(stringResource(R.string.dialog_reauth_title)) },
         text = {
             ReauthDialogBody(
@@ -408,6 +421,7 @@ private fun ReauthDialogBody(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ConfirmDestructiveActionDialog(
     title: String,
@@ -419,6 +433,7 @@ fun ConfirmDestructiveActionDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_confirm_destructive"),
         title = { Text(title) },
         text = { Text(body, style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {
@@ -431,16 +446,21 @@ fun ConfirmDestructiveActionDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("btn_cancel_destructive"),
+            ) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun EditFxRateDialog(entry: FxRateEntry, onDismiss: () -> Unit, onSave: (Double) -> Unit) {
     var rateText by rememberSaveable(entry.currencyCode) { mutableStateOf(entry.unitsPerUsd.toString()) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_edit_fx"),
         title = { Text(stringResource(R.string.dialog_fx_title, entry.currencyCode)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -454,7 +474,7 @@ fun EditFxRateDialog(entry: FxRateEntry, onDismiss: () -> Unit, onSave: (Double)
                     label = { Text(stringResource(R.string.dialog_fx_rate_label, entry.currencyCode)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag("input_fx_rate"),
                 )
             }
         },
@@ -464,21 +484,27 @@ fun EditFxRateDialog(entry: FxRateEntry, onDismiss: () -> Unit, onSave: (Double)
                     val parsed = rateText.toDoubleOrNull()
                     if (parsed != null && parsed.isFinite() && parsed > 0.0) onSave(parsed)
                 },
+                modifier = Modifier.testTag("btn_save_fx_rate"),
             ) {
                 Text(stringResource(R.string.dialog_fx_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("btn_cancel_fx_rate"),
+            ) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun LegalDocumentDialog(docType: LegalDocType, onDismiss: () -> Unit, onOpenExternalError: (String) -> Unit = {}) {
     val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_legal_document"),
         title = { Text(stringResource(docType.titleRes)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -494,11 +520,15 @@ fun LegalDocumentDialog(docType: LegalDocType, onDismiss: () -> Unit, onOpenExte
             }
         },
         confirmButton = {
-            Button(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("btn_legal_close"),
+            ) { Text(stringResource(R.string.action_close)) }
         },
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun LanguagePickerDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -509,7 +539,7 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("dialog_language_picker"),
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("dialog_language_picker"),
         title = { Text(stringResource(R.string.settings_language_dialog_title)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -520,6 +550,7 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
+                            .testTag("lang_option_$tag")
                             .selectable(
                                 selected = selected,
                                 role = Role.RadioButton,
@@ -540,7 +571,10 @@ private fun LanguagePickerDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_cancel_language"),
+            ) {
                 Text(stringResource(R.string.action_cancel))
             }
         },

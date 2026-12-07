@@ -32,8 +32,8 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Fast-fail static analysis, compile & unit tests
-        run: ./gradlew spotlessCheck detekt compileFossDebugKotlin testFossDebugUnitTest --no-daemon
+      - name: Fast-fail static analysis, lint & unit tests (FOSS + Play)
+        run: ./gradlew spotlessCheck detekt lintFossDebug testFossDebugUnitTest testPlayDebugUnitTest --no-daemon
 
   release-and-maestro:
     name: Stage 2 - Dual-Flavor R8 Release & KVM Maestro E2E
@@ -61,6 +61,36 @@ jobs:
 
       - name: Build Dual-Flavor Release APKs (R8 Check) & FossDebug APK
         run: ./gradlew assembleFossRelease assemblePlayRelease assembleFossDebug --no-daemon
+
+      - name: Verify FOSS APK Binary Purity
+        run: |
+          FOSS_APK=$(find app/build/outputs/apk/foss/release -name "*.apk" | head -n 1)
+          if [ -z "$FOSS_APK" ]; then
+            echo "ERROR: FOSS release APK missing."
+            exit 1
+          fi
+          python3 - "$FOSS_APK" <<'PY'
+          import sys, zipfile
+          apk_path = sys.argv[1]
+          forbidden = [b"com/google/firebase", b"com/google/android/gms", b"com/google/android/play/core"]
+          with zipfile.ZipFile(apk_path, "r") as zf:
+              dex_names = [n for n in zf.namelist() if n.endswith(".dex")]
+              assert dex_names, "No DEX files found in FOSS APK"
+              for name in dex_names:
+                  data = zf.read(name)
+                  for needle in forbidden:
+                      assert needle not in data, f"Forbidden proprietary SDK reference {needle!r} found in {name}"
+          print(f"FOSS DEX purity check PASSED for {apk_path} ({len(dex_names)} dex files)")
+          PY
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$AAPT2" ]; then
+            PERMS=$("$AAPT2" dump permissions "$FOSS_APK")
+            echo "$PERMS"
+            if echo "$PERMS" | grep -q "android.permission.INTERNET"; then
+              echo "ERROR: FOSS APK must not declare INTERNET permission."
+              exit 1
+            fi
+          fi
 
       - name: Enable KVM hardware acceleration
         run: |
@@ -111,10 +141,10 @@ jobs:
 
           gh pr comment "${{ github.event.pull_request.number }}" --body "$(cat <<EOF
           ### ${STATUS_EMOJI} 2-Stage KVM + Maestro CI Summary
-          - **Stage 1 (`compile-check`)**: ✅ Passed (`spotlessCheck`, `detekt`, `compileFossDebugKotlin`, `testFossDebugUnitTest`)
-          - **Dual-Flavor R8 Release APKs**: FOSS (`${FOSS_SIZE}`) | Play (`${PLAY_SIZE}`)
-          - **Stage 2 (`Maestro E2E` on KVM API 33)**: \`${MAESTRO_OUTCOME}\`
-          - **Review Artifacts**: Download \`ci-review-artifacts-${{ github.run_id }}\` (Maestro screenshots, screenrecord MP4, and release APKs) from [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+          - **Stage 1 (\`compile-check\`)**: ✅ Passed (\`spotlessCheck\`, \`detekt\`, \`lintFossDebug\`, \`testFossDebugUnitTest\`, \`testPlayDebugUnitTest\`)
+          - **Dual-Flavor R8 Release APKs**: FOSS (${FOSS_SIZE}) | Play (${PLAY_SIZE})
+          - **Stage 2 (\`Maestro E2E\` on KVM API 33)**: \`${MAESTRO_OUTCOME}\`
+          - **Review Artifacts**: Download \`ci-review-artifacts-${{ github.run_id }}\` (Maestro screenshots, 13-language sweep, contact sheets, screenrecord MP4, and release APKs) from [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
           EOF
           )"
 

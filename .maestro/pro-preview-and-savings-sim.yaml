@@ -5,61 +5,153 @@ appId: io.appfactory.subradar
 - extendedWaitUntil:
     visible: "SubRadar"
     timeout: 15000
+
+# Free Pro Lab teaser & Explore Pro Plans modal
 - tapOn:
     id: "nav_pro_lab"
 - extendedWaitUntil:
     visible:
       id: "btn_unlock_pro_preview"
     timeout: 8000
-- takeScreenshot: "06-pro-lab-free-teaser"
+- takeScreenshot: "maestro-artifacts/buttons/20_pro_lab_free_teaser"
 - tapOn:
-    id: "nav_settings"
+    id: "btn_explore_pro_plans"
 - extendedWaitUntil:
     visible:
-      id: "settings_screen"
+      id: "subscription_screen"
     timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/21_plans_modal"
+
+# Select Monthly plan, tap Continue -> Preview Pro Now -> Restore -> Legal -> Back
 - scrollUntilVisible:
     element:
-      id: "developer_preview_toggle"
+      id: "plan_option_MONTHLY"
     direction: DOWN
 - tapOn:
-    id: "developer_preview_toggle"
+    id: "plan_option_MONTHLY"
 - scrollUntilVisible:
     element:
-      id: "pro_preview_switch"
+      id: "btn_upgrade_plan"
     direction: DOWN
+- tapOn:
+    id: "btn_upgrade_plan"
 - extendedWaitUntil:
     visible:
-      id: "pro_preview_switch"
+      id: "btn_preview_pro_now"
     timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/22_plans_preview_dialog"
 - tapOn:
-    id: "pro_preview_switch"
+    id: "btn_preview_pro_now"
 - extendedWaitUntil:
-    visible: "PRO PREVIEW UNLOCKED"
+    visible: "PRO ACTIVE"
     timeout: 8000
-- takeScreenshot: "07-settings-pro-preview"
+- takeScreenshot: "maestro-artifacts/buttons/23_plans_pro_active"
 - tapOn:
-    id: "nav_pro_lab"
+    id: "btn_plans_back"
 - extendedWaitUntil:
     visible:
       id: "pro_savings_simulator"
     timeout: 8000
+
+# Simulator: cancel toggle, annual toggle, reset
 - scrollUntilVisible:
     element:
       id: "sim_cancel_sub-netflix"
     direction: DOWN
 - tapOn:
     id: "sim_cancel_sub-netflix"
-- takeScreenshot: "08-pro-savings-simulator"
+- takeScreenshot: "maestro-artifacts/buttons/24_pro_simulator_cancelled"
+- scrollUntilVisible:
+    element:
+      id: "btn_sim_reset"
+    direction: UP
+- tapOn:
+    id: "btn_sim_reset"
+- takeScreenshot: "maestro-artifacts/buttons/25_pro_simulator_reset"
+
+# Price Hikes tab + tap card to inspect detail
 - tapOn:
     id: "pro_tab_inflation"
 - extendedWaitUntil:
     visible: "CUMULATIVE PRICE-HIKE TRACKER"
     timeout: 8000
-- takeScreenshot: "09-pro-price-hikes"
+- takeScreenshot: "maestro-artifacts/buttons/26_pro_price_hikes"
+- tapOn:
+    id: "hike_card_sub-netflix"
+- extendedWaitUntil:
+    visible:
+      id: "subscription_detail_sheet"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/27_pro_hike_detail"
+- back
+
+# Seat Splitter tab: add member + toggle settled
 - tapOn:
     id: "pro_tab_seats"
 - extendedWaitUntil:
     visible: "PLAN COST SPLIT"
     timeout: 8000
-- takeScreenshot: "10-pro-seat-splitter"
+- takeScreenshot: "maestro-artifacts/buttons/28_pro_seat_splitter"
+- scrollUntilVisible:
+    element:
+      id: "input_seat_member_name"
+    direction: DOWN
+- tapOn:
+    id: "input_seat_member_name"
+- inputText: "Taylor"
+- hideKeyboard
+- tapOn:
+    id: "btn_add_seat_member"
+- extendedWaitUntil:
+    visible: "Taylor"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/29_pro_seat_added"
+- scrollUntilVisible:
+    element:
+      id: "seat_toggle_seat-spotify-maya"
+    direction: UP
+- tapOn:
+    id: "seat_toggle_seat-spotify-maya"
+
+# Reports & Vault tab: encrypt vault, load preview, decrypt & restore
+- tapOn:
+    id: "pro_tab_reports"
+- extendedWaitUntil:
+    visible: "AES-256-GCM ENCRYPTED VAULT"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/30_pro_reports_vault"
+- scrollUntilVisible:
+    element:
+      id: "input_vault_password"
+    direction: DOWN
+- tapOn:
+    id: "input_vault_password"
+- inputText: "vault-pass-99"
+- hideKeyboard
+- tapOn:
+    id: "btn_encrypt_vault"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible:
+        id: "pro_lab_screen"
+    commands:
+      - back
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
+      id: "btn_load_vault_preview"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/31_pro_vault_encrypted"
+- scrollUntilVisible:
+    element:
+      id: "btn_decrypt_restore_vault"
+    direction: DOWN
+- tapOn:
+    id: "btn_load_vault_preview"
+- tapOn:
+    id: "btn_decrypt_restore_vault"
+- extendedWaitUntil:
+    visible: ".*Restored.*"
+    timeout: 10000
+- takeScreenshot: "maestro-artifacts/buttons/32_pro_vault_restored"

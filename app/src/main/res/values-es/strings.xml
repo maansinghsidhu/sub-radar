@@ -111,6 +111,7 @@
     <string name="action_paid">Pagada</string>
     <string name="cd_urgent_trial">Vencimiento urgente de prueba gratuita</string>
     <string name="urgent_trial_banner_title">%1$d PRUEBA POR VENCER</string>
+    <string name="urgent_trial_banner_title_plural">%1$d PRUEBAS POR VENCER</string>
     <string name="urgent_trial_banner_body">%1$s se convierte en %2$dd — toca para ver la lista de cancelación</string>
     <string name="due_overdue">Vencida hace %1$dd (%2$s)</string>
     <string name="due_today">Vence hoy (%1$s)</string>
@@ -450,4 +451,11 @@
     <string name="cd_decrease_seats">Reducir plazas del hogar</string>
     <string name="cd_increase_seats">Aumentar plazas del hogar</string>
     <string name="dialog_fx_rate_label">Tasa (%1$s por 1 USD)</string>
+    <string name="seats_sub_chip">%1$s (%2$d)</string>
+    <string name="msg_default_price_change_note">Precio del plan actualizado</string>
+    <string name="msg_default_marked_paid_note">Marcado como pagado</string>
+    <string name="msg_err_vault_short_password">La contraseña de la bóveda debe tener al menos 6 caracteres.</string>
+    <string name="msg_err_vault_empty_password">La contraseña no puede estar vacía.</string>
+    <string name="msg_err_vault_wrong_password">Contraseña de bóveda incorrecta o archivo de respaldo alterado.</string>
+    <string name="msg_err_vault_too_large">El archivo de la bóveda es demasiado grande para descifrarlo.</string>
 </resources>

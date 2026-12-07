@@ -19,6 +19,7 @@ import io.appfactory.subradar.domain.engine.SeatSplitterEngine
 import io.appfactory.subradar.domain.engine.SimulationScenario
 import io.appfactory.subradar.domain.engine.VaultCryptoEngine
 import io.appfactory.subradar.domain.engine.VaultDecryptionException
+import io.appfactory.subradar.domain.engine.VaultErrorReason
 import io.appfactory.subradar.domain.model.AlertTrigger
 import io.appfactory.subradar.domain.model.AnnualExpenseReport
 import io.appfactory.subradar.domain.model.BillingCycle
@@ -585,10 +586,14 @@ private object AsyncActionHandler {
             true
         }
         is SubRadarAction.MarkPaid -> {
-            val updated = container.subscriptionRepository.markPaidAndAdvance(action.subscriptionId)
+            val loc = AppLocaleManager.localizedContext(container.appContext)
+            val updated =
+                container.subscriptionRepository.markPaidAndAdvance(
+                    subscriptionId = action.subscriptionId,
+                    note = loc.getString(R.string.msg_default_marked_paid_note),
+                )
             onWidgetRefresh()
             if (updated != null) {
-                val loc = AppLocaleManager.localizedContext(container.appContext)
                 localUi.update {
                     it.copy(
                         detailSubscriptionId = null,
@@ -797,7 +802,8 @@ private object AsyncActionHandler {
             }
             return
         }
-        container.subscriptionRepository.saveSubscription(record, priceChangeNote)
+        val resolvedNote = priceChangeNote.ifBlank { loc.getString(R.string.msg_default_price_change_note) }
+        container.subscriptionRepository.saveSubscription(record, resolvedNote)
         onWidgetRefresh()
         localUi.update {
             it.copy(
@@ -886,7 +892,14 @@ private object DraftHelpers {
             customIntervalDays = parseCustomDays(draft),
             anchorEpochDay = anchorDate.toEpochDay(),
             nextRenewalEpochDay = dueDate.toEpochDay(),
-            status = if (draft.isFreeTrial) SubscriptionStatus.FREE_TRIAL else draft.status,
+            status =
+            if (draft.isFreeTrial) {
+                SubscriptionStatus.FREE_TRIAL
+            } else if (draft.status == SubscriptionStatus.FREE_TRIAL) {
+                SubscriptionStatus.ACTIVE
+            } else {
+                draft.status
+            },
             trialEndEpochDay = if (draft.isFreeTrial) dueDate.toEpochDay() else null,
             reminderDaysBefore = draft.reminderDaysBefore.coerceIn(0, 30),
             annualDiscountAmount = draft.annualDiscountAmountText.trim().toDoubleOrNull()?.takeIf { it > 0.0 },
@@ -945,6 +958,10 @@ private object VaultAndSeatHelpers {
         onReady: (String) -> Unit,
     ) {
         val loc = AppLocaleManager.localizedContext(container.appContext)
+        if (password.length < 6) {
+            localUi.update { it.copy(errorMessage = loc.getString(R.string.msg_err_vault_short_password)) }
+            return
+        }
         @Suppress("TooGenericExceptionCaught")
         try {
             val payload = withContext(Dispatchers.IO) { container.householdAndRatesRepository.exportBackupPayload() }
@@ -990,7 +1007,14 @@ private object VaultAndSeatHelpers {
         } catch (ce: CancellationException) {
             throw ce
         } catch (err: VaultDecryptionException) {
-            localUi.update { it.copy(errorMessage = err.message ?: loc.getString(R.string.msg_err_vault_decrypt)) }
+            val msgRes =
+                when (err.reason) {
+                    VaultErrorReason.EMPTY_PASSWORD -> R.string.msg_err_vault_empty_password
+                    VaultErrorReason.WRONG_PASSWORD_OR_TAMPERED -> R.string.msg_err_vault_wrong_password
+                    VaultErrorReason.TOO_LARGE -> R.string.msg_err_vault_too_large
+                    VaultErrorReason.CORRUPT_FILE -> R.string.msg_err_vault_decrypt
+                }
+            localUi.update { it.copy(errorMessage = loc.getString(msgRes)) }
         } catch (err: SQLiteException) {
             localUi.update { it.copy(errorMessage = err.message ?: loc.getString(R.string.msg_err_vault_decrypt)) }
         } catch (err: IOException) {

@@ -111,6 +111,7 @@
     <string name="action_paid">Paid</string>
     <string name="cd_urgent_trial">Urgent free trial expiration</string>
     <string name="urgent_trial_banner_title">%1$d TRIAL EXPIRING SOON</string>
+    <string name="urgent_trial_banner_title_plural">%1$d TRIALS EXPIRING SOON</string>
     <string name="urgent_trial_banner_body">%1$s converts in %2$dd — tap for cancel checklist</string>
     <string name="due_overdue">Overdue %1$dd (%2$s)</string>
     <string name="due_today">Due today (%1$s)</string>
@@ -450,4 +451,11 @@
     <string name="cd_decrease_seats">Decrease household seats</string>
     <string name="cd_increase_seats">Increase household seats</string>
     <string name="dialog_fx_rate_label">Rate (%1$s per 1 USD)</string>
+    <string name="seats_sub_chip">%1$s (%2$d)</string>
+    <string name="msg_default_price_change_note">Updated plan price</string>
+    <string name="msg_default_marked_paid_note">Marked paid</string>
+    <string name="msg_err_vault_short_password">Vault password must be at least 6 characters.</string>
+    <string name="msg_err_vault_empty_password">Password cannot be empty.</string>
+    <string name="msg_err_vault_wrong_password">Wrong vault password or tampered backup file.</string>
+    <string name="msg_err_vault_too_large">Vault file is too large to decrypt.</string>
 </resources>

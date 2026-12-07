@@ -5,20 +5,141 @@ appId: io.appfactory.subradar
 - extendedWaitUntil:
     visible: "Figma Professional"
     timeout: 15000
+
+# Calendar day selection & clear filter pill
 - tapOn:
     id: "calendar_day_2"
 - extendedWaitUntil:
     visible: "Figma Professional"
     timeout: 5000
-- takeScreenshot: "04-calendar-day-filtered"
+- takeScreenshot: "maestro-artifacts/buttons/09_radar_calendar_filtered"
+- tapOn:
+    id: "radar_strip_filtered"
+
+# Urgent trial banner -> Detail checklist + Snooze
 - tapOn:
     id: "urgent_trial_banner"
 - extendedWaitUntil:
     visible: "CANCELLATION CHECKLIST"
     timeout: 8000
-- takeScreenshot: "05-trial-detail-checklist"
+- tapOn:
+    id: "detail_checklist_cb_0"
+- takeScreenshot: "maestro-artifacts/buttons/10_detail_trial_checklist"
 - tapOn:
     id: "detail_snooze"
 - extendedWaitUntil:
     visible: "Snoozed Figma Professional by 24h"
     timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/11_radar_after_snooze"
+
+# Bills tab: status chips, category chips, quick-pick cancel, detail Pause/Edit/MarkPaid/Delete
+- tapOn:
+    id: "nav_bills"
+- extendedWaitUntil:
+    visible:
+      id: "bills_search_input"
+    timeout: 8000
+- tapOn:
+    id: "bills_status_FREE_TRIAL"
+- extendedWaitUntil:
+    visible: "Figma Professional"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/12_bills_status_trials"
+- tapOn:
+    id: "bills_status_ALL"
+- tapOn:
+    id: "bills_cat_STREAMING"
+- extendedWaitUntil:
+    visible: "Netflix Standard"
+    timeout: 5000
+- takeScreenshot: "maestro-artifacts/buttons/13_bills_category_streaming"
+- tapOn:
+    id: "bills_cat_STREAMING"
+
+# Quick-pick template chip -> Cancel
+- tapOn:
+    id: "bills_quick_pick_tpl-youtube"
+- extendedWaitUntil:
+    visible: "YouTube Premium"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/14_bills_quick_pick_sheet"
+- tapOn:
+    id: "btn_cancel_subscription"
+- extendedWaitUntil:
+    visible:
+      id: "bills_search_input"
+    timeout: 8000
+
+# Search Netflix -> Open Detail -> Pause/Resume -> Edit -> Mark Paid -> Delete
+- tapOn:
+    id: "bills_search_input"
+- inputText: "Netflix"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Netflix Standard"
+    timeout: 8000
+- tapOn:
+    id: "sub_card_sub-netflix"
+- extendedWaitUntil:
+    visible:
+      id: "subscription_detail_sheet"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/15_detail_netflix"
+- tapOn:
+    id: "detail_pause_resume"
+- extendedWaitUntil:
+    visible: "Resume"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/16_detail_paused"
+- tapOn:
+    id: "detail_pause_resume"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "detail_edit"
+    direction: DOWN
+- tapOn:
+    id: "detail_edit"
+- extendedWaitUntil:
+    visible:
+      id: "add_subscription_sheet"
+    timeout: 8000
+- tapOn:
+    id: "input_sub_amount"
+- eraseText: 10
+- inputText: "17.99"
+- hideKeyboard
+- tapOn:
+    id: "btn_save_subscription"
+- extendedWaitUntil:
+    visible: "Saved Netflix Standard"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/17_bills_edited_price"
+
+# Mark Paid via card footer button
+- tapOn:
+    id: "btn_paid_sub-netflix"
+- extendedWaitUntil:
+    visible: "Logged payment for Netflix Standard"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/18_bills_marked_paid"
+
+# Delete subscription via detail sheet
+- tapOn:
+    id: "sub_card_sub-netflix"
+- extendedWaitUntil:
+    visible:
+      id: "detail_delete"
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "detail_delete"
+    direction: DOWN
+- tapOn:
+    id: "detail_delete"
+- extendedWaitUntil:
+    visible: "Subscription removed"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/19_bills_deleted_sub"

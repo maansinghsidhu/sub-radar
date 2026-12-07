@@ -197,7 +197,7 @@ sealed interface SubRadarAction {
 
     data object CloseEditor : SubRadarAction
 
-    data class SaveDraft(val priceChangeNote: String = "Updated plan price") : SubRadarAction
+    data class SaveDraft(val priceChangeNote: String = "") : SubRadarAction
 
     data class MarkPaid(val subscriptionId: String) : SubRadarAction
 

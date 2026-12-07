@@ -91,7 +91,7 @@
     <string name="burn_active_paid_count">%1$d payants actifs</string>
     <string name="burn_trials_pending">%1$d essais (+%2$s/mois en attente)</string>
     <string name="burn_header_annual">ENGAGEMENT ANNUALISÉ</string>
-    <string name="burn_header_monthly">REGISTRE MENSUEL DES DÉPENSES</string>
+    <string name="burn_header_monthly">DÉPENSES MENSUELLES</string>
     <string name="burn_toggle_annual">ANNUEL · BASCULER</string>
     <string name="burn_toggle_monthly">MENSUEL · BASCULER</string>
     <string name="category_legend_item">%1$s %2$d%%</string>
@@ -111,6 +111,7 @@
     <string name="action_paid">Payé</string>
     <string name="cd_urgent_trial">Expiration urgente d\'essai gratuit</string>
     <string name="urgent_trial_banner_title">%1$d ESSAI EXPIRE BIENTÔT</string>
+    <string name="urgent_trial_banner_title_plural">%1$d ESSAIS EXPIRENT BIENTÔT</string>
     <string name="urgent_trial_banner_body">%1$s devient payant dans %2$dj — toucher pour la liste de résiliation</string>
     <string name="due_overdue">En retard de %1$dj (%2$s)</string>
     <string name="due_today">Échéance aujourd\'hui (%1$s)</string>
@@ -450,4 +451,11 @@
     <string name="cd_decrease_seats">Réduire les places du foyer</string>
     <string name="cd_increase_seats">Augmenter les places du foyer</string>
     <string name="dialog_fx_rate_label">Taux (%1$s pour 1 USD)</string>
+    <string name="seats_sub_chip">%1$s (%2$d)</string>
+    <string name="msg_default_price_change_note">Tarif du forfait mis à jour</string>
+    <string name="msg_default_marked_paid_note">Marqué comme payé</string>
+    <string name="msg_err_vault_short_password">Le mot de passe du coffre doit contenir au moins 6 caractères.</string>
+    <string name="msg_err_vault_empty_password">Le mot de passe ne peut pas être vide.</string>
+    <string name="msg_err_vault_wrong_password">Mot de passe du coffre incorrect ou sauvegarde altérée.</string>
+    <string name="msg_err_vault_too_large">Le fichier du coffre est trop volumineux pour être déchiffré.</string>
 </resources>

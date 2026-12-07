@@ -47,6 +47,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.os.ConfigurationCompat
 import io.appfactory.subradar.R
 import io.appfactory.subradar.domain.engine.BurnRateAnalyzer
 import io.appfactory.subradar.domain.engine.CurrencyNormalizer
@@ -189,7 +191,7 @@ private fun HeroHeaderRow(showAnnual: Boolean, onTogglePeriod: () -> Unit) {
             },
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
         )
@@ -293,7 +295,8 @@ fun ThirtyDayCalendarStrip(
     modifier: Modifier = Modifier,
 ) {
     val accents = LocalSubRadarAccents.current
-    val dayMonthFormatter = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    val dayMonthFormatter = DateTimeFormatter.ofPattern("MMM d", locale)
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -340,6 +343,37 @@ fun ThirtyDayCalendarStrip(
     }
 }
 
+private data class CalendarTileColors(val border: Color, val background: Color, val indicator: Color)
+
+@Composable
+private fun rememberCalendarTileColors(
+    hasItems: Boolean,
+    hasTrialExpiry: Boolean,
+    isSelected: Boolean,
+    accents: io.appfactory.subradar.ui.theme.SubRadarAccents,
+): CalendarTileColors {
+    val border =
+        when {
+            isSelected -> MaterialTheme.colorScheme.primary
+            hasTrialExpiry -> accents.vermilion
+            hasItems -> MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+            else -> accents.hairline
+        }
+    val background =
+        when {
+            isSelected -> MaterialTheme.colorScheme.primaryContainer
+            hasTrialExpiry -> accents.vermilionContainer.copy(alpha = 0.4f)
+            else -> accents.elevatedCard
+        }
+    val indicator =
+        when {
+            hasTrialExpiry -> accents.vermilion
+            hasItems -> MaterialTheme.colorScheme.primary
+            else -> MaterialTheme.colorScheme.surfaceContainerHigh
+        }
+    return CalendarTileColors(border = border, background = background, indicator = indicator)
+}
+
 @Composable
 private fun CalendarDayTile(
     index: Int,
@@ -349,20 +383,15 @@ private fun CalendarDayTile(
     onClick: () -> Unit,
 ) {
     val date = LocalDate.ofEpochDay(bucket.epochDay)
-    val hasItems = bucket.items.isNotEmpty()
-    val borderColor =
-        when {
-            isSelected -> MaterialTheme.colorScheme.primary
-            bucket.hasTrialExpiry -> accents.vermilion
-            hasItems -> MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
-            else -> accents.hairline
-        }
-    val bgColor =
-        when {
-            isSelected -> MaterialTheme.colorScheme.primaryContainer
-            bucket.hasTrialExpiry -> accents.vermilionContainer.copy(alpha = 0.4f)
-            else -> accents.elevatedCard
-        }
+    val colors =
+        rememberCalendarTileColors(
+            hasItems = bucket.items.isNotEmpty(),
+            hasTrialExpiry = bucket.hasTrialExpiry,
+            isSelected = isSelected,
+            accents = accents,
+        )
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    val weekdayFormatter = DateTimeFormatter.ofPattern("EEE", locale)
 
     Surface(
         modifier =
@@ -371,15 +400,13 @@ private fun CalendarDayTile(
             .testTag("calendar_day_$index")
             .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.small,
-        color = bgColor,
-        border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, borderColor),
+        color = colors.background,
+        border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, colors.border),
     ) {
         Column(
             modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val locale = Locale.getDefault()
-            val weekdayFormatter = DateTimeFormatter.ofPattern("EEE", locale)
             Text(
                 text =
                 if (index == 0) {
@@ -407,13 +434,7 @@ private fun CalendarDayTile(
                     .height(6.dp)
                     .fillMaxWidth(0.75f)
                     .clip(RoundedCornerShape(999.dp))
-                    .background(
-                        when {
-                            bucket.hasTrialExpiry -> accents.vermilion
-                            hasItems -> MaterialTheme.colorScheme.primary
-                            else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                        },
-                    ),
+                    .background(colors.indicator),
             )
         }
     }
@@ -743,8 +764,14 @@ fun UrgentTrialAlertStrip(
             )
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
+                val titleRes =
+                    if (trialCount == 1) {
+                        R.string.urgent_trial_banner_title
+                    } else {
+                        R.string.urgent_trial_banner_title_plural
+                    }
                 Text(
-                    text = stringResource(R.string.urgent_trial_banner_title, trialCount),
+                    text = stringResource(titleRes, trialCount),
                     style = MaterialTheme.typography.labelMedium,
                     color = accents.onVermilionContainer,
                 )
@@ -765,7 +792,8 @@ fun UrgentTrialAlertStrip(
 
 @Composable
 private fun buildDueSubtitle(subscription: SubscriptionRecord, daysUntil: Long): String {
-    val formatter = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    val formatter = DateTimeFormatter.ofPattern("MMM d", locale)
     val dueDate = RecurrenceEngine.effectiveDueDate(subscription).format(formatter)
     val countdown =
         when {

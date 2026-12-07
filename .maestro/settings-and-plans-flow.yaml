@@ -5,20 +5,34 @@ appId: io.appfactory.subradar
 - extendedWaitUntil:
     visible: "SubRadar"
     timeout: 15000
+
 - tapOn:
     id: "nav_settings"
 - extendedWaitUntil:
     visible:
       id: "foss_offline_card"
     timeout: 8000
-- assertVisible:
-    id: "foss_offline_card"
+- takeScreenshot: "maestro-artifacts/buttons/33_settings_top"
+
+# Open Local Backup & Vault from FOSS card -> returns to Settings
+- tapOn:
+    id: "btn_open_local_vault"
+- extendedWaitUntil:
+    visible:
+      id: "pro_lab_screen"
+    timeout: 8000
+- tapOn:
+    id: "nav_settings"
+- extendedWaitUntil:
+    visible:
+      id: "foss_offline_card"
+    timeout: 8000
+
+# Manage Subscription Plans flow: plan options, restore purchases, legal terms
 - scrollUntilVisible:
     element:
       id: "btn_manage_subscription"
     direction: DOWN
-- assertVisible:
-    id: "btn_manage_subscription"
 - tapOn:
     id: "btn_manage_subscription"
 - extendedWaitUntil:
@@ -27,27 +41,193 @@ appId: io.appfactory.subradar
     timeout: 8000
 - scrollUntilVisible:
     element:
-      id: "plan_option_MONTHLY"
+      id: "plan_option_LIFETIME"
     direction: DOWN
 - tapOn:
-    id: "plan_option_MONTHLY"
+    id: "plan_option_LIFETIME"
 - scrollUntilVisible:
     element:
       id: "btn_restore_purchases"
     direction: DOWN
 - tapOn:
     id: "btn_restore_purchases"
-- tapOn: "Back"
+- extendedWaitUntil:
+    visible: ".*Purchases checked.*"
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "btn_plans_terms"
+    direction: DOWN
+- tapOn:
+    id: "btn_plans_terms"
+- extendedWaitUntil:
+    visible: "Terms of Service"
+    timeout: 5000
+- tapOn:
+    id: "btn_legal_close"
+- tapOn:
+    id: "btn_plans_back"
 - extendedWaitUntil:
     visible:
       id: "settings_screen"
     timeout: 8000
+
+# Currency & FX rate editor + reset
 - scrollUntilVisible:
-    element: "Privacy Policy"
+    element:
+      id: "base_currency_EUR"
     direction: DOWN
-- tapOn: "Privacy Policy"
+- tapOn:
+    id: "base_currency_EUR"
+- takeScreenshot: "maestro-artifacts/buttons/34_settings_currency_eur"
+- scrollUntilVisible:
+    element:
+      id: "edit_fx_EUR"
+    direction: DOWN
+- tapOn:
+    id: "edit_fx_EUR"
 - extendedWaitUntil:
-    visible: "Privacy Policy"
+    visible:
+      id: "input_fx_rate"
+    timeout: 5000
+- tapOn:
+    id: "input_fx_rate"
+- eraseText: 10
+- inputText: "0.95"
+- hideKeyboard
+- tapOn:
+    id: "btn_save_fx_rate"
+- extendedWaitUntil:
+    visible: "EUR: 0.95"
     timeout: 8000
-- assertVisible: ".*Zero Bank Logins.*"
-- tapOn: "Close"
+- takeScreenshot: "maestro-artifacts/buttons/35_settings_fx_edited"
+- scrollUntilVisible:
+    element:
+      id: "btn_reset_fx"
+    direction: UP
+- tapOn:
+    id: "btn_reset_fx"
+- extendedWaitUntil:
+    visible: ".*FX rates reset.*"
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "base_currency_USD"
+    direction: UP
+- tapOn:
+    id: "base_currency_USD"
+
+# Alerts & lead time + alert evaluation check
+- scrollUntilVisible:
+    element:
+      id: "btn_run_alert_check"
+    direction: DOWN
+- tapOn:
+    id: "settings_reminder_7d"
+- tapOn:
+    id: "switch_notifications"
+- tapOn:
+    id: "switch_notifications"
+- tapOn:
+    id: "btn_run_alert_check"
+- tapOn:
+    text: "Allow"
+    optional: true
+- takeScreenshot: "maestro-artifacts/buttons/36_settings_alerts"
+
+# Appearance: Dark mode, Light mode, Dynamic color, Haptics
+- scrollUntilVisible:
+    element:
+      id: "switch_haptics"
+    direction: DOWN
+- tapOn:
+    id: "dark_mode_DARK"
+- takeScreenshot: "maestro-artifacts/buttons/37_settings_dark_mode"
+- tapOn:
+    id: "dark_mode_LIGHT"
+- tapOn:
+    id: "switch_dynamic_color"
+- tapOn:
+    id: "switch_haptics"
+
+# Language picker dialog
+- scrollUntilVisible:
+    element:
+      id: "card_app_language"
+    direction: DOWN
+- tapOn:
+    id: "card_app_language"
+- extendedWaitUntil:
+    visible:
+      id: "dialog_language_picker"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/38_settings_language_picker"
+- tapOn:
+    id: "btn_cancel_language"
+
+# Privacy Policy & Licenses dialogs
+- scrollUntilVisible:
+    element:
+      id: "btn_settings_privacy_local"
+    direction: DOWN
+- tapOn:
+    id: "btn_settings_privacy_local"
+- extendedWaitUntil:
+    visible: ".*Zero Bank Logins.*"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/39_settings_privacy_dialog"
+- tapOn:
+    id: "btn_legal_close"
+- scrollUntilVisible:
+    element:
+      id: "btn_open_licenses"
+    direction: DOWN
+- tapOn:
+    id: "btn_open_licenses"
+- extendedWaitUntil:
+    visible: ".*Apache License 2.0.*"
+    timeout: 8000
+- tapOn:
+    id: "btn_legal_close"
+
+# Developer Preview Toggle ON -> verify PRO unlocked
+- scrollUntilVisible:
+    element:
+      id: "developer_preview_toggle"
+    direction: DOWN
+- tapOn:
+    id: "developer_preview_toggle"
+- scrollUntilVisible:
+    element:
+      id: "pro_preview_switch"
+    direction: DOWN
+- tapOn:
+    id: "pro_preview_switch"
+- extendedWaitUntil:
+    visible: "PRO PREVIEW UNLOCKED"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/40_settings_pro_preview_on"
+
+# Clear All Subscriptions -> verify Radar empty state
+- scrollUntilVisible:
+    element:
+      id: "btn_clear_all_subscriptions"
+    direction: UP
+- tapOn:
+    id: "btn_clear_all_subscriptions"
+- extendedWaitUntil:
+    visible:
+      id: "btn_confirm_destructive"
+    timeout: 8000
+- tapOn:
+    id: "btn_confirm_destructive"
+- extendedWaitUntil:
+    visible: "All subscriptions cleared"
+    timeout: 8000
+- tapOn:
+    id: "nav_radar"
+- extendedWaitUntil:
+    visible:
+      id: "btn_empty_radar_add"
+    timeout: 8000
+- takeScreenshot: "maestro-artifacts/buttons/41_radar_empty_state"
