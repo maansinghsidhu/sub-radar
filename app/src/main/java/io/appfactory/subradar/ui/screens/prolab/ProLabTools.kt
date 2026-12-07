@@ -615,13 +615,12 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
                 label = { Text(stringResource(R.string.vault_password_label)) },
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions =
-                    KeyboardActions(
-                        onDone = {
-                            keyboardController?.hide()
-                            focusManager.clearFocus()
-                        },
-                    ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        keyboardController?.hide()
+                        focusManager.clearFocus()
+                    },
+                ),
                 modifier = Modifier.fillMaxWidth().testTag("input_vault_password"),
                 singleLine = true,
             )
