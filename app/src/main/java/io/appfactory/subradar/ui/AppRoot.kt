@@ -279,10 +279,7 @@ private fun AppRootTopBar(appTier: AppTier) {
 }
 
 @Composable
-private fun AppRootBottomBar(
-    activeTab: SubRadarDestination,
-    onSelectTab: (SubRadarDestination) -> Unit,
-) {
+private fun AppRootBottomBar(activeTab: SubRadarDestination, onSelectTab: (SubRadarDestination) -> Unit) {
     NavigationBar {
         SubRadarDestination.entries.forEach { dest ->
             val destLabel = stringResource(dest.labelRes)
