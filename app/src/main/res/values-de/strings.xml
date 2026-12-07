@@ -15,7 +15,7 @@
     <string name="nav_radar">Radar</string>
     <string name="nav_bills">Abos</string>
     <string name="nav_pro_lab">Pro-Labor</string>
-    <string name="nav_settings">Einstellungen</string>
+    <string name="nav_settings">Optionen</string>
     <string name="cd_add_subscription_or_trial">Abo oder Testabo hinzufügen</string>
     <string name="cd_back">Zurück</string>
 
@@ -111,6 +111,7 @@
     <string name="action_paid">Bezahlt</string>
     <string name="cd_urgent_trial">Dringendes Testabo-Ende</string>
     <string name="urgent_trial_banner_title">%1$d TESTABO LÄUFT BALD AB</string>
+    <string name="urgent_trial_banner_title_plural">%1$d TESTABOS LAUFEN BALD AB</string>
     <string name="urgent_trial_banner_body">%1$s wird in %2$dT kostenpflichtig — tippen für Kündigungs-Checkliste</string>
     <string name="due_overdue">Überfällig seit %1$dT (%2$s)</string>
     <string name="due_today">Heute fällig (%1$s)</string>

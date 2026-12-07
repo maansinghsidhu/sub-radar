@@ -111,6 +111,7 @@
     <string name="action_paid">Paid</string>
     <string name="cd_urgent_trial">Urgent free trial expiration</string>
     <string name="urgent_trial_banner_title">%1$d TRIAL EXPIRING SOON</string>
+    <string name="urgent_trial_banner_title_plural">%1$d TRIALS EXPIRING SOON</string>
     <string name="urgent_trial_banner_body">%1$s converts in %2$dd — tap for cancel checklist</string>
     <string name="due_overdue">Overdue %1$dd (%2$s)</string>
     <string name="due_today">Due today (%1$s)</string>

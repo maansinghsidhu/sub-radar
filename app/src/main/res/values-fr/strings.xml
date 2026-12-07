@@ -91,7 +91,7 @@
     <string name="burn_active_paid_count">%1$d payants actifs</string>
     <string name="burn_trials_pending">%1$d essais (+%2$s/mois en attente)</string>
     <string name="burn_header_annual">ENGAGEMENT ANNUALISÉ</string>
-    <string name="burn_header_monthly">REGISTRE MENSUEL DES DÉPENSES</string>
+    <string name="burn_header_monthly">DÉPENSES MENSUELLES</string>
     <string name="burn_toggle_annual">ANNUEL · BASCULER</string>
     <string name="burn_toggle_monthly">MENSUEL · BASCULER</string>
     <string name="category_legend_item">%1$s %2$d%%</string>
@@ -111,6 +111,7 @@
     <string name="action_paid">Payé</string>
     <string name="cd_urgent_trial">Expiration urgente d\'essai gratuit</string>
     <string name="urgent_trial_banner_title">%1$d ESSAI EXPIRE BIENTÔT</string>
+    <string name="urgent_trial_banner_title_plural">%1$d ESSAIS EXPIRENT BIENTÔT</string>
     <string name="urgent_trial_banner_body">%1$s devient payant dans %2$dj — toucher pour la liste de résiliation</string>
     <string name="due_overdue">En retard de %1$dj (%2$s)</string>
     <string name="due_today">Échéance aujourd\'hui (%1$s)</string>

@@ -111,6 +111,7 @@
     <string name="action_paid">已付</string>
     <string name="cd_urgent_trial">免费试用即将到期</string>
     <string name="urgent_trial_banner_title">%1$d 个试用即将到期</string>
+    <string name="urgent_trial_banner_title_plural">%1$d 个试用即将到期</string>
     <string name="urgent_trial_banner_body">%1$s 将在 %2$d 天后转正扣款 — 点击查看退订清单</string>
     <string name="due_overdue">已逾期 %1$d 天 (%2$s)</string>
     <string name="due_today">今天到期 (%1$s)</string>

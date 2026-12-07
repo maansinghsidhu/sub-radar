@@ -111,6 +111,7 @@
     <string name="action_paid">Pagada</string>
     <string name="cd_urgent_trial">Vencimiento urgente de prueba gratuita</string>
     <string name="urgent_trial_banner_title">%1$d PRUEBA POR VENCER</string>
+    <string name="urgent_trial_banner_title_plural">%1$d PRUEBAS POR VENCER</string>
     <string name="urgent_trial_banner_body">%1$s se convierte en %2$dd — toca para ver la lista de cancelación</string>
     <string name="due_overdue">Vencida hace %1$dd (%2$s)</string>
     <string name="due_today">Vence hoy (%1$s)</string>

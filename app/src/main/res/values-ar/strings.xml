@@ -111,6 +111,7 @@
     <string name="action_paid">مدفوع</string>
     <string name="cd_urgent_trial">انتهاء عاجل لتجربة مجانية</string>
     <string name="urgent_trial_banner_title">%1$d تجربة تنتهي قريبًا</string>
+    <string name="urgent_trial_banner_title_plural">%1$d تجارب تنتهي قريبًا</string>
     <string name="urgent_trial_banner_body">%1$s سيتحول خلال %2$dي — انقر لقائمة الإلغاء</string>
     <string name="due_overdue">متأخر %1$dي (%2$s)</string>
     <string name="due_today">مستحق اليوم (%1$s)</string>

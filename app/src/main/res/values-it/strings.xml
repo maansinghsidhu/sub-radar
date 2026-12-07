@@ -111,6 +111,7 @@
     <string name="action_paid">Pagato</string>
     <string name="cd_urgent_trial">Scadenza urgente prova gratuita</string>
     <string name="urgent_trial_banner_title">%1$d PROVA IN SCADENZA</string>
+    <string name="urgent_trial_banner_title_plural">%1$d PROVE IN SCADENZA</string>
     <string name="urgent_trial_banner_body">%1$s si converte tra %2$dg — tocca per la checklist di disdetta</string>
     <string name="due_overdue">Scaduto da %1$dg (%2$s)</string>
     <string name="due_today">Scade oggi (%1$s)</string>

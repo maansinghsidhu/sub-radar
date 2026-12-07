@@ -111,6 +111,7 @@
     <string name="action_paid">결제됨</string>
     <string name="cd_urgent_trial">무료 체험 만료 임박</string>
     <string name="urgent_trial_banner_title">무료 체험 %1$d건 만료 임박</string>
+    <string name="urgent_trial_banner_title_plural">무료 체험 %1$d건 만료 임박</string>
     <string name="urgent_trial_banner_body">%1$s %2$d일 후 유료 전환 — 탭하여 해지 체크리스트 보기</string>
     <string name="due_overdue">%1$d일 연체 (%2$s)</string>
     <string name="due_today">오늘 결제 (%1$s)</string>

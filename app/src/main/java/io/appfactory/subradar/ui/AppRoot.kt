@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -248,7 +249,14 @@ private fun AppRootScaffold(
                         selected = state.activeTab == dest,
                         onClick = { onAction(SubRadarAction.SelectTab(dest)) },
                         icon = { Icon(iconForDestination(dest), contentDescription = destLabel) },
-                        label = { Text(destLabel) },
+                        label = {
+                            Text(
+                                text = destLabel,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
                         modifier = Modifier.testTag(dest.testTag),
                     )
                 }

@@ -191,7 +191,7 @@ private fun HeroHeaderRow(showAnnual: Boolean, onTogglePeriod: () -> Unit) {
             },
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
         )
@@ -764,8 +764,14 @@ fun UrgentTrialAlertStrip(
             )
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
+                val titleRes =
+                    if (trialCount == 1) {
+                        R.string.urgent_trial_banner_title
+                    } else {
+                        R.string.urgent_trial_banner_title_plural
+                    }
                 Text(
-                    text = stringResource(R.string.urgent_trial_banner_title, trialCount),
+                    text = stringResource(titleRes, trialCount),
                     style = MaterialTheme.typography.labelMedium,
                     color = accents.onVermilionContainer,
                 )

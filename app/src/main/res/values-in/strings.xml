@@ -111,6 +111,7 @@
     <string name="action_paid">Lunas</string>
     <string name="cd_urgent_trial">Masa uji coba gratis segera berakhir</string>
     <string name="urgent_trial_banner_title">%1$d UJI COBA SEGERA BERAKHIR</string>
+    <string name="urgent_trial_banner_title_plural">%1$d UJI COBA SEGERA BERAKHIR</string>
     <string name="urgent_trial_banner_body">%1$s beralih dalam %2$dh — ketuk untuk daftar pembatalan</string>
     <string name="due_overdue">Terlambat %1$dh (%2$s)</string>
     <string name="due_today">Jatuh tempo hari ini (%1$s)</string>

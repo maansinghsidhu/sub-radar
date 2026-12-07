@@ -111,6 +111,7 @@
     <string name="action_paid">支払済</string>
     <string name="cd_urgent_trial">まもなく終了する無料トライアル</string>
     <string name="urgent_trial_banner_title">まもなく終了するトライアル %1$d件</string>
+    <string name="urgent_trial_banner_title_plural">まもなく終了するトライアル %1$d件</string>
     <string name="urgent_trial_banner_body">%1$s はあと%2$d日で課金開始 — タップして解約手順を確認</string>
     <string name="due_overdue">%1$d日超過 (%2$s)</string>
     <string name="due_today">本日更新 (%1$s)</string>

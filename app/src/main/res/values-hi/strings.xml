@@ -111,6 +111,7 @@
     <string name="action_paid">भुगतान</string>
     <string name="cd_urgent_trial">तत्काल मुफ़्त ट्रायल समाप्ति</string>
     <string name="urgent_trial_banner_title">%1$d ट्रायल जल्द समाप्त हो रहा है</string>
+    <string name="urgent_trial_banner_title_plural">%1$d ट्रायल जल्द समाप्त हो रहे हैं</string>
     <string name="urgent_trial_banner_body">%1$s %2$d दिन में शुरू होगा — रद्द करने की चेकलिस्ट देखने के लिए टैप करें</string>
     <string name="due_overdue">%1$d दिन बकाया (%2$s)</string>
     <string name="due_today">आज देय (%1$s)</string>
