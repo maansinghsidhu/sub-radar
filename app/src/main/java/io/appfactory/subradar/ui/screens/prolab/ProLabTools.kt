@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
@@ -35,8 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import io.appfactory.subradar.R
@@ -598,6 +603,9 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
             }
         }
 
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.vault_section_title), style = MaterialTheme.typography.labelMedium)
@@ -606,13 +614,25 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
                 onValueChange = { password = it },
                 label = { Text(stringResource(R.string.vault_password_label)) },
                 visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions =
+                    KeyboardActions(
+                        onDone = {
+                            keyboardController?.hide()
+                            focusManager.clearFocus()
+                        },
+                    ),
                 modifier = Modifier.fillMaxWidth().testTag("input_vault_password"),
                 singleLine = true,
             )
             VaultEncryptAndPreviewRow(
                 password = password,
                 lastVaultExportPreview = lastVaultExportPreview,
-                onLoadPreview = { restoreJson = it },
+                onLoadPreview = {
+                    keyboardController?.hide()
+                    focusManager.clearFocus()
+                    restoreJson = it
+                },
                 onAction = onAction,
             )
             OutlinedButton(
@@ -629,7 +649,11 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
                 maxLines = 4,
             )
             OutlinedButton(
-                onClick = { onAction(SubRadarAction.RestoreVaultBackup(restoreJson, password)) },
+                onClick = {
+                    keyboardController?.hide()
+                    focusManager.clearFocus()
+                    onAction(SubRadarAction.RestoreVaultBackup(restoreJson, password))
+                },
                 modifier = Modifier.fillMaxWidth().testTag("btn_decrypt_restore_vault"),
             ) {
                 Text(stringResource(R.string.action_decrypt_restore_vault))
@@ -638,6 +662,7 @@ private fun EncryptedVaultCard(lastVaultExportPreview: String?, onAction: (SubRa
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VaultEncryptAndPreviewRow(
     password: String,
@@ -647,11 +672,18 @@ private fun VaultEncryptAndPreviewRow(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val saveVaultChooserTitle = stringResource(R.string.share_encrypted_vault_title)
     val exportErrorMsg = stringResource(R.string.msg_err_export_failed)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Button(
             onClick = {
+                keyboardController?.hide()
+                focusManager.clearFocus()
                 onAction(
                     SubRadarAction.EncryptVaultBackup(password) { encrypted ->
                         launchIoExportAndShare(

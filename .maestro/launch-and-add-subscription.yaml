@@ -59,6 +59,17 @@ appId: io.appfactory.subradar
 - takeScreenshot: "maestro-artifacts/buttons/05_editor_validation_error"
 
 # Apply quick-pick preset and exercise editor controls
+- swipe:
+    start: "85%,13%"
+    end: "15%,13%"
+- runFlow:
+    when:
+      notVisible:
+        id: "editor_preset_tpl-chatgpt"
+    commands:
+      - swipe:
+          start: "85%,13%"
+          end: "15%,13%"
 - tapOn:
     id: "editor_preset_tpl-chatgpt"
 - extendedWaitUntil:

@@ -137,6 +137,7 @@ appId: io.appfactory.subradar
         id: "pro_lab_screen"
     commands:
       - back
+      - waitForAnimationToEnd
 - extendedWaitUntil:
     visible:
       id: "btn_load_vault_preview"
@@ -144,14 +145,10 @@ appId: io.appfactory.subradar
 - takeScreenshot: "maestro-artifacts/buttons/31_pro_vault_encrypted"
 - scrollUntilVisible:
     element:
-      id: "btn_load_vault_preview"
+      id: "btn_decrypt_restore_vault"
     direction: DOWN
 - tapOn:
     id: "btn_load_vault_preview"
-- scrollUntilVisible:
-    element:
-      id: "btn_decrypt_restore_vault"
-    direction: DOWN
 - tapOn:
     id: "btn_decrypt_restore_vault"
 - extendedWaitUntil:

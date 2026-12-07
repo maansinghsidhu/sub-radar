@@ -555,7 +555,20 @@ private fun CurrencyAndFxCard(
     onEditFx: (FxRateEntry) -> Unit,
     onResetFx: () -> Unit,
 ) {
-    val sortedRates = fxRates.values.sortedBy { it.currencyCode }
+    val sortedRates =
+        fxRates.values.sortedWith(
+            compareBy<FxRateEntry>(
+                {
+                    when (it.currencyCode) {
+                        "USD" -> 0
+                        "EUR" -> 1
+                        "GBP" -> 2
+                        else -> 3
+                    }
+                },
+                { it.currencyCode },
+            ),
+        )
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
