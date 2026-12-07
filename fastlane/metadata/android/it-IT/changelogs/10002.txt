@@ -1,0 +1,2 @@
+• Layout edge-to-edge adattivo per Android 16 (API 36)
+• Ottimizzazione R8 completa per avvio più rapido e app più leggera

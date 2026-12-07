@@ -1,0 +1,2 @@
+• Modo pantalla completa adaptativo para Android 16 (API 36)
+• Optimización R8 completa para inicio más rápido y menor tamaño

@@ -1,0 +1,2 @@
+• Mode bord à bord adaptatif pour Android 16 (API 36)
+• Optimisation R8 complète pour un démarrage plus rapide et une app plus légère

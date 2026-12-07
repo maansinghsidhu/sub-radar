@@ -1,5 +1,8 @@
 package io.appfactory.subradar.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -7,9 +10,15 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
@@ -30,8 +39,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -39,12 +48,14 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.appfactory.subradar.AppContainer
@@ -117,18 +128,7 @@ fun AppRoot(
             DarkModePreference.DARK -> true
         }
 
-    SideEffect {
-        val activity = context as? ComponentActivity
-        if (activity != null) {
-            val barStyle =
-                if (useDarkTheme) {
-                    SystemBarStyle.dark(AndroidColor.TRANSPARENT)
-                } else {
-                    SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
-                }
-            activity.enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
-        }
-    }
+    SystemBarsEdgeToEdgeEffect(useDarkTheme = useDarkTheme)
 
     SubRadarTheme(
         darkTheme = useDarkTheme,
@@ -206,14 +206,22 @@ private fun AppRootScaffold(
     onAction: (SubRadarAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val barInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
     Scaffold(
         modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
+        contentWindowInsets = barInsets,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = { AppRootTopBar(appTier = state.appTier) },
+        topBar = {
+            AppRootTopBar(
+                appTier = state.appTier,
+                windowInsets = barInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
+            )
+        },
         bottomBar = {
             AppRootBottomBar(
                 activeTab = state.activeTab,
                 onSelectTab = { onAction(SubRadarAction.SelectTab(it)) },
+                windowInsets = barInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
             )
         },
         floatingActionButton = {
@@ -245,9 +253,10 @@ private fun AppRootScaffold(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AppRootTopBar(appTier: AppTier) {
+private fun AppRootTopBar(appTier: AppTier, windowInsets: WindowInsets) {
     val accents = LocalSubRadarAccents.current
     TopAppBar(
+        windowInsets = windowInsets,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
@@ -279,8 +288,12 @@ private fun AppRootTopBar(appTier: AppTier) {
 }
 
 @Composable
-private fun AppRootBottomBar(activeTab: SubRadarDestination, onSelectTab: (SubRadarDestination) -> Unit) {
-    NavigationBar {
+private fun AppRootBottomBar(
+    activeTab: SubRadarDestination,
+    onSelectTab: (SubRadarDestination) -> Unit,
+    windowInsets: WindowInsets,
+) {
+    NavigationBar(windowInsets = windowInsets) {
         SubRadarDestination.entries.forEach { dest ->
             val destLabel = stringResource(dest.labelRes)
             NavigationBarItem(
@@ -326,6 +339,36 @@ private fun AppRootSheets(state: SubRadarUiState, onAction: (SubRadarAction) -> 
             )
         }
     }
+}
+
+@Composable
+private fun SystemBarsEdgeToEdgeEffect(useDarkTheme: Boolean) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val componentActivity = context.findComponentActivity()
+    if (!view.isInEditMode) {
+        DisposableEffect(componentActivity, view, useDarkTheme) {
+            val barStyle =
+                SystemBarStyle.auto(
+                    lightScrim = AndroidColor.TRANSPARENT,
+                    darkScrim = AndroidColor.TRANSPARENT,
+                ) { useDarkTheme }
+            componentActivity?.enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+            (componentActivity?.window ?: (view.context as? Activity)?.window)?.let { window ->
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = !useDarkTheme
+                    isAppearanceLightNavigationBars = !useDarkTheme
+                }
+            }
+            onDispose {}
+        }
+    }
+}
+
+private tailrec fun Context.findComponentActivity(): ComponentActivity? = when (this) {
+    is ComponentActivity -> this
+    is ContextWrapper -> baseContext.findComponentActivity()
+    else -> null
 }
 
 private fun iconForDestination(dest: SubRadarDestination): ImageVector = when (dest) {

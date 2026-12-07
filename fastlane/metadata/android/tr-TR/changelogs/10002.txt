@@ -1,0 +1,2 @@
+• Android 16 (API 36) için uyarlanabilir tam ekran düzeni
+• Daha hızlı açılış ve daha küçük boyut için R8 tam optimizasyonu

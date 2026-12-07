@@ -1,0 +1,2 @@
+• Adaptives Edge-to-Edge für Android 16 (API 36)
+• R8-Volloptimierung für schnelleren Start und geringere App-Größe

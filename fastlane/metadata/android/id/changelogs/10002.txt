@@ -1,0 +1,2 @@
+• Tampilan edge-to-edge adaptif untuk Android 16 (API 36)
+• Optimasi R8 penuh untuk buka lebih cepat dan ukuran lebih ringkas
