@@ -464,4 +464,6 @@
     <string name="plan_intro_then_cycle">7 gün %1$s, ardından %2$s</string>
     <string name="sub_disclosure_renewal">7 gün tanıtım %1$s, ardından %2$s. Google Play üzerinden iptal edilmedikçe otomatik yenilenir.</string>
     <string name="sub_pending_notice">Google Play satın alımınız onay bekliyor. Tamamlandığında Pro otomatik açılır.</string>
+    <string name="sub_disclosure_renewal_standard">%1$s olarak faturalandırılır. Google Play üzerinden iptal edilmedikçe otomatik yenilenir.</string>
+    <string name="sub_pro_unlocked">SubRadar Pro artık aktif.</string>
 </resources>

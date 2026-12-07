@@ -464,4 +464,6 @@
     <string name="plan_intro_then_cycle">7 dias por %1$s, depois %2$s</string>
     <string name="sub_disclosure_renewal">Introdução de 7 dias por %1$s, depois %2$s. Renovação automática até cancelar no Google Play.</string>
     <string name="sub_pending_notice">Sua compra no Google Play está aguardando confirmação. O Pro será desbloqueado automaticamente ao concluir.</string>
+    <string name="sub_disclosure_renewal_standard">Cobrado a %1$s. Renovação automática até cancelar no Google Play.</string>
+    <string name="sub_pro_unlocked">SubRadar Pro está ativo.</string>
 </resources>

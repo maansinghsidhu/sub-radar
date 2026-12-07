@@ -464,4 +464,6 @@
     <string name="plan_intro_then_cycle">7 أيام مقابل %1$s، ثم %2$s</string>
     <string name="sub_disclosure_renewal">عرض تمهيدي لمدة 7 أيام بسعر %1$s، ثم %2$s. يتجدد تلقائياً ما لم يُلغَ من Google Play.</string>
     <string name="sub_pending_notice">عملية الشراء عبر Google Play بانتظار التأكيد. سيُفتح Pro تلقائياً فور الاكتمال.</string>
+    <string name="sub_disclosure_renewal_standard">يُحتسب بسعر %1$s. يتجدد تلقائياً ما لم يُلغَ في أي وقت من Google Play.</string>
+    <string name="sub_pro_unlocked">تم تفعيل SubRadar Pro الآن.</string>
 </resources>

@@ -115,7 +115,14 @@ class PlatformAccountAuthRepository(
     override suspend fun signInWithGoogle(activityContext: Context): Result<AccountState.SignedIn> {
         val activity = PlayFirebaseEnv.unwrapActivity(activityContext)
         if (!isLiveGoogleReady() || activity == null) {
-            return activatePreviewSession(displayName = "Google Demo Account", email = "demo@subradar.app")
+            if (io.appfactory.subradar.BuildConfig.DEBUG || PlayFirebaseEnv.isRobolectricHost()) {
+                return activatePreviewSession(displayName = "Google Demo Account", email = "demo@subradar.app")
+            }
+            return Result.failure(
+                IllegalStateException(
+                    "Google Sign-In is unavailable right now. Continue offline or try email sign-in.",
+                ),
+            )
         }
         return executeAuth {
             val googleCred = requestGoogleTokenCredential(activity)
@@ -140,8 +147,15 @@ class PlatformAccountAuthRepository(
         val validationError = validateCredentials(cleanEmail, password, requireLength = false)
         if (validationError != null) return Result.failure(IllegalArgumentException(validationError))
         if (!isLiveFirebaseReady()) {
-            val fallbackName = cleanEmail.substringBefore("@").ifBlank { "SubRadar Member" }
-            return activatePreviewSession(fallbackName, cleanEmail)
+            if (io.appfactory.subradar.BuildConfig.DEBUG || PlayFirebaseEnv.isRobolectricHost()) {
+                val fallbackName = cleanEmail.substringBefore("@").ifBlank { "SubRadar Member" }
+                return activatePreviewSession(fallbackName, cleanEmail)
+            }
+            return Result.failure(
+                IllegalStateException(
+                    "Cloud sign-in is unavailable right now. Your local ledger remains safe offline.",
+                ),
+            )
         }
         return executeAuth {
             val authResult = PlayFirebaseEnv.awaitTask(tenantAuth().signInWithEmailAndPassword(cleanEmail, password))
@@ -162,8 +176,13 @@ class PlatformAccountAuthRepository(
         val validationError = validateCredentials(cleanEmail, password, requireLength = true)
         if (validationError != null) return Result.failure(IllegalArgumentException(validationError))
         if (!isLiveFirebaseReady()) {
-            val fallbackName = cleanName.ifBlank { cleanEmail.substringBefore("@").ifBlank { "SubRadar Member" } }
-            return activatePreviewSession(fallbackName, cleanEmail)
+            if (io.appfactory.subradar.BuildConfig.DEBUG || PlayFirebaseEnv.isRobolectricHost()) {
+                val fallbackName = cleanName.ifBlank { cleanEmail.substringBefore("@").ifBlank { "SubRadar Member" } }
+                return activatePreviewSession(fallbackName, cleanEmail)
+            }
+            return Result.failure(
+                IllegalStateException("Cloud account creation is unavailable right now. Continue offline anytime."),
+            )
         }
         return executeAuth {
             val authResult =

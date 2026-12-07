@@ -745,7 +745,13 @@ private object AsyncActionHandler {
             result.fold(
                 onSuccess = { tier ->
                     if (tier == AppTier.PRO) {
-                        localUi.update { it.copy(statusMessage = loc.getString(R.string.msg_pro_preview_enabled)) }
+                        val msgRes =
+                            if (container.entitlementRepository.isBillingLive) {
+                                R.string.sub_pro_unlocked
+                            } else {
+                                R.string.msg_pro_preview_enabled
+                            }
+                        localUi.update { it.copy(statusMessage = loc.getString(msgRes)) }
                     }
                 },
                 onFailure = { err ->
