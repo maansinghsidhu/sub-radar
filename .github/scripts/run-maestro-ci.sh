@@ -17,6 +17,50 @@ fi
 
 echo "Installing $APK..."
 adb install -r "$APK"
+adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
+adb shell settings put global hide_error_dialogs 1 || true
+
+dismiss_anr() {
+  for _ in 1 2 3 4 5; do
+    if adb shell dumpsys window windows 2>/dev/null | grep -qiE "Application Not Responding|System UI isn't responding|aerr_wait|AppErrorDialog"; then
+      echo "Dismissing Android ANR/Error dialog..."
+      adb shell rm -f /sdcard/anr_ui.xml || true
+      adb shell uiautomator dump /sdcard/anr_ui.xml >/dev/null 2>&1 || true
+      coords=$(adb shell cat /sdcard/anr_ui.xml 2>/dev/null | python3 -c '
+import sys, re, xml.etree.ElementTree as ET
+xml_data = sys.stdin.read()
+try:
+    root = ET.fromstring(xml_data)
+    for node in root.iter("node"):
+        rid = node.attrib.get("resource-id", "")
+        txt = node.attrib.get("text", "").lower()
+        if rid == "android:id/aerr_wait" or txt == "wait":
+            m = re.findall(r"\d+", node.attrib.get("bounds", ""))
+            if len(m) == 4:
+                x = (int(m[0]) + int(m[2])) // 2
+                y = (int(m[1]) + int(m[3])) // 2
+                print(f"{x} {y}")
+                sys.exit(0)
+except Exception:
+    pass
+' || true)
+      if [ -n "$coords" ]; then
+        adb shell input tap $coords || true
+      else
+        adb shell input keyevent KEYCODE_DPAD_DOWN || true
+        adb shell input keyevent KEYCODE_DPAD_DOWN || true
+        adb shell input keyevent KEYCODE_ENTER || true
+      fi
+      sleep 2
+    else
+      break
+    fi
+  done
+}
+
+# Wait briefly for emulator SystemUI to finish post-boot settle before Maestro starts
+sleep 5
+dismiss_anr
 
 # Start background screen recording (max 180s) for PR visual review
 adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
@@ -24,10 +68,15 @@ REC_PID=$!
 
 MAESTRO_EXIT=0
 if [ -d ".maestro" ] && [ -n "$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \))" ]; then
-  maestro test .maestro/ \
-    --format junit \
-    --output maestro-artifacts/maestro-report.xml \
-    --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
+  for flow in .maestro/*.yaml .maestro/*.yml; do
+    [ -e "$flow" ] || continue
+    dismiss_anr
+    echo "Running Maestro flow: $flow"
+    maestro test "$flow" \
+      --format junit \
+      --output "maestro-artifacts/maestro-report-$(basename "$flow" .yaml).xml" \
+      --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
+  done
 else
   echo "ERROR: No .maestro/*.yaml flows found."
   exit 1
@@ -40,7 +89,7 @@ adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
 # Collect button screenshots regardless of whether Maestro resolved relative to CWD, .maestro/, or ~/.maestro/
 echo "Collecting Maestro button screenshots..."
-find . .maestro "$HOME/.maestro" -type f -name '*.png' 2>/dev/null | while read -r png; do
+find maestro-artifacts .maestro "$HOME/.maestro" -type f -name '*.png' 2>/dev/null | while read -r png; do
   base="$(basename "$png")"
   case "$base" in
     [0-9][0-9]_*.png)
@@ -55,7 +104,7 @@ mv -f ./*.png maestro-artifacts/buttons/ 2>/dev/null || true
 if [ "$MAESTRO_EXIT" -ne 0 ]; then
   echo "ERROR: Maestro button E2E flows failed (exit=$MAESTRO_EXIT)"
   echo "Debug PNGs found:"
-  find . "$HOME/.maestro" -type f -name '*.png' 2>/dev/null || true
+  find maestro-artifacts .maestro "$HOME/.maestro" -type f -name '*.png' 2>/dev/null || true
   exit "$MAESTRO_EXIT"
 fi
 
@@ -68,6 +117,7 @@ I18N_EXIT=0
 
 for LOCALE in "${LOCALES[@]}"; do
   echo "=== Capturing locale: $LOCALE ==="
+  dismiss_anr
   adb logcat -c
   adb shell am force-stop "$APP_ID"
   adb shell cmd locale set-app-locales "$APP_ID" --locales "$LOCALE"
@@ -80,7 +130,7 @@ for LOCALE in "${LOCALES[@]}"; do
       break
     }
 
-  find . .github "$HOME/.maestro" -type f -name "${LOCALE}_*.png" 2>/dev/null | while read -r png; do
+  find maestro-artifacts .github "$HOME/.maestro" -type f -name "${LOCALE}_*.png" 2>/dev/null | while read -r png; do
     base="$(basename "$png")"
     if [ "$png" != "./maestro-artifacts/i18n/$base" ] && [ "$png" != "maestro-artifacts/i18n/$base" ]; then
       cp -f "$png" "maestro-artifacts/i18n/$base"
