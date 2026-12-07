@@ -458,4 +458,10 @@
     <string name="msg_err_vault_empty_password">パスワードを入力してください。</string>
     <string name="msg_err_vault_wrong_password">保管庫のパスワードが間違っているか、ファイルが破損しています。</string>
     <string name="msg_err_vault_too_large">保管庫ファイルが大きすぎて復号できません。</string>
+    <string name="hike_baseline_current_single">基準 %1$s -&gt; 現在 %2$s（値上げ1回記録）</string>
+    <string name="seats_total_and_owner_plural">合計: %1$s/月 · あなたの負担 (%2$d枠): %3$s/月</string>
+    <string name="cta_start_intro_7d">7日間 %1$s で開始</string>
+    <string name="plan_intro_then_cycle">7日間 %1$s、その後 %2$s</string>
+    <string name="sub_disclosure_renewal">最初の7日間は %1$s、その後 %2$s。Google Play で解約しない限り自動更新されます。</string>
+    <string name="sub_pending_notice">Google Play の購入を確認中です。完了すると Pro が自動的に有効になります。</string>
 </resources>

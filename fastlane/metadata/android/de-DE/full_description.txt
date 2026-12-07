@@ -1,28 +1,26 @@
-SubRadar ist der datenschutzfreundliche Offline-Abo-Tracker ohne Bank-Login. Behalte wiederkehrende Kosten im Blick, erkenne kostenlose Testphasen vor der ersten Abbuchung und verstehe deine monatlichen Ausgaben auf einen Blick – ganz ohne Werbung, ohne Tracker und ohne Kontozwang.
-
-Entwickelt in Kotlin und Jetpack Compose als schnelle, moderne Open-Source-Alternative zu Bobby für Android verbindet SubRadar ein klares Schweizer Ledger-Design mit lokaler Finanzpräzision.
+SubRadar ist der datenschutzfreundliche Offline-Abo-Tracker ganz ohne Bank-Login. Behalte wiederkehrende Rechnungen im Blick, kündige kostenlose Testphasen rechtzeitig und erkenne deine echten monatlichen Fixkosten — komplett werbefrei.
 
 WARUM SUBRADAR?
-• Kein Bank-Login, kein E-Mail-Zugriff: Gib niemals Bankzugangsdaten oder Postfach-Rechte preis.
-• Werbefreie Testabo-Erinnerungen: Dringliche Countdown-Badges und Alarme 1, 3 oder 7 Tage vor Verlängerung.
-• Taktiler Offline-Rechnungsmanager: Wische über eine Karte, um Zahlungen zu erfassen, um 24h zu schlummern oder deine Kündigungs-Checkliste abzuarbeiten.
-• 30-Tage-Verlängerungsleiste: Alle anstehenden Abbuchungen des nächsten Monats scannen und nach Datum filtern.
-• Mehrwährungs-FX-Umrechner: Verwalte Abos in USD, EUR, GBP, CHF, CAD, AUD, JPY und weiteren Währungen mit bearbeitbaren Offline-Kursen.
-• Kategorie-Analyse & Burn-Rate: Wechsle nahtlos zwischen monatlichen Kosten und jährlicher Gesamtverpflichtung.
+• Kein Bank-Login, kein E-Mail-Zugriff: Deine Finanzdaten gehören nur dir.
+• Testphasen-Erinnerungen: Warnungen 1, 3 oder 7 Tage vor automatischer Verlängerung.
+• Schnelle Rechnungsverwaltung: Wische zum Bezahlen, 24 Std. Schlummern oder Öffnen deiner persönlichen Kündigungs-Checkliste.
+• 30-Tage-Kalenderleiste: Alle anstehenden Abbuchungen auf einen Blick filtern.
+• Offline-Mehrwährung: Verwalte Abos in EUR, USD, CHF, GBP, JPY und mehr.
+• Monats- & Jahresansicht: Klarer Überblick nach Kategorien.
 
-NATIVE ANDROID-STÄRKEN
-• Glance Startbildschirm-Widget: Sieh monatliche Ausgaben und Verlängerungen der nächsten 7 Tage direkt auf dem Homescreen.
-• Direkte Benachrichtigungsaktionen: Als bezahlt markieren, 24h schlummern oder Kündigungs-Checkliste öffnen.
-• App-Shortcuts: App-Symbol gedrückt halten, um sofort ein Testabo oder Abo hinzuzufügen.
-• Material You & Dunkelmodus: Klare helle und dunkle Designs mit optionalen dynamischen Farben.
+NATIVE ANDROID-FUNKTIONEN
+• Startbildschirm-Widget für Monatskosten und die nächsten 7 Tage.
+• Direkte Benachrichtigungs-Aktionen: Bezahlt, 24 Std. später oder Checkliste.
+• App-Verknüpfungen zum sofortigen Hinzufügen von Testphasen oder Abos.
+• Heller Modus, dunkler Modus und Material You.
 
-SUBRADAR PRO-INTELLIGENZLABOR
-• What-If-Spar-Simulator: Teste Kündigungen oder Wechsel zu Jahreszahlung für exakte Jahresersparnis.
-• Preissteigerungs-Tracker: Protokolliert Preisänderungen und zeigt die kumulative Inflation pro Dienst.
-• Haushalts- & Familienplatz-Aufteiler: Verwalte geteilte Plätze und offene Anteile im aktuellen Zyklus.
-• Verschlüsselter Tresor & Jahresberichte: Backups mit AES-256-GCM (PBKDF2) sichern und PDF/CSV-Berichte exportieren.
+OPTIONALES SUBRADAR PRO
+Kernfunktionen, Erinnerungen und Widget sind kostenlos und werbefrei. Das optionale SubRadar Pro Upgrade (Monat, Jahr oder Einmalkauf via Google Play) schaltet frei:
+• Was-wäre-wenn-Sparrechner für Kündigungen und Wechsel auf Jahreszahlung.
+• Preiserhöhungs-Verlauf mit kumulierter Inflation pro Anbieter.
+• Kostenaufteilung für Familien- und geteilte Abos.
+• AES-256-GCM verschlüsselter Tresor sowie Jahresberichte als PDF & CSV.
 
-DATENSCHUTZ & OPEN SOURCE
-• Keine Werbung, keine Analysen, keine Telemetrie.
-• FOSS-Builds enthalten keine Google Play Services und benötigen keine Internetberechtigung.
-• Deine Finanzdaten bleiben auf deinem Gerät – optionale Cloud-Sicherung nur in der Play-Version.
+DATENSCHUTZ ZUERST
+• Keine Werbung, keine Werbe-Tracker.
+• Deine Daten bleiben lokal auf deinem Gerät; Cloud-Sync ist optional.

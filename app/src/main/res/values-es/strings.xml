@@ -458,4 +458,10 @@
     <string name="msg_err_vault_empty_password">La contraseña no puede estar vacía.</string>
     <string name="msg_err_vault_wrong_password">Contraseña de bóveda incorrecta o archivo de respaldo alterado.</string>
     <string name="msg_err_vault_too_large">El archivo de la bóveda es demasiado grande para descifrarlo.</string>
+    <string name="hike_baseline_current_single">Base %1$s -&gt; Actual %2$s (1 aumento registrado)</string>
+    <string name="seats_total_and_owner_plural">Total: %1$s/mes · Tu parte (%2$d plazas): %3$s/mes</string>
+    <string name="cta_start_intro_7d">Inicia 7 días por %1$s</string>
+    <string name="plan_intro_then_cycle">7 días por %1$s, luego %2$s</string>
+    <string name="sub_disclosure_renewal">Oferta de 7 días a %1$s, luego %2$s. Se renueva automáticamente salvo cancelación en Google Play.</string>
+    <string name="sub_pending_notice">Tu compra en Google Play está pendiente de confirmación. Pro se desbloqueará automáticamente al completarse.</string>
 </resources>

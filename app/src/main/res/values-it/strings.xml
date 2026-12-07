@@ -458,4 +458,10 @@
     <string name="msg_err_vault_empty_password">La password non può essere vuota.</string>
     <string name="msg_err_vault_wrong_password">Password del vault errata o file di backup alterato.</string>
     <string name="msg_err_vault_too_large">Il file del vault è troppo grande per essere decifrato.</string>
+    <string name="hike_baseline_current_single">Base %1$s -&gt; Attuale %2$s (1 aumento registrato)</string>
+    <string name="seats_total_and_owner_plural">Totale: %1$s/mese · Tua quota (%2$d posti): %3$s/mese</string>
+    <string name="cta_start_intro_7d">Inizia 7 giorni a %1$s</string>
+    <string name="plan_intro_then_cycle">7 giorni a %1$s, poi %2$s</string>
+    <string name="sub_disclosure_renewal">Offerta iniziale di 7 giorni a %1$s, poi %2$s. Rinnovo automatico salvo disdetta su Google Play.</string>
+    <string name="sub_pending_notice">Il tuo acquisto su Google Play è in attesa di conferma. Pro si sbloccherà automaticamente al completamento.</string>
 </resources>

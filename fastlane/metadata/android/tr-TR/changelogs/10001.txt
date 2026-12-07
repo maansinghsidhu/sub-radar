@@ -1,0 +1,3 @@
+• Android 16 (API 36) uyumluluğu ve arayüz iyileştirmeleri
+• Google Play Billing ile SubRadar Pro (Aylık, Yıllık ve Ömür Boyu)
+• 13 dilde geliştirilmiş yerelleştirme ve para birimi sıralaması

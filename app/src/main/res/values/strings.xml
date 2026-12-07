@@ -150,9 +150,11 @@
     <string name="hike_empty_state">No subscriptions tracked yet. Price changes are logged automatically when you edit a plan.</string>
     <string name="hike_zero_change" formatted="false">0% CHANGE</string>
     <string name="hike_baseline_current">Baseline %1$s -&gt; Current %2$s (%3$d increases logged)</string>
+    <string name="hike_baseline_current_single">Baseline %1$s -&gt; Current %2$s (1 increase logged)</string>
     <string name="seats_empty_state">Add a subscription first to split household or family plan seats.</string>
     <string name="seats_section_title">PLAN COST SPLIT</string>
     <string name="seats_total_and_owner">Total: %1$s/mo · Your share (%2$d seat): %3$s/mo</string>
+    <string name="seats_total_and_owner_plural">Total: %1$s/mo · Your share (%2$d seats): %3$s/mo</string>
     <string name="seats_unsettled_owed">Unsettled cycle balance owed to you: %1$s</string>
     <string name="seats_member_summary">%1$d seat(s) · %2$s%% · %3$s/cycle</string>
     <string name="seats_status_settled">Settled</string>
@@ -458,4 +460,8 @@
     <string name="msg_err_vault_empty_password">Password cannot be empty.</string>
     <string name="msg_err_vault_wrong_password">Wrong vault password or tampered backup file.</string>
     <string name="msg_err_vault_too_large">Vault file is too large to decrypt.</string>
+    <string name="cta_start_intro_7d">Start 7 days for %1$s</string>
+    <string name="plan_intro_then_cycle">7 days for %1$s, then %2$s</string>
+    <string name="sub_disclosure_renewal">7-day intro at %1$s, then %2$s. Auto-renews unless canceled in Google Play.</string>
+    <string name="sub_pending_notice">Your Google Play purchase is pending confirmation. Pro unlocks automatically once completed.</string>
 </resources>

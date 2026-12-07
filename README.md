@@ -5,9 +5,9 @@
 <!-- SCREENSHOTS:START -->
 ## Screenshots
 
-| Screen 1 | Screen 2 | Screen 3 | Screen 4 |
+| Radar Dashboard | Trial Cancellation Checklist | Bills Ledger | Pro Intelligence Lab |
 | :---: | :---: | :---: | :---: |
-| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="210" alt="sub-radar screenshot 1" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="210" alt="sub-radar screenshot 2" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="210" alt="sub-radar screenshot 3" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="210" alt="sub-radar screenshot 4" /> |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01.png" width="210" alt="SubRadar Radar Dashboard" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02.png" width="210" alt="SubRadar Trial Cancellation Checklist" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03.png" width="210" alt="SubRadar Bills Ledger" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04.png" width="210" alt="SubRadar Pro Intelligence Lab" /> |
 <!-- SCREENSHOTS:END -->
 
 **Zero-bank-login offline subscription, free-trial, and recurring bill radar with burn-rate analytics.**

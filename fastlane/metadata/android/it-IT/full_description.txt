@@ -1,28 +1,26 @@
-SubRadar è il tracker di abbonamenti offline orientato alla privacy senza accesso bancario. Tieni sotto controllo le spese ricorrenti, intercetta le prove gratuite prima dell'addebito e scopri la tua spesa mensile reale a colpo d'occhio — senza pubblicità, senza tracker e senza account obbligatori.
-
-Realizzato in Kotlin e Jetpack Compose come moderna alternativa open source a Bobby per Android, SubRadar unisce uno stile editoriale svizzero alla precisione finanziaria locale.
+SubRadar è il gestore di abbonamenti offline attento alla privacy, senza accesso bancario. Tieni sotto controllo le spese ricorrenti, ricevi avvisi prima del rinnovo delle prove gratuite e conosci il tuo budget mensile reale senza pubblicità.
 
 PERCHÉ SUBRADAR?
-• Zero login bancari, zero scraping: Non cedere mai le tue credenziali bancarie o l'accesso alla casella email.
-• Avvisi prove gratuite senza pubblicità: Badge urgenti con conto alla rovescia e promemoria 1, 3 o 7 giorni prima del rinnovo.
-• Gestione tattile offline: Scorri qualsiasi scheda per registrare un pagamento, posticipare di 24h o seguire la checklist di disdetta.
-• Fascia calendario a 30 giorni: Esplora gli addebiti del mese prossimo e filtra qualsiasi data con un tocco.
-• Convertitore multivaluta offline: Gestisci abbonamenti in USD, EUR, GBP, CAD, AUD, JPY, INR, CHF e altre valute con tassi modificabili offline.
-• Dettaglio categorie e burn rate: Passa subito dalla spesa mensile normalizzata all'impegno annuale.
+• Nessun accesso bancario né lettura email: le tue credenziali restano private.
+• Avvisi prove gratuite: promemoria 1, 3 o 7 giorni prima dell’addebito.
+• Gestione rapida delle scadenze: scorri per segnare pagato, posticipare 24 ore o seguire la checklist di disdetta.
+• Calendario rinnovi a 30 giorni: controlla tutti i prossimi addebiti in un tocco.
+• Multi-valuta offline: gestisci EUR, USD, GBP, CHF, JPY con tassi modificabili.
+• Spesa mensile e annuale: passa dal costo mensile all’impegno annuo per categoria.
 
-FUNZIONALITÀ NATIVE ANDROID
-• Widget Glance su schermata Home: Vedi la spesa mensile e i rinnovi dei prossimi 7 giorni dalla Home.
-• Azioni rapide nelle notifiche: Segna pagato, posticipa 24h o apri la checklist di disdetta direttamente dalla notifica.
-• Scorciatoie app: Tieni premuta l'icona per aggiungere una prova gratuita o un abbonamento in pochi secondi.
-• Material You e Tema Scuro: Temi chiaro e scuro nitidi con colore dinamico opzionale.
+FUNZIONI NATIVE ANDROID
+• Widget schermata Home con spesa mensile e rinnovi dei prossimi 7 giorni.
+• Azioni rapide nelle notifiche: Pagato, Posticipa 24h o Disdetta.
+• Scorciatoie sull’icona per aggiungere subito una prova gratis o un abbonamento.
+• Tema chiaro, scuro e Material You.
 
-SUBRADAR PRO INTELLIGENCE LAB
-• Simulatore risparmio annuale What-If: Simula disdette o passaggi al piano annuale per calcolare il risparmio esatto.
-• Tracker rincari: Registra automaticamente gli aumenti di prezzo e mostra l'inflazione cumulativa per servizio.
-• Divisione posti famiglia: Monitora le quote condivise e chi deve ancora saldare il ciclo corrente.
-• Cassaforte cifrata e report annuali: Proteggi i backup con AES-256-GCM (PBKDF2) ed esporta report annuali in PDF e CSV.
+SUBRADAR PRO OPZIONALE
+Tracciamento base, promemoria e widget sono gratuiti e senza pubblicità. L’upgrade opzionale SubRadar Pro (mensile, annuale o a vita su Google Play) sblocca:
+• Simulatore di risparmio annuale per disdette o passaggio al piano annuale.
+• Storico rincari con inflazione cumulativa per servizio.
+• Divisione posti per abbonamenti famiglia o condivisi.
+• Cassaforte cifrata AES-256-GCM e report annuali in PDF e CSV.
 
-PRIVACY E OPEN SOURCE
-• Zero pubblicità, zero analitiche, zero telemetria.
-• La versione FOSS non include Google Play Services né richiede l'accesso a internet.
-• I tuoi dati restano sul dispositivo, con backup cloud opzionale nell'edizione Google Play.
+PRIVACY AL PRIMO POSTO
+• Zero pubblicità e zero tracker pubblicitari.
+• I tuoi dati restano sul dispositivo; backup cloud opzionale.

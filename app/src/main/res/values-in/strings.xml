@@ -458,4 +458,10 @@
     <string name="msg_err_vault_empty_password">Kata sandi tidak boleh kosong.</string>
     <string name="msg_err_vault_wrong_password">Kata sandi brankas salah atau file cadangan rusak.</string>
     <string name="msg_err_vault_too_large">File brankas terlalu besar untuk didekripsi.</string>
+    <string name="hike_baseline_current_single">Awal %1$s -&gt; Saat ini %2$s (1 kenaikan tercatat)</string>
+    <string name="seats_total_and_owner_plural">Total: %1$s/bln · Bagian Anda (%2$d kursi): %3$s/bln</string>
+    <string name="cta_start_intro_7d">Mulai 7 hari seharga %1$s</string>
+    <string name="plan_intro_then_cycle">7 hari %1$s, lalu %2$s</string>
+    <string name="sub_disclosure_renewal">Promo 7 hari %1$s, lalu %2$s. Diperpanjang otomatis kecuali dibatalkan di Google Play.</string>
+    <string name="sub_pending_notice">Pembelian Google Play Anda menunggu konfirmasi. Pro otomatis terbuka setelah selesai.</string>
 </resources>

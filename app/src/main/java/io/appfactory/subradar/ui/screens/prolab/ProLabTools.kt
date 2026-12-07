@@ -304,12 +304,16 @@ private fun PriceHikeCard(
             val curStr = CurrencyNormalizer.formatMoney(summary.currentAmount, summary.currencyCode, rates)
             Text(
                 text =
-                stringResource(
-                    R.string.hike_baseline_current,
-                    baseStr,
-                    curStr,
-                    summary.hikeCount,
-                ),
+                if (summary.hikeCount == 1) {
+                    stringResource(R.string.hike_baseline_current_single, baseStr, curStr)
+                } else {
+                    stringResource(
+                        R.string.hike_baseline_current,
+                        baseStr,
+                        curStr,
+                        summary.hikeCount,
+                    )
+                },
                 style = MaterialTheme.typography.bodySmall.tabular(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -380,12 +384,21 @@ private fun SeatSplitSummaryCard(breakdown: SeatSplitBreakdown, rates: Map<Strin
             Text(stringResource(R.string.seats_section_title), style = MaterialTheme.typography.labelMedium)
             Text(
                 text =
-                stringResource(
-                    R.string.seats_total_and_owner,
-                    totalMo,
-                    breakdown.ownerSeatsRemaining,
-                    ownerMo,
-                ),
+                if (breakdown.ownerSeatsRemaining == 1) {
+                    stringResource(
+                        R.string.seats_total_and_owner,
+                        totalMo,
+                        breakdown.ownerSeatsRemaining,
+                        ownerMo,
+                    )
+                } else {
+                    stringResource(
+                        R.string.seats_total_and_owner_plural,
+                        totalMo,
+                        breakdown.ownerSeatsRemaining,
+                        ownerMo,
+                    )
+                },
                 style = MaterialTheme.typography.bodyMedium.tabular(),
             )
             Text(

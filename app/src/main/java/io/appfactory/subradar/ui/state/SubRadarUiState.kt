@@ -1,5 +1,6 @@
 package io.appfactory.subradar.ui.state
 
+import android.app.Activity
 import android.content.Context
 import androidx.annotation.StringRes
 import io.appfactory.subradar.R
@@ -25,6 +26,8 @@ import io.appfactory.subradar.platform.AccountState
 import io.appfactory.subradar.platform.AppTier
 import io.appfactory.subradar.platform.AuthCapabilities
 import io.appfactory.subradar.platform.AuthProvider
+import io.appfactory.subradar.platform.BillingCatalogState
+import io.appfactory.subradar.platform.BillingPlanOption
 import io.appfactory.subradar.platform.CloudSyncState
 import io.appfactory.subradar.platform.EntitlementSource
 import java.time.LocalDate
@@ -133,6 +136,8 @@ data class SubRadarUiState(
     val preferences: UserPreferences = UserPreferences(),
     val appTier: AppTier = AppTier.FREE,
     val entitlementSource: EntitlementSource = EntitlementSource.DEFAULT_FREE,
+    val selectedBillingPlan: BillingPlanOption = BillingPlanOption.YEARLY,
+    val billingCatalog: BillingCatalogState = BillingCatalogState(),
     val isBillingLive: Boolean = false,
     val accountState: AccountState = AccountState.SignedOut,
     val authCapabilities: AuthCapabilities = AuthCapabilities(isSignInSupported = false),
@@ -224,6 +229,12 @@ sealed interface SubRadarAction {
     data class DeleteSeatMember(val allocationId: String) : SubRadarAction
 
     data class SetPreviewTier(val tier: AppTier) : SubRadarAction
+
+    data class SelectBillingPlan(val plan: BillingPlanOption) : SubRadarAction
+
+    data class PurchasePlan(val plan: BillingPlanOption, val activity: Activity? = null) : SubRadarAction
+
+    data object RestorePurchases : SubRadarAction
 
     data object RefreshEntitlements : SubRadarAction
 

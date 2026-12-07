@@ -1,0 +1,3 @@
+• Android 16 (API 36) Unterstützung & Layout-Feinschliff
+• SubRadar Pro über Google Play Billing (Monat, Jahr & Lifetime)
+• Verbesserte 13-Sprachen-Lokalisierung und Währungsreihenfolge

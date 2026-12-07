@@ -49,6 +49,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.appfactory.subradar.R
 import io.appfactory.subradar.data.seed.StarterCatalogData
+import io.appfactory.subradar.domain.engine.CurrencyNormalizer
 import io.appfactory.subradar.domain.model.BillingCycle
 import io.appfactory.subradar.domain.model.FxRateEntry
 import io.appfactory.subradar.domain.model.SubscriptionCategory
@@ -204,7 +205,8 @@ private fun CoreFieldsSection(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        items(fxRates.keys.sorted(), key = { it }) { code ->
+        items(CurrencyNormalizer.prioritizedRates(fxRates), key = { it.currencyCode }) { entry ->
+            val code = entry.currencyCode
             FilterChip(
                 selected = draft.currencyCode == code,
                 onClick = { onUpdate(draft.copy(currencyCode = code)) },

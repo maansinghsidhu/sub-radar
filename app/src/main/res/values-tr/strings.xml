@@ -458,4 +458,10 @@
     <string name="msg_err_vault_empty_password">Parola boş olamaz.</string>
     <string name="msg_err_vault_wrong_password">Kasa parolası hatalı veya yedek dosyası bozulmuş.</string>
     <string name="msg_err_vault_too_large">Kasa dosyası şifre çözmek için çok büyük.</string>
+    <string name="hike_baseline_current_single">Başlangıç %1$s -&gt; Güncel %2$s (1 artış kaydedildi)</string>
+    <string name="seats_total_and_owner_plural">Toplam: %1$s/ay · Payınız (%2$d koltuk): %3$s/ay</string>
+    <string name="cta_start_intro_7d">%1$s ile 7 gün başlat</string>
+    <string name="plan_intro_then_cycle">7 gün %1$s, ardından %2$s</string>
+    <string name="sub_disclosure_renewal">7 gün tanıtım %1$s, ardından %2$s. Google Play üzerinden iptal edilmedikçe otomatik yenilenir.</string>
+    <string name="sub_pending_notice">Google Play satın alımınız onay bekliyor. Tamamlandığında Pro otomatik açılır.</string>
 </resources>

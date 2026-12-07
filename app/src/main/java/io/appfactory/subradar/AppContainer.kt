@@ -11,9 +11,9 @@ import io.appfactory.subradar.platform.AccountAuthRepository
 import io.appfactory.subradar.platform.CloudSyncRepository
 import io.appfactory.subradar.platform.EntitlementRepository
 import io.appfactory.subradar.platform.InAppReviewHelper
-import io.appfactory.subradar.platform.LocalPreviewEntitlementRepository
 import io.appfactory.subradar.platform.PlatformAccountAuthRepository
 import io.appfactory.subradar.platform.PlatformCloudSyncRepository
+import io.appfactory.subradar.platform.PlatformEntitlementRepository
 import io.appfactory.subradar.platform.PlatformInAppReviewHelper
 
 /**
@@ -36,7 +36,7 @@ class AppContainer(
         preferencesOverride ?: UserPreferencesRepository(appContext)
     }
     val entitlementRepository: EntitlementRepository by lazy {
-        entitlementOverride ?: LocalPreviewEntitlementRepository(appContext)
+        entitlementOverride ?: PlatformEntitlementRepository(appContext)
     }
     val accountAuthRepository: AccountAuthRepository by lazy {
         authOverride ?: PlatformAccountAuthRepository(appContext)

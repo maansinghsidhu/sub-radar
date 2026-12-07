@@ -1,0 +1,3 @@
+• Compatibilité Android 16 (API 36) et finitions d’interface
+• SubRadar Pro via Google Play Billing (mensuel, annuel ou à vie)
+• Localisation améliorée en 13 langues et tri des devises

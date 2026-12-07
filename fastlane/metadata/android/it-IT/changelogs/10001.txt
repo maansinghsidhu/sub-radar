@@ -1,0 +1,3 @@
+• Supporto Android 16 (API 36) e rifinitura layout
+• SubRadar Pro con Google Play Billing (mensile, annuale e a vita)
+• Localizzazione migliorata in 13 lingue e ordine valute

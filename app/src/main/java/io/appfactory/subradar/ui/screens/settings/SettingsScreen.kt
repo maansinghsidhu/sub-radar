@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.appfactory.subradar.BuildConfig
 import io.appfactory.subradar.R
+import io.appfactory.subradar.domain.engine.CurrencyNormalizer
 import io.appfactory.subradar.domain.model.DarkModePreference
 import io.appfactory.subradar.domain.model.FxRateEntry
 import io.appfactory.subradar.platform.AccountState
@@ -555,20 +556,7 @@ private fun CurrencyAndFxCard(
     onEditFx: (FxRateEntry) -> Unit,
     onResetFx: () -> Unit,
 ) {
-    val sortedRates =
-        fxRates.values.sortedWith(
-            compareBy<FxRateEntry>(
-                {
-                    when (it.currencyCode) {
-                        "USD" -> 0
-                        "EUR" -> 1
-                        "GBP" -> 2
-                        else -> 3
-                    }
-                },
-                { it.currencyCode },
-            ),
-        )
+    val sortedRates = CurrencyNormalizer.prioritizedRates(fxRates)
     SwissLedgerCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(

@@ -32,6 +32,20 @@ object CurrencyNormalizer {
 
     fun defaultRateMap(): Map<String, FxRateEntry> = defaultRates.associateBy { it.currencyCode }
 
+    fun prioritizedRates(rates: Map<String, FxRateEntry>): List<FxRateEntry> = rates.values.sortedWith(
+        compareBy<FxRateEntry>(
+            {
+                when (it.currencyCode) {
+                    "USD" -> 0
+                    "EUR" -> 1
+                    "GBP" -> 2
+                    else -> 3
+                }
+            },
+            { it.currencyCode },
+        ),
+    )
+
     fun roundCurrency(value: Double): Double = if (!value.isFinite()) {
         0.0
     } else {

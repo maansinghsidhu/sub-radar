@@ -458,4 +458,10 @@
     <string name="msg_err_vault_empty_password">A senha não pode ficar vazia.</string>
     <string name="msg_err_vault_wrong_password">Senha do cofre incorreta ou arquivo de backup adulterado.</string>
     <string name="msg_err_vault_too_large">O arquivo do cofre é grande demais para descriptografar.</string>
+    <string name="hike_baseline_current_single">Base %1$s -&gt; Atual %2$s (1 aumento registrado)</string>
+    <string name="seats_total_and_owner_plural">Total: %1$s/mês · Sua parte (%2$d vagas): %3$s/mês</string>
+    <string name="cta_start_intro_7d">Comece 7 dias por %1$s</string>
+    <string name="plan_intro_then_cycle">7 dias por %1$s, depois %2$s</string>
+    <string name="sub_disclosure_renewal">Introdução de 7 dias por %1$s, depois %2$s. Renovação automática até cancelar no Google Play.</string>
+    <string name="sub_pending_notice">Sua compra no Google Play está aguardando confirmação. O Pro será desbloqueado automaticamente ao concluir.</string>
 </resources>

@@ -458,4 +458,10 @@
     <string name="msg_err_vault_empty_password">Das Passwort darf nicht leer sein.</string>
     <string name="msg_err_vault_wrong_password">Falsches Tresor-Passwort oder beschädigte Sicherungsdatei.</string>
     <string name="msg_err_vault_too_large">Die Tresordatei ist zum Entschlüsseln zu groß.</string>
+    <string name="hike_baseline_current_single">Basis %1$s -&gt; Aktuell %2$s (1 Erhöhung erfasst)</string>
+    <string name="seats_total_and_owner_plural">Gesamt: %1$s/Mon. · Dein Anteil (%2$d Plätze): %3$s/Mon.</string>
+    <string name="cta_start_intro_7d">7 Tage für %1$s starten</string>
+    <string name="plan_intro_then_cycle">7 Tage für %1$s, danach %2$s</string>
+    <string name="sub_disclosure_renewal">7 Tage Einführung für %1$s, danach %2$s. Automatische Verlängerung bis zur Kündigung bei Google Play.</string>
+    <string name="sub_pending_notice">Dein Google Play-Kauf wartet auf Bestätigung. Pro wird nach Abschluss automatisch freigeschaltet.</string>
 </resources>

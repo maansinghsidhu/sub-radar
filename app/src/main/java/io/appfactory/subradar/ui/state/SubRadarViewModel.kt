@@ -38,6 +38,8 @@ import io.appfactory.subradar.domain.model.UserPreferences
 import io.appfactory.subradar.platform.AccountState
 import io.appfactory.subradar.platform.AppLocaleManager
 import io.appfactory.subradar.platform.AppTier
+import io.appfactory.subradar.platform.BillingCatalogState
+import io.appfactory.subradar.platform.BillingPlanOption
 import io.appfactory.subradar.platform.CloudSyncState
 import io.appfactory.subradar.platform.EntitlementSource
 import io.appfactory.subradar.platform.ExportManager
@@ -165,9 +167,17 @@ class SubRadarViewModel(
             .map { bundle -> analyzeBundle(bundle) }
             .flowOn(Dispatchers.Default)
 
+    private val billingSliceFlow =
+        combine(
+            container.entitlementRepository.selectedPlan,
+            container.entitlementRepository.billingCatalog,
+        ) { plan, catalog ->
+            plan to catalog
+        }
+
     val uiState: StateFlow<SubRadarUiState> =
-        combine(analyzedBundleFlow, localUi, accountFlags) { analyzed, ui, acctFlags ->
-            buildUiState(analyzed, ui, acctFlags)
+        combine(analyzedBundleFlow, localUi, accountFlags, billingSliceFlow) { analyzed, ui, acctFlags, billing ->
+            buildUiState(analyzed, ui, acctFlags, billing.first, billing.second)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
@@ -296,7 +306,13 @@ class SubRadarViewModel(
         )
     }
 
-    private fun buildUiState(analyzed: AnalyzedBundle, ui: LocalUiSlice, acctFlags: AccountUiFlags): SubRadarUiState {
+    private fun buildUiState(
+        analyzed: AnalyzedBundle,
+        ui: LocalUiSlice,
+        acctFlags: AccountUiFlags,
+        selectedBillingPlan: BillingPlanOption,
+        billingCatalog: BillingCatalogState,
+    ): SubRadarUiState {
         val bundle = analyzed.bundle
         val baseCurrency = bundle.prefs.baseCurrencyCode
         val sharedSubs = bundle.subscriptions.filter { it.sharedSeats > 1 }
@@ -318,6 +334,8 @@ class SubRadarViewModel(
             preferences = bundle.prefs,
             appTier = bundle.tier,
             entitlementSource = bundle.source,
+            selectedBillingPlan = selectedBillingPlan,
+            billingCatalog = billingCatalog,
             isBillingLive = container.entitlementRepository.isBillingLive,
             accountState = bundle.account,
             authCapabilities = container.accountAuthRepository.capabilities,
@@ -662,6 +680,46 @@ private object AsyncActionHandler {
         container: AppContainer,
         localUi: MutableStateFlow<LocalUiSlice>,
         onWidgetRefresh: () -> Unit,
+    ): Boolean {
+        if (handleEntitlementActions(action, container, localUi)) return true
+        return when (action) {
+            is SubRadarAction.SetBaseCurrency -> {
+                container.userPreferencesRepository.setBaseCurrencyCode(action.currencyCode)
+                onWidgetRefresh()
+                true
+            }
+            is SubRadarAction.UpdateFxRate -> {
+                container.householdAndRatesRepository.updateFxRate(action.currencyCode, action.newUnitsPerUsd)
+                onWidgetRefresh()
+                true
+            }
+            SubRadarAction.ResetFxRates -> {
+                container.householdAndRatesRepository.resetFxRatesToDefaults()
+                onWidgetRefresh()
+                val loc = AppLocaleManager.localizedContext(container.appContext)
+                localUi.update { it.copy(statusMessage = loc.getString(R.string.msg_fx_rates_reset)) }
+                true
+            }
+            is SubRadarAction.SetDarkMode -> {
+                container.userPreferencesRepository.setDarkModePreference(action.mode)
+                true
+            }
+            is SubRadarAction.SetDynamicColor -> {
+                container.userPreferencesRepository.setDynamicColorEnabled(action.enabled)
+                true
+            }
+            is SubRadarAction.SetHapticsEnabled -> {
+                container.userPreferencesRepository.setHapticsEnabled(action.enabled)
+                true
+            }
+            else -> false
+        }
+    }
+
+    private suspend fun handleEntitlementActions(
+        action: SubRadarAction,
+        container: AppContainer,
+        localUi: MutableStateFlow<LocalUiSlice>,
     ): Boolean = when (action) {
         is SubRadarAction.SetPreviewTier -> {
             container.entitlementRepository.setPreviewTier(action.tier)
@@ -677,6 +735,50 @@ private object AsyncActionHandler {
             }
             true
         }
+        is SubRadarAction.SelectBillingPlan -> {
+            container.entitlementRepository.selectPlan(action.plan)
+            true
+        }
+        is SubRadarAction.PurchasePlan -> {
+            val result = container.entitlementRepository.purchaseOrPreviewUpgrade(action.plan, action.activity)
+            val loc = AppLocaleManager.localizedContext(container.appContext)
+            result.fold(
+                onSuccess = { tier ->
+                    if (tier == AppTier.PRO) {
+                        localUi.update { it.copy(statusMessage = loc.getString(R.string.msg_pro_preview_enabled)) }
+                    }
+                },
+                onFailure = { err ->
+                    localUi.update {
+                        it.copy(errorMessage = err.message ?: loc.getString(R.string.msg_err_unexpected))
+                    }
+                },
+            )
+            true
+        }
+        SubRadarAction.RestorePurchases -> {
+            val result = container.entitlementRepository.restorePurchases()
+            val loc = AppLocaleManager.localizedContext(container.appContext)
+            result.fold(
+                onSuccess = { tier ->
+                    val tierLabel =
+                        if (tier == AppTier.PRO) {
+                            loc.getString(R.string.msg_tier_pro)
+                        } else {
+                            loc.getString(R.string.msg_tier_free)
+                        }
+                    localUi.update {
+                        it.copy(statusMessage = loc.getString(R.string.msg_purchases_checked, tierLabel))
+                    }
+                },
+                onFailure = { err ->
+                    localUi.update {
+                        it.copy(errorMessage = err.message ?: loc.getString(R.string.msg_err_unexpected))
+                    }
+                },
+            )
+            true
+        }
         SubRadarAction.RefreshEntitlements -> {
             container.entitlementRepository.refreshEntitlements()
             val loc = AppLocaleManager.localizedContext(container.appContext)
@@ -687,35 +789,6 @@ private object AsyncActionHandler {
                     loc.getString(R.string.msg_tier_free)
                 }
             localUi.update { it.copy(statusMessage = loc.getString(R.string.msg_purchases_checked, tierLabel)) }
-            true
-        }
-        is SubRadarAction.SetBaseCurrency -> {
-            container.userPreferencesRepository.setBaseCurrencyCode(action.currencyCode)
-            onWidgetRefresh()
-            true
-        }
-        is SubRadarAction.UpdateFxRate -> {
-            container.householdAndRatesRepository.updateFxRate(action.currencyCode, action.newUnitsPerUsd)
-            onWidgetRefresh()
-            true
-        }
-        SubRadarAction.ResetFxRates -> {
-            container.householdAndRatesRepository.resetFxRatesToDefaults()
-            onWidgetRefresh()
-            val loc = AppLocaleManager.localizedContext(container.appContext)
-            localUi.update { it.copy(statusMessage = loc.getString(R.string.msg_fx_rates_reset)) }
-            true
-        }
-        is SubRadarAction.SetDarkMode -> {
-            container.userPreferencesRepository.setDarkModePreference(action.mode)
-            true
-        }
-        is SubRadarAction.SetDynamicColor -> {
-            container.userPreferencesRepository.setDynamicColorEnabled(action.enabled)
-            true
-        }
-        is SubRadarAction.SetHapticsEnabled -> {
-            container.userPreferencesRepository.setHapticsEnabled(action.enabled)
             true
         }
         else -> false

@@ -458,4 +458,10 @@
     <string name="msg_err_vault_empty_password">비밀번호는 비워 둘 수 없습니다.</string>
     <string name="msg_err_vault_wrong_password">보관함 비밀번호가 잘못되었거나 백업 파일이 손상되었습니다.</string>
     <string name="msg_err_vault_too_large">보관함 파일이 너무 커서 복호화할 수 없습니다.</string>
+    <string name="hike_baseline_current_single">기준 %1$s -&gt; 현재 %2$s (1회 인상 기록)</string>
+    <string name="seats_total_and_owner_plural">합계: %1$s/월 · 내 몫 (%2$d석): %3$s/월</string>
+    <string name="cta_start_intro_7d">7일 %1$s로 시작</string>
+    <string name="plan_intro_then_cycle">7일 %1$s, 이후 %2$s</string>
+    <string name="sub_disclosure_renewal">7일 체험 %1$s, 이후 %2$s. Google Play에서 취소하지 않으면 자동 갱신됩니다.</string>
+    <string name="sub_pending_notice">Google Play 결제가 확인 대기 중입니다. 완료되면 Pro가 자동으로 활성화됩니다.</string>
 </resources>

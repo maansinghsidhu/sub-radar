@@ -1,28 +1,25 @@
-SubRadar adalah pelacak langganan offline yang mengutamakan privasi tanpa memerlukan login bank. Pantau tagihan berulang, tangkap masa uji coba gratis sebelum ditagih otomatis, dan pahami pengeluaran bulanan Anda sekilas — tanpa iklan, tanpa pelacak, dan tanpa akun wajib.
-
-Dibangun dengan Kotlin dan Jetpack Compose sebagai alternatif sumber terbuka modern untuk Bobby di Android, SubRadar memadukan desain buku kas editorial Swiss dengan presisi keuangan lokal.
+SubRadar adalah pengelola langganan offline yang mengutamakan privasi tanpa login bank. Pantau tagihan rutin, cegah tagihan tak terduga dari uji coba gratis, dan lihat total pengeluaran bulanan Anda tanpa iklan.
 
 MENGAPA SUBRADAR?
-• Tanpa Login Bank, Tanpa Scraping: Jangan pernah menyerahkan kredensial bank atau akses kotak masuk email Anda.
-• Pengingat Uji Coba Gratis Tanpa Iklan: Lihat lencana hitung mundur mendesak dan pengingat 1, 3, atau 7 hari sebelum perpanjangan.
-• Pengelola Tagihan Offline yang Taktil: Geser kartu mana saja untuk mencatat pembayaran, menunda 24 jam, atau mengikuti daftar periksa pembatalan khusus.
-• Strip Kalender Perpanjangan 30 Hari: Tinjau tagihan bulan depan dan filter tanggal mana pun dalam satu ketukan.
-• Normalisator Kurs Multi-Mata Uang Offline: Lacak langganan dalam USD, EUR, GBP, IDR, JPY, AUD, CHF, dan lainnya dengan kurs offline yang dapat diedit.
-• Rincian Kategori & Burn Rate: Beralih mulus antara pengeluaran bulanan dan komitmen tahunan.
+• Tanpa Login Bank: Tidak perlu memberikan kredensial perbankan atau akses email.
+• Pengingat Uji Coba Gratis: Notifikasi 1, 3, atau 7 hari sebelum perpanjangan otomatis.
+• Kelola Tagihan Cepat: Geser kartu untuk tandai lunas, tunda 24 jam, atau buka daftar langkah pembatalan.
+• Kalender Perpanjangan 30 Hari: Lihat semua jadwal tagihan bulan depan dalam satu ketukan.
+• Multi-Mata Uang Offline: Lacak USD, EUR, GBP, IDR, JPY, dan lainnya dengan kurs lokal.
+• Ringkasan Bulanan & Tahunan: Rincian kategori yang jernih dan mudah dipahami.
 
-KEUNGGULAN NATIVE ANDROID
-• Widget Layar Utama Glance: Lihat pengeluaran bulanan dan 7 hari ke depan dari layar utama Anda.
-• Aksi Cepat Notifikasi: Tandai lunas, tunda 24 jam, atau buka daftar pembatalan langsung dari notifikasi.
-• Pintasan Aplikasi Launcher: Tekan lama ikon aplikasi untuk menambah Uji Coba Gratis atau Langganan dalam hitungan detik.
-• Material You & Mode Gelap: Tema terang dan gelap yang tajam dengan warna dinamis opsional.
+FITUR NATIVE ANDROID
+• Widget Layar Utama untuk total bulanan dan pengingat 7 hari ke depan.
+• Aksi langsung di notifikasi: Tandai Lunas, Tunda 24 Jam, atau Cek Pembatalan.
+• Pintasan ikon aplikasi untuk menambah Uji Coba atau Langganan secara instan.
+• Mode Terang, Mode Gelap, dan Material You.
 
-SUBRADAR PRO INTELLIGENCE LAB
-• Simulator Penghematan Tahunan What-If: Uji kombinasi pembatalan atau beralih ke penagihan tahunan untuk menghitung penghematan pasti.
-• Pelacak Riwayat Kenaikan Harga: Mencatat perubahan harga otomatis dan menampilkan persentase inflasi kumulatif per layanan.
-• Pembagi Kursi Keluarga & Bersama: Pantau pembagian kursi dan siapa yang belum melunasi siklus berjalan.
-• Brankas Terenkripsi & Laporan Tahunan: Enkripsi cadangan dengan AES-256-GCM (PBKDF2) serta ekspor laporan PDF & CSV tahunan.
+SUBRADAR PRO OPSIONAL
+Pelacakan utama, pengingat, dan widget gratis tanpa iklan. Upgrade opsional SubRadar Pro (Bulanan, Tahunan, atau sekali bayar Selamanya via Google Play) membuka:
+• Simulator Hemat Tahunan untuk pembatalan atau pindah ke paket tahunan.
+• Pelacak Kenaikan Harga dengan riwayat inflasi tiap layanan.
+• Pembagi Biaya Paket Keluarga & Berbagi.
+• Brankas terenkripsi AES-256-GCM dan ekspor laporan tahunan PDF & CSV.
 
-JANJI PRIVASI & SUMBER TERBUKA
-• Nol iklan, nol analitik, nol telemetri.
-• Build FOSS bebas Google Play Services dan tidak memerlukan izin internet.
-• Cadangan & sinkronisasi cloud opsional tersedia di edisi Google Play.
+PRIVASI UTAMA
+• Nol iklan, nol pelacak iklan. Data tetap di perangkat Anda; sinkronisasi cloud opsional.

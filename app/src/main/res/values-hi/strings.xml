@@ -458,4 +458,10 @@
     <string name="msg_err_vault_empty_password">पासवर्ड खाली नहीं हो सकता।</string>
     <string name="msg_err_vault_wrong_password">वॉल्ट पासवर्ड गलत है या बैकअप फ़ाइल से छेड़छाड़ की गई है।</string>
     <string name="msg_err_vault_too_large">वॉल्ट फ़ाइल डिक्रिप्ट करने के लिए बहुत बड़ी है।</string>
+    <string name="hike_baseline_current_single">आधार %1$s -&gt; वर्तमान %2$s (1 वृद्धि दर्ज)</string>
+    <string name="seats_total_and_owner_plural">कुल: %1$s/माह · आपका हिस्सा (%2$d सीटें): %3$s/माह</string>
+    <string name="cta_start_intro_7d">%1$s में 7 दिन शुरू करें</string>
+    <string name="plan_intro_then_cycle">7 दिन %1$s में, फिर %2$s</string>
+    <string name="sub_disclosure_renewal">7 दिन का परिचय %1$s में, फिर %2$s। Google Play में रद्द न करने पर स्वतः नवीनीकरण होगा।</string>
+    <string name="sub_pending_notice">आपकी Google Play खरीदारी पुष्टि के लिए लंबित है। पूरा होते ही Pro अपने आप अनलॉक हो जाएगा।</string>
 </resources>

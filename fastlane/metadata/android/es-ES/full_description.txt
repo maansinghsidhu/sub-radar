@@ -1,28 +1,26 @@
-SubRadar es el gestor de suscripciones sin conexión centrado en la privacidad que no requiere acceso bancario. Lleva el control de tus recibos recurrentes, detecta pruebas gratuitas antes del primer cobro y analiza tu gasto mensual real de un vistazo, sin anuncios, sin rastreadores y sin cuentas obligatorias.
-
-Construido en Kotlin y Jetpack Compose como una alternativa moderna y abierta a Bobby para Android, SubRadar combina un diseño editorial suizo con precisión financiera local.
+SubRadar es el gestor de suscripciones sin conexión que respeta tu privacidad y no pide acceso bancario. Controla tus pagos recurrentes, recibe alertas antes de que venza una prueba gratuita y visualiza tu gasto mensual real sin anuncios.
 
 ¿POR QUÉ SUBRADAR?
-• Cero inicios bancarios ni rastreo: Nunca entregues tus credenciales bancarias ni el acceso a tu bandeja de correo.
-• Recordatorios de pruebas gratis sin anuncios: Visualiza insignias urgentes de cuenta atrás y alertas 1, 3 o 7 días antes de cada renovación.
-• Gestor táctil de facturas recurrentes offline: Desliza cualquier tarjeta para registrar un pago, posponer 24h o seguir tu lista de cancelación personalizada.
-• Franja de calendario de 30 días: Explora los cobros del próximo mes y filtra cualquier fecha con un toque.
-• Conversor multidivisa offline: Registra suscripciones en USD, EUR, GBP, CAD, AUD, JPY, INR, CHF y más con tasas editables sin internet.
-• Desglose por categorías y gasto real: Cambia al instante entre el gasto mensual normalizado y el compromiso anualizado.
+• Sin conexión bancaria ni lectura de correos: tus credenciales siempre son privadas.
+• Alertas de pruebas gratuitas: recordatorios 1, 3 o 7 días antes del cobro automático.
+• Control táctil de recibos: desliza para marcar como pagado, posponer 24 h o seguir tu lista de cancelación.
+• Calendario de renovaciones de 30 días: consulta los próximos cargos de un vistazo.
+• Multidivisa sin conexión: gestiona pagos en EUR, USD, GBP, BRL, JPY y más con tipos de cambio editables.
+• Desglose por categoría: alterna entre gasto mensual normalizado y compromiso anual.
 
-SUPERPODERES NATIVOS DE ANDROID
-• Widget Glance en pantalla de inicio: Consulta tu gasto mensual y las renovaciones de los próximos 7 días directamente desde el escritorio.
-• Acciones rápidas en notificaciones: Marca pagado, pospón 24h o abre tu lista de cancelación desde la alerta.
-• Accesos directos del lanzador: Mantén pulsado el icono para añadir una prueba gratuita o suscripción al instante.
-• Material You y Modo Oscuro: Temas claros y oscuros nítidos con color dinámico opcional.
+FUNCIONES NATIVAS DE ANDROID
+• Widget de pantalla de inicio con tu gasto mensual y próximas renovaciones.
+• Acciones rápidas en notificaciones: Marcar pagado, Posponer 24 h o Cancelar.
+• Accesos directos del icono para añadir una prueba gratis o suscripción al instante.
+• Tema claro, modo oscuro y Material You.
 
-LABORATORIO PRO DE SUBRADAR
-• Simulador de ahorro anual What-If: Combina cancelaciones o cambios a facturación anual para calcular tu ahorro exacto.
-• Rastreador de subidas de precio: Registra cambios históricos y muestra el porcentaje acumulado de inflación por servicio.
-• Reparto de plazas familiares: Controla quién participa en planes compartidos y qué cuotas están pendientes.
-• Bóveda cifrada e informes anuales: Cifra copias con AES-256-GCM (PBKDF2) y exporta informes anuales en PDF y CSV.
+SUBRADAR PRO OPCIONAL
+El seguimiento principal, recordatorios y widget son gratuitos y sin anuncios. Con la mejora opcional SubRadar Pro (mensual, anual o pago único en Google Play) desbloqueas:
+• Simulador de ahorro anual por cancelaciones o cambio a facturación anual.
+• Historial de subidas de precio con inflación acumulada por servicio.
+• Reparto de plazas en planes familiares o compartidos.
+• Bóveda cifrada AES-256-GCM y exportación anual en PDF y CSV.
 
-COMPROMISO DE PRIVACIDAD Y CÓDIGO ABIERTO
-• Cero anuncios, cero analíticas, cero telemetría.
-• La edición FOSS no incluye Google Play Services ni SDKs propietarios y funciona sin permiso de internet.
-• Tus finanzas permanecen exclusivamente en tu dispositivo, con copia en la nube opcional en Google Play.
+PRIVACIDAD PRIMERO
+• Sin anuncios ni rastreadores publicitarios.
+• Tus datos permanecen en tu dispositivo; copia en la nube opcional.

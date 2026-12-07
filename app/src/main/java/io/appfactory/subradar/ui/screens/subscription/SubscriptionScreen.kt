@@ -1,9 +1,11 @@
 package io.appfactory.subradar.ui.screens.subscription
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import io.appfactory.subradar.BuildConfig
 import io.appfactory.subradar.R
 import io.appfactory.subradar.platform.AppTier
+import io.appfactory.subradar.platform.BillingPlanOption
+import io.appfactory.subradar.platform.BillingProductOffer
 import io.appfactory.subradar.platform.DistributionInfo
 import io.appfactory.subradar.ui.components.MetricPill
 import io.appfactory.subradar.ui.components.SwissLedgerCard
@@ -61,38 +65,12 @@ import io.appfactory.subradar.ui.state.SubRadarUiState
 import io.appfactory.subradar.ui.theme.LocalSubRadarAccents
 import io.appfactory.subradar.ui.theme.tabular
 
-private enum class BillingPlanOption(
-    @StringRes val titleRes: Int,
-    @StringRes val priceRes: Int,
-    @StringRes val subtitleRes: Int,
-    @StringRes val badgeRes: Int?,
-) {
-    MONTHLY(
-        R.string.plan_monthly_title,
-        R.string.plan_monthly_price,
-        R.string.plan_monthly_subtitle,
-        null,
-    ),
-    YEARLY(
-        R.string.plan_yearly_title,
-        R.string.plan_yearly_price,
-        R.string.plan_yearly_subtitle,
-        R.string.plan_yearly_badge,
-    ),
-    LIFETIME(
-        R.string.plan_lifetime_title,
-        R.string.plan_lifetime_price,
-        R.string.plan_lifetime_subtitle,
-        R.string.plan_lifetime_badge,
-    ),
-}
-
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun SubscriptionScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit, modifier: Modifier = Modifier) {
     BackHandler { onAction(SubRadarAction.OpenModalScreen(null)) }
     val context = LocalContext.current
-    var selectedPlan by rememberSaveable { mutableStateOf(BillingPlanOption.YEARLY) }
+    val selectedPlan = state.selectedBillingPlan
     var showPreviewUpgradeInfo by rememberSaveable { mutableStateOf(false) }
     var activeLegalDoc by rememberSaveable { mutableStateOf<LegalDocType?>(null) }
 
@@ -125,15 +103,15 @@ fun SubscriptionScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Uni
         SubscriptionBodyContent(
             state = state,
             selectedPlan = selectedPlan,
-            onSelectPlan = { selectedPlan = it },
+            onSelectPlan = { onAction(SubRadarAction.SelectBillingPlan(it)) },
             onUpgrade = {
                 if (state.isBillingLive) {
-                    onAction(SubRadarAction.RefreshEntitlements)
+                    onAction(SubRadarAction.PurchasePlan(selectedPlan, context.findActivity()))
                 } else {
                     showPreviewUpgradeInfo = true
                 }
             },
-            onRestore = { onAction(SubRadarAction.RefreshEntitlements) },
+            onRestore = { onAction(SubRadarAction.RestorePurchases) },
             onManagePlaySub = {
                 val intent =
                     Intent(
@@ -167,6 +145,13 @@ fun SubscriptionScreen(state: SubRadarUiState, onAction: (SubRadarAction) -> Uni
     }
 }
 
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+@Suppress("LongParameterList")
 @Composable
 private fun SubscriptionBodyContent(
     state: SubRadarUiState,
@@ -178,6 +163,7 @@ private fun SubscriptionBodyContent(
     onOpenLegal: (LegalDocType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val selectedOffer = state.billingCatalog.offers[selectedPlan]
     Column(
         modifier =
         modifier
@@ -188,10 +174,17 @@ private fun SubscriptionBodyContent(
     ) {
         CurrentPlanStatusCard(appTier = state.appTier)
         FeatureComparisonCard()
-        PricingOptionsCard(selectedPlan = selectedPlan, onSelectPlan = onSelectPlan)
+        PricingOptionsCard(
+            selectedPlan = selectedPlan,
+            offers = state.billingCatalog.offers,
+            onSelectPlan = onSelectPlan,
+        )
         PlanActionsSection(
             isPro = state.appTier == AppTier.PRO,
+            isBillingLive = state.isBillingLive,
+            hasPendingPurchase = state.billingCatalog.hasPendingPurchase,
             selectedPlan = selectedPlan,
+            selectedOffer = selectedOffer,
             onUpgrade = onUpgrade,
             onRestore = onRestore,
             onManagePlaySub = onManagePlaySub,
@@ -293,7 +286,11 @@ private fun ComparisonGroup(title: String, items: List<String>, accentColor: and
 }
 
 @Composable
-private fun PricingOptionsCard(selectedPlan: BillingPlanOption, onSelectPlan: (BillingPlanOption) -> Unit) {
+private fun PricingOptionsCard(
+    selectedPlan: BillingPlanOption,
+    offers: Map<BillingPlanOption, BillingProductOffer>,
+    onSelectPlan: (BillingPlanOption) -> Unit,
+) {
     val accents = LocalSubRadarAccents.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -303,6 +300,18 @@ private fun PricingOptionsCard(selectedPlan: BillingPlanOption, onSelectPlan: (B
         )
         BillingPlanOption.entries.forEach { plan ->
             val selected = plan == selectedPlan
+            val offer = offers[plan]
+            val priceText = offer?.formattedPrice ?: stringResource(plan.priceRes)
+            val subtitleText =
+                if (offer?.hasIntroOffer == true) {
+                    stringResource(
+                        R.string.plan_intro_then_cycle,
+                        offer.introFormattedPrice.orEmpty(),
+                        formatOfferCyclePrice(plan, offer.formattedPrice),
+                    )
+                } else {
+                    stringResource(plan.subtitleRes)
+                }
             SwissLedgerCard(
                 modifier = Modifier.fillMaxWidth().testTag("plan_option_${plan.name}"),
                 borderColor = if (selected) MaterialTheme.colorScheme.primary else accents.hairline,
@@ -334,13 +343,13 @@ private fun PricingOptionsCard(selectedPlan: BillingPlanOption, onSelectPlan: (B
                             }
                         }
                         Text(
-                            text = stringResource(plan.subtitleRes),
+                            text = subtitleText,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Text(
-                        text = stringResource(plan.priceRes),
+                        text = priceText,
                         style = MaterialTheme.typography.titleSmall.tabular(),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -350,33 +359,48 @@ private fun PricingOptionsCard(selectedPlan: BillingPlanOption, onSelectPlan: (B
     }
 }
 
+@Suppress("LongParameterList")
 @Composable
 private fun PlanActionsSection(
     isPro: Boolean,
+    isBillingLive: Boolean,
+    hasPendingPurchase: Boolean,
     selectedPlan: BillingPlanOption,
+    selectedOffer: BillingProductOffer?,
     onUpgrade: () -> Unit,
     onRestore: () -> Unit,
     onManagePlaySub: () -> Unit,
     onOpenLegal: (LegalDocType) -> Unit,
 ) {
     val planTitle = stringResource(selectedPlan.titleRes)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-            onClick = onUpgrade,
-            modifier = Modifier.fillMaxWidth().testTag("btn_upgrade_plan"),
-        ) {
-            Text(
-                text =
-                if (isPro) {
-                    stringResource(R.string.plans_cta_active, planTitle)
-                } else {
-                    stringResource(R.string.plans_cta_continue, planTitle)
-                },
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+    val ctaLabel =
+        when {
+            isPro -> stringResource(R.string.plans_cta_active, planTitle)
+            isBillingLive && selectedOffer?.hasIntroOffer == true ->
+                stringResource(R.string.cta_start_intro_7d, selectedOffer.introFormattedPrice.orEmpty())
+            else -> stringResource(R.string.plans_cta_continue, planTitle)
         }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (isBillingLive || BuildConfig.DEBUG) {
+            Button(
+                onClick = onUpgrade,
+                modifier = Modifier.fillMaxWidth().testTag("btn_upgrade_plan"),
+            ) {
+                Text(
+                    text = ctaLabel,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        PlanDisclosureNotice(
+            isPro = isPro,
+            isBillingLive = isBillingLive,
+            hasPendingPurchase = hasPendingPurchase,
+            selectedPlan = selectedPlan,
+            selectedOffer = selectedOffer,
+        )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 onClick = onRestore,
@@ -418,6 +442,44 @@ private fun PlanActionsSection(
             }
         }
     }
+}
+
+@Composable
+private fun PlanDisclosureNotice(
+    isPro: Boolean,
+    isBillingLive: Boolean,
+    hasPendingPurchase: Boolean,
+    selectedPlan: BillingPlanOption,
+    selectedOffer: BillingProductOffer?,
+) {
+    if (hasPendingPurchase) {
+        Text(
+            text = stringResource(R.string.sub_pending_notice),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.secondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    } else if (isBillingLive && !isPro && selectedOffer?.hasIntroOffer == true) {
+        Text(
+            text =
+            stringResource(
+                R.string.sub_disclosure_renewal,
+                selectedOffer.introFormattedPrice.orEmpty(),
+                formatOfferCyclePrice(selectedPlan, selectedOffer.formattedPrice),
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+private fun formatOfferCyclePrice(plan: BillingPlanOption, formattedPrice: String): String = when (plan) {
+    BillingPlanOption.MONTHLY -> "$formattedPrice/mo"
+    BillingPlanOption.YEARLY -> "$formattedPrice/yr"
+    BillingPlanOption.LIFETIME -> formattedPrice
 }
 
 @OptIn(ExperimentalComposeUiApi::class)

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -396,7 +397,7 @@ private fun CalendarDayTile(
     Surface(
         modifier =
         Modifier
-            .width(58.dp)
+            .widthIn(min = 58.dp)
             .testTag("calendar_day_$index")
             .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.small,
@@ -415,6 +416,9 @@ private fun CalendarDayTile(
                     date.format(weekdayFormatter).uppercase(locale)
                 },
                 style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
                 color =
                 if (isSelected) {
                     MaterialTheme.colorScheme.onPrimaryContainer

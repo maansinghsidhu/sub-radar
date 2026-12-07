@@ -1,5 +1,6 @@
 package io.appfactory.subradar.platform
 
+import android.app.Activity
 import android.content.Context
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStore
@@ -28,7 +29,7 @@ private val Context.entitlementDataStore: DataStore<Preferences> by preferencesD
 )
 
 /**
- * Local DataStore-backed EntitlementRepository for pre-Play-Console builds and FOSS builds.
+ * Local DataStore-backed EntitlementRepository for pre-Play-Console builds, tests, and FOSS builds.
  * Lets users and QA toggle between FREE and PRO_PREVIEW at runtime with zero billing dependency.
  */
 class LocalPreviewEntitlementRepository(
@@ -44,11 +45,16 @@ class LocalPreviewEntitlementRepository(
     )
 
     private val tierKey = stringPreferencesKey("preview_tier")
+    private val planKey = stringPreferencesKey("selected_plan")
     private val _tier = MutableStateFlow(AppTier.FREE)
     private val _source = MutableStateFlow(EntitlementSource.DEFAULT_FREE)
+    private val _selectedPlan = MutableStateFlow(BillingPlanOption.YEARLY)
+    private val _billingCatalog = MutableStateFlow(BillingCatalogState())
 
     override val tier: StateFlow<AppTier> = _tier.asStateFlow()
     override val source: StateFlow<EntitlementSource> = _source.asStateFlow()
+    override val selectedPlan: StateFlow<BillingPlanOption> = _selectedPlan.asStateFlow()
+    override val billingCatalog: StateFlow<BillingCatalogState> = _billingCatalog.asStateFlow()
     override val isBillingLive: Boolean = BuildConfig.BILLING_ENABLED
 
     init {
@@ -62,8 +68,33 @@ class LocalPreviewEntitlementRepository(
         applyTier(tier)
     }
 
+    override suspend fun selectPlan(plan: BillingPlanOption) {
+        _selectedPlan.value = plan
+        runCatching {
+            dataStore.edit { prefs ->
+                prefs[planKey] = plan.name
+            }
+        }
+    }
+
+    override suspend fun purchaseOrPreviewUpgrade(plan: BillingPlanOption, activity: Activity?): Result<AppTier> {
+        selectPlan(plan)
+        if (BuildConfig.DEBUG) {
+            setPreviewTier(AppTier.PRO)
+            return Result.success(AppTier.PRO)
+        }
+        return Result.failure(
+            IllegalStateException("Google Play Billing is not active in this build."),
+        )
+    }
+
+    override suspend fun restorePurchases(): Result<AppTier> {
+        refreshEntitlements()
+        return Result.success(_tier.value)
+    }
+
     override suspend fun refreshEntitlements() {
-        val saved =
+        val prefs =
             try {
                 dataStore.data
                     .catch { err ->
@@ -72,7 +103,7 @@ class LocalPreviewEntitlementRepository(
                         } else {
                             throw err
                         }
-                    }.first()[tierKey]
+                    }.first()
             } catch (ce: CancellationException) {
                 throw ce
             } catch (_: IOException) {
@@ -80,7 +111,13 @@ class LocalPreviewEntitlementRepository(
             } catch (_: CorruptionException) {
                 null
             }
-        val parsed = runCatching { AppTier.valueOf(saved ?: AppTier.FREE.name) }.getOrDefault(AppTier.FREE)
+        val savedPlan = prefs?.get(planKey)
+        if (savedPlan != null) {
+            _selectedPlan.value =
+                runCatching { BillingPlanOption.valueOf(savedPlan) }.getOrDefault(BillingPlanOption.YEARLY)
+        }
+        val savedTier = prefs?.get(tierKey)
+        val parsed = runCatching { AppTier.valueOf(savedTier ?: AppTier.FREE.name) }.getOrDefault(AppTier.FREE)
         applyTier(parsed)
     }
 
