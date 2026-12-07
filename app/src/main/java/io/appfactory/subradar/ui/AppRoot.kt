@@ -305,29 +305,6 @@ private fun AppRootBottomBar(
 }
 
 @Composable
-private fun SubRadarBottomBar(activeTab: SubRadarDestination, onSelectTab: (SubRadarDestination) -> Unit) {
-    NavigationBar {
-        SubRadarDestination.entries.forEach { dest ->
-            val destLabel = stringResource(dest.labelRes)
-            NavigationBarItem(
-                selected = activeTab == dest,
-                onClick = { onSelectTab(dest) },
-                icon = { Icon(iconForDestination(dest), contentDescription = destLabel) },
-                label = {
-                    Text(
-                        text = destLabel,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                modifier = Modifier.testTag(dest.testTag),
-            )
-        }
-    }
-}
-
-@Composable
 private fun AppRootSheets(state: SubRadarUiState, onAction: (SubRadarAction) -> Unit) {
     state.editorDraft?.let { draft ->
         AddEditSubscriptionSheet(
